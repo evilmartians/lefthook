@@ -21,6 +21,9 @@ type cache struct {
 	// Git stash hash for backup of unstaged changes
 	backupStashHash string
 
+	// Ref that holds the backup stash
+	backupRef string
+
 	// When inside a git worktree (a dir for the branch)
 	worktree bool
 }

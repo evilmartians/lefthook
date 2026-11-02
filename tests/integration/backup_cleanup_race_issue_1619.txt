@@ -1,0 +1,59 @@
+# Backup cleanup must remove only its own backup, even when a sibling
+# worktree pushes a stash right before the cleanup (all worktrees share
+# one stash list). A git shim pushes that stash just before the cleanup.
+
+[windows] skip
+
+setup_git
+
+chmod 0755 bin/git
+git add -A
+git commit -m 'initial'
+lefthook install
+git worktree add sibling -b sibling
+
+# The sibling worktree has a change to stash
+exec echo siblingChange
+cp stdout sibling/b.txt
+
+# Partially staged file in the main worktree, so lefthook makes a backup
+exec echo lineStaged
+cp stdout a.txt
+git add a.txt
+exec echo lineUnstaged
+cp stdout a.txt
+
+# Run lefthook directly: a git hook gets git's exec-path prepended to PATH,
+# which would bypass the shim.
+env SIBLING=$WORK/sibling
+env PATH=$WORK/bin${:}$PATH
+lefthook run pre-commit
+
+grep lineUnstaged a.txt
+git stash list
+stdout 'sibling stash'
+! stdout 'lefthook auto backup'
+git for-each-ref refs/lefthook/backup/
+! stdout .
+
+-- bin/git --
+#!/bin/sh
+self=$(cd "$(dirname "$0")" && pwd)
+PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -vx "$self" | paste -sd: -)
+export PATH
+if { [ "$1" = stash ] && [ "$2" = drop ]; } || { [ "$1" = update-ref ] && [ "$2" = -d ]; }; then
+  env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE \
+    git -C "$SIBLING" stash push --quiet -m 'sibling stash'
+fi
+exec git "$@"
+
+-- lefthook.yml --
+pre-commit:
+  jobs:
+    - run: "true"
+
+-- a.txt --
+line
+
+-- b.txt --
+line

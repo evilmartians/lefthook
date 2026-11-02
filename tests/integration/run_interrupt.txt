@@ -17,8 +17,8 @@ stderr 'script-done'
 stderr 'signal: killed'
 stderr 'Error: Interrupted'
 grep unstaged newfile.txt
-git stash list
-! stdout 'lefthook auto backup'
+git for-each-ref refs/lefthook/backup/
+! stdout .
 
 -- lefthook.yml --
 pre-commit:
