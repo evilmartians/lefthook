@@ -1,10 +1,7 @@
 package config
 
 import (
-	"cmp"
 	"errors"
-	"slices"
-	"strings"
 	"time"
 )
 
@@ -34,62 +31,29 @@ type Command struct {
 }
 
 func CommandsToJobs(commands map[string]*Command) []*Job {
-	jobs := make([]*Job, 0, len(commands))
+	items := make([]sortableJob, 0, len(commands))
 	for name, command := range commands {
-		jobs = append(jobs, &Job{
-			Name:        name,
-			Run:         command.Run,
-			Glob:        command.Glob,
-			Root:        command.Root,
-			Files:       command.Files,
-			FailText:    command.FailText,
-			Timeout:     command.Timeout,
-			Tags:        command.Tags,
-			FileTypes:   command.FileTypes,
-			Env:         command.Env,
-			Interactive: command.Interactive,
-			UseStdin:    command.UseStdin,
-			StageFixed:  command.StageFixed,
-			Exclude:     command.Exclude,
-			Skip:        command.Skip,
-			Only:        command.Only,
+		items = append(items, sortableJob{
+			job: &Job{
+				Name:        name,
+				Run:         command.Run,
+				Glob:        command.Glob,
+				Root:        command.Root,
+				Files:       command.Files,
+				FailText:    command.FailText,
+				Timeout:     command.Timeout,
+				Tags:        command.Tags,
+				FileTypes:   command.FileTypes,
+				Env:         command.Env,
+				Interactive: command.Interactive,
+				UseStdin:    command.UseStdin,
+				StageFixed:  command.StageFixed,
+				Exclude:     command.Exclude,
+				Skip:        command.Skip,
+				Only:        command.Only,
+			},
+			key: makeJobSortKey(command.Priority, name),
 		})
 	}
-
-	// ASC
-	slices.SortFunc(jobs, func(i, j *Job) int {
-		a := commands[i.Name]
-		b := commands[j.Name]
-
-		if a.Priority != 0 || b.Priority != 0 {
-			// Script without a priority must be the last
-			if a.Priority == 0 {
-				return 1
-			}
-			if b.Priority == 0 {
-				return -1
-			}
-
-			return cmp.Compare(a.Priority, b.Priority)
-		}
-
-		iNum := parseNum(i.Name)
-		jNum := parseNum(j.Name)
-
-		if iNum == -1 && jNum == -1 {
-			return strings.Compare(i.Name, j.Name)
-		}
-
-		if iNum == -1 {
-			return 1
-		}
-
-		if jNum == -1 {
-			return -1
-		}
-
-		return cmp.Compare(iNum, jNum)
-	})
-
-	return jobs
+	return sortJobs(items)
 }
