@@ -77,6 +77,39 @@ pre-commit:
 				},
 			},
 		},
+		"with symbols": {
+			files: map[string]string{
+				"lefthook.yml": `
+symbols:
+  success: "OK"
+  failure: "KO"
+
+pre-commit:
+  commands:
+    tests:
+      run: yarn test
+`,
+			},
+			result: &Config{
+				SourceDir:      DefaultSourceDir,
+				SourceDirLocal: DefaultSourceDirLocal,
+				Symbols: &Symbols{
+					Success: "OK",
+					Failure: "KO",
+				},
+				Hooks: map[string]*Hook{
+					"pre-commit": {
+						Name:     "pre-commit",
+						Parallel: false,
+						Commands: map[string]*Command{
+							"tests": {
+								Run: "yarn test",
+							},
+						},
+					},
+				},
+			},
+		},
 		"with lefthook.yml and .lefthook.yml": {
 			files: map[string]string{
 				".lefthook.yml": `

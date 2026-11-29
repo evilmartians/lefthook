@@ -234,6 +234,10 @@ module.exports = {
           path: "/configuration/skip_lfs"
         },
         {
+          title: "symbols",
+          path: "/configuration/symbols"
+        },
+        {
           title: "templates",
           path: "/configuration/templates"
         },

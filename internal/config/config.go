@@ -40,6 +40,8 @@ type Config struct {
 
 	Colors any `json:"colors,omitempty" jsonschema:"description=Enable disable or set your own colors for lefthook output,default=true,oneof_type=boolean;object" mapstructure:"colors,omitempty"`
 
+	Symbols *Symbols `json:"symbols,omitempty" jsonschema:"description=Set your own symbols for the summary of lefthook output" mapstructure:"symbols,omitempty"`
+
 	Extends []string `json:"extends,omitempty" jsonschema:"description=Specify files to extend config with" mapstructure:"extends,omitempty"`
 
 	NoTTY bool `json:"no_tty,omitempty" jsonschema:"description=Whether hide spinner and other interactive things" koanf:"no_tty" mapstructure:"no_tty,omitempty"`

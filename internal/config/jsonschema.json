@@ -529,9 +529,29 @@
       },
       "additionalProperties": false,
       "type": "object"
+    },
+    "Symbols": {
+      "properties": {
+        "success": {
+          "type": "string",
+          "description": "Printed before a job that succeeded",
+          "examples": [
+            "✓"
+          ]
+        },
+        "failure": {
+          "type": "string",
+          "description": "Printed before a job that failed",
+          "examples": [
+            "✗"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
     }
   },
-  "$comment": "Last updated on 2026.11.07.",
+  "$comment": "Last updated on 2026.11.29.",
   "properties": {
     "min_version": {
       "type": "string",
@@ -576,6 +596,10 @@
         }
       ],
       "description": "Enable disable or set your own colors for lefthook output"
+    },
+    "symbols": {
+      "$ref": "#/$defs/Symbols",
+      "description": "Set your own symbols for the summary of lefthook output"
     },
     "extends": {
       "items": {

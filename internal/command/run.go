@@ -94,6 +94,9 @@ func (l *Lefthook) Run(ctx context.Context, args RunArgs) error {
 	}
 
 	exLogger := l.logger.NewExecutionLogger(output)
+	if cfg.Symbols != nil {
+		exLogger.SetSymbols(cfg.Symbols.Success, cfg.Symbols.Failure)
+	}
 
 	if exLogger.Enabled(logger.LogMeta) {
 		exLogger.LogMeta(args.Hook)

@@ -29,6 +29,10 @@ type ExecutionLogger struct {
 
 	// Control printing of execution sections
 	settings *ExecutionSettings
+
+	// Custom summary marks, the defaults are used when empty
+	successSymbol string
+	failureSymbol string
 }
 
 func (l *Logger) NewExecutionLogger(configs ...any) *ExecutionLogger {
@@ -80,6 +84,23 @@ func (l *Logger) NewExecutionLogger(configs ...any) *ExecutionLogger {
 	return &ExecutionLogger{
 		Logger:   l,
 		settings: settings,
+	}
+}
+
+// SetSymbols replaces the marks printed in the summary. An empty value keeps the default mark.
+func (el *ExecutionLogger) SetSymbols(success, failure string) {
+	el.successSymbol = success
+	el.failureSymbol = failure
+}
+
+func (el *ExecutionLogger) symbol(custom, colorful, plain string) string {
+	switch {
+	case custom != "":
+		return custom
+	case el.NoColors():
+		return plain
+	default:
+		return colorful
 	}
 }
 
@@ -203,16 +224,10 @@ func (el *ExecutionLogger) LogMeta(hookName string) {
 }
 
 func (el *ExecutionLogger) LogSuccess(indent int, name string, duration time.Duration) {
-	var format string
-	if el.NoColors() {
-		format = "%s✓ %s %s"
-	} else {
-		format = "%s✔️ %s %s"
-	}
-
 	el.Infof(
-		format,
+		"%s%s %s %s",
 		strings.Repeat("  ", indent),
+		el.symbol(el.successSymbol, "✔️", "✓"),
 		el.Paint(ColorGreen, name),
 		el.Paint(ColorGray, fmt.Sprintf("(%.2f seconds)", duration.Seconds())),
 	)
@@ -223,16 +238,10 @@ func (el *ExecutionLogger) LogFailure(indent int, name, failText string, duratio
 		failText = fmt.Sprintf(": %s", failText)
 	}
 
-	var format string
-	if el.NoColors() {
-		format = "%s✗ %s%s %s"
-	} else {
-		format = "%s🥊 %s%s %s"
-	}
-
 	el.Infof(
-		format,
+		"%s%s %s%s %s",
 		strings.Repeat("  ", indent),
+		el.symbol(el.failureSymbol, "🥊", "✗"),
 		el.Paint(ColorRed, name),
 		el.Paint(ColorRed, failText),
 		el.Paint(ColorGray, fmt.Sprintf("(%.2f seconds)", duration.Seconds())),
