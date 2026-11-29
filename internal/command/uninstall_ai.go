@@ -79,6 +79,10 @@ func (l *Lefthook) removeAIHookEntries(path string, strip func(map[string]any) m
 	}
 
 	mergedHooks := strip(existing)
+	if hookEntryCount(mergedHooks) == hookEntryCount(existing["hooks"]) {
+		return nil
+	}
+
 	if len(mergedHooks) > 0 {
 		existing["hooks"] = mergedHooks
 	} else {
@@ -91,4 +95,20 @@ func (l *Lefthook) removeAIHookEntries(path string, strip func(map[string]any) m
 	}
 
 	return l.writeJSONFile(path, existing)
+}
+
+func hookEntryCount(rawHooks any) int {
+	hooks, ok := rawHooks.(map[string]any)
+	if !ok {
+		return 0
+	}
+
+	count := 0
+	for _, rawEntries := range hooks {
+		if entries, ok := rawEntries.([]any); ok {
+			count += len(entries)
+		}
+	}
+
+	return count
 }
