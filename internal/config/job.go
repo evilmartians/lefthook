@@ -1,6 +1,13 @@
 package config
 
-import "time"
+import (
+	"cmp"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+	"unicode"
+)
 
 type Job struct {
 	Name     string        `json:"name,omitempty"      mapstructure:"name"                       toml:"name,omitempty"    yaml:",omitempty"`
@@ -49,4 +56,67 @@ func (job *Job) PrintableName(id string) string {
 	}
 
 	return "[" + id + "]"
+}
+
+type jobTier uint8
+
+const (
+	jobTierPriority jobTier = iota
+	jobTierNumeric
+	jobTierAlpha
+)
+
+type jobSortKey struct {
+	tier jobTier
+	num  int
+	name string
+}
+
+type sortableJob struct {
+	job *Job
+	key jobSortKey
+}
+
+func makeJobSortKey(priority int, name string) jobSortKey {
+	if priority != 0 {
+		return jobSortKey{tier: jobTierPriority, num: priority, name: name}
+	}
+	if num, ok := parseNum(name); ok {
+		return jobSortKey{tier: jobTierNumeric, num: num, name: name}
+	}
+	return jobSortKey{tier: jobTierAlpha, name: name}
+}
+
+func sortJobs(items []sortableJob) []*Job {
+	slices.SortFunc(items, func(first, second sortableJob) int {
+		return cmp.Or(
+			cmp.Compare(first.key.tier, second.key.tier),
+			cmp.Compare(first.key.num, second.key.num),
+			strings.Compare(first.key.name, second.key.name),
+		)
+	})
+	jobs := make([]*Job, len(items))
+	for index, item := range items {
+		jobs[index] = item.job
+	}
+	return jobs
+}
+
+func parseNum(text string) (int, bool) {
+	end := -1
+	for index, symbol := range text {
+		if unicode.IsDigit(symbol) {
+			end = index
+		} else {
+			break
+		}
+	}
+	if end == -1 {
+		return 0, false
+	}
+	num, err := strconv.Atoi(text[:end+1])
+	if err != nil {
+		return 0, false
+	}
+	return num, true
 }
