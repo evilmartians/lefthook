@@ -23,3 +23,9 @@ github:
       # change a repository setting. Delete this block once master is
       # protected, the control then comes back on with the baseline.
       enabled: false
+    # Plumber v0.7.24 added this check: tags must be protected by a ruleset.
+    # This repository has no tag ruleset, a setting only an admin can add, so
+    # the check is off here. Delete these lines once tags are protected.
+    # https://getplumber.io/docs/cli/issues/ISSUE-510
+    tagMustBeProtected:
+      enabled: false
