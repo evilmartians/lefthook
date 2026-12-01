@@ -269,6 +269,16 @@ func Test_byRoot(t *testing.T) {
 			root:   "/",
 			want:   []string{"api/user.go", "readme.md"},
 		},
+		"windows directory boundary": {
+			source: []string{`C:\src\scripts\script.sh`, `C:\src\scripts2\other.sh`, `C:\src\README.md`},
+			root:   `C:\src\scripts`,
+			want:   []string{`.\script.sh`},
+		},
+		"backslash sibling boundary": {
+			source: []string{`api\user.go`, `apiv2\user.go`, `api2\user.go`},
+			root:   `api\`,
+			want:   []string{`.\user.go`},
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			got := byRoot(tt.source, tt.root)
