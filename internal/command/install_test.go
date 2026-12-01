@@ -706,6 +706,33 @@ remotes:
 				filepath.Join(root, ".git", "info", "lefthook-remotes", "lefthook-v2.0.1"),
 			},
 		},
+		{
+			name: "reclones incomplete remote without .git",
+			config: `
+remotes:
+  - git_url: https://github.com/evilmartians/lefthook
+    ref: v2.0.0
+    configs:
+      - lefthook.yml
+`,
+			existingFiles: map[string]string{
+				filepath.Join(root, ".git", "info", "lefthook-remotes", "lefthook-v2.0.0", "leftover.txt"): "partial",
+			},
+			git: []cmdtest.Out{
+				{
+					Command: "git -C " + filepath.Join(root, ".git", "info", "lefthook-remotes") + " clone --quiet --origin origin --depth 1 --branch v2.0.0 https://github.com/evilmartians/lefthook lefthook-v2.0.0",
+				},
+				{
+					Command: "git -C " + filepath.Join(root, ".git", "info", "lefthook-remotes", "lefthook-v2.0.0") + " fetch --quiet --depth 1 origin -- v2.0.0",
+				},
+				{
+					Command: "git -C " + filepath.Join(root, ".git", "info", "lefthook-remotes", "lefthook-v2.0.0") + " checkout FETCH_HEAD",
+				},
+			},
+			wantNotExist: []string{
+				filepath.Join(root, ".git", "info", "lefthook-remotes", "lefthook-v2.0.0", "leftover.txt"),
+			},
+		},
 	} {
 		fs := afero.NewMemMapFs()
 

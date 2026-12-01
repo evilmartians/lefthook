@@ -83,3 +83,26 @@ func TestRemoteDirectoryName_distinctRefsDoNotCollide(t *testing.T) {
 		seen[result] = ref
 	}
 }
+
+func TestRepo_RemotesFolder(t *testing.T) {
+	mainRepo := &git.Repo{
+		Paths: &git.Paths{
+			Info: filepath.Join("/repo", ".git", "info"),
+			Git:  filepath.Join("/repo", ".git"),
+		},
+	}
+	if got, want := mainRepo.RemotesFolder(), filepath.Join("/repo", ".git", "info", "lefthook-remotes"); got != want {
+		t.Errorf("main RemotesFolder() = %q, want %q", got, want)
+	}
+
+	worktreeRepo := &git.Repo{
+		Paths: &git.Paths{
+			Info:     filepath.Join("/repo", ".git", "info"),
+			Git:      filepath.Join("/repo", ".git", "worktrees", "feature"),
+			Worktree: true,
+		},
+	}
+	if got, want := worktreeRepo.RemotesFolder(), filepath.Join("/repo", ".git", "worktrees", "feature", "info", "lefthook-remotes"); got != want {
+		t.Errorf("worktree RemotesFolder() = %q, want %q", got, want)
+	}
+}
