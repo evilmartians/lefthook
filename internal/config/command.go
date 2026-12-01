@@ -36,6 +36,9 @@ type Command struct {
 func CommandsToJobs(commands map[string]*Command) []*Job {
 	jobs := make([]*Job, 0, len(commands))
 	for name, command := range commands {
+		if command == nil {
+			continue
+		}
 		jobs = append(jobs, &Job{
 			Name:        name,
 			Run:         command.Run,
