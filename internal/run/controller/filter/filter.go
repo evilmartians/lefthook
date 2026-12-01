@@ -201,10 +201,16 @@ func byRoot(vs []string, matcher string) []string {
 	}
 
 	matcher = strings.TrimRight(matcher, "/")
+	if matcher == "" {
+		return vs
+	}
 
 	vsf := make([]string, 0)
 	for _, v := range vs {
-		if strings.HasPrefix(v, matcher) {
+		// Match the directory itself or a path inside it. A bare prefix would
+		// also accept a sibling such as "apiv2/" for root "api/" and rewrite it
+		// to ".v2/".
+		if v == matcher || strings.HasPrefix(v, matcher+"/") {
 			vsf = append(vsf, strings.Replace(v, matcher, ".", 1))
 		}
 	}
