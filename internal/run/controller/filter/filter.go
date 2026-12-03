@@ -207,10 +207,6 @@ func byRoot(vs []string, matcher string) []string {
 
 	vsf := make([]string, 0)
 	for _, v := range vs {
-		// Match the directory itself or a path inside it. The next character
-		// must be a separator: "/" from git, or "\" on Windows. A bare prefix
-		// would also accept a sibling such as "apiv2/" for root "api/" and
-		// rewrite it to ".v2/".
 		if v == matcher || hasDirPrefix(v, matcher) {
 			vsf = append(vsf, strings.Replace(v, matcher, ".", 1))
 		}
@@ -219,7 +215,7 @@ func byRoot(vs []string, matcher string) []string {
 }
 
 func hasDirPrefix(path, dir string) bool {
-	if !strings.HasPrefix(path, dir) || len(path) == len(dir) {
+	if !strings.HasPrefix(path, dir) || len(path) <= len(dir) {
 		return false
 	}
 	switch path[len(dir)] {
