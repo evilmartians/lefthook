@@ -3,10 +3,10 @@ type: concept
 title: "Skip or run on condition"
 source: "https://lefthook.dev/examples/skip/"
 path: /examples/skip/
-updated: 2026-11-28
+updated: 2026-12-03
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-11-28T11:23:13.616Z"
+  generated_at: "2026-12-03T12:50:02.076Z"
 ---
 # Skip or run on condition
 

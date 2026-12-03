@@ -3,10 +3,10 @@ type: concept
 title: Scoop
 source: "https://lefthook.dev/installation/scoop/"
 path: /installation/scoop/
-updated: 2026-11-28
+updated: 2026-12-03
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-11-28T11:23:13.621Z"
+  generated_at: "2026-12-03T12:50:02.083Z"
 ---
 ---
 title: "Scoop"

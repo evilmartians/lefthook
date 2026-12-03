@@ -3,10 +3,10 @@ type: concept
 title: "Interactive commands"
 source: "https://lefthook.dev/usage/features/interactive/"
 path: /usage/features/interactive/
-updated: 2026-11-28
+updated: 2026-12-03
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-11-28T11:23:13.646Z"
+  generated_at: "2026-12-03T12:50:02.094Z"
 ---
 ---
 title: "Interactive commands"

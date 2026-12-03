@@ -3,10 +3,10 @@ type: concept
 title: use_stdin
 source: "https://lefthook.dev/configuration/use_stdin/"
 path: /configuration/use_stdin/
-updated: 2026-11-28
+updated: 2026-12-03
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-11-28T11:23:13.614Z"
+  generated_at: "2026-12-03T12:50:02.074Z"
 ---
 ---
 title: "use_stdin"
@@ -15,7 +15,7 @@ title: "use_stdin"
 # `use_stdin`
 
 ::: callout info Note
-With many commands or scripts having `use_stdin: true`, only one will receive the data. The others will have nothing. If you need to pass the data from stdin to every command or script, please, submit a [feature request](https://github.com/evilmartians/lefthook/issues/new?assignees=&labels=feature+request&projects=&template=feature_request.md).
+If many commands or scripts have `use_stdin: true`, each of them receives the full data from stdin.
 :::
 
 Pass the stdin from the OS to the command/script.

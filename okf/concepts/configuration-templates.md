@@ -3,10 +3,10 @@ type: concept
 title: templates
 source: "https://lefthook.dev/configuration/templates/"
 path: /configuration/templates/
-updated: 2026-11-28
+updated: 2026-12-03
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-11-28T11:23:13.613Z"
+  generated_at: "2026-12-03T12:50:02.073Z"
 ---
 ---
 title: "templates"

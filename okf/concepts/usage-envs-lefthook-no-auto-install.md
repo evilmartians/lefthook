@@ -3,10 +3,10 @@ type: concept
 title: LEFTHOOK_NO_AUTO_INSTALL
 source: "https://lefthook.dev/usage/envs/LEFTHOOK_NO_AUTO_INSTALL/"
 path: /usage/envs/LEFTHOOK_NO_AUTO_INSTALL/
-updated: 2026-11-28
+updated: 2026-12-03
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-11-28T11:23:13.642Z"
+  generated_at: "2026-12-03T12:50:02.091Z"
 ---
 ---
 title: "LEFTHOOK_NO_AUTO_INSTALL"

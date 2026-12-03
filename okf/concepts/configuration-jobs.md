@@ -3,10 +3,10 @@ type: concept
 title: jobs
 source: "https://lefthook.dev/configuration/jobs/"
 path: /configuration/jobs/
-updated: 2026-11-28
+updated: 2026-12-03
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-11-28T11:23:13.606Z"
+  generated_at: "2026-12-03T12:50:02.062Z"
 ---
 ---
 title: "jobs"

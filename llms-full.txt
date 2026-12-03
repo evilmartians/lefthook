@@ -2187,7 +2187,7 @@ If using `{all_files}` with RuboCop, it will ignore RuboCop's `Exclude` configur
 
 #### Quotes
 
-If you want to have all your files quoted with double quotes `"` or single quotes `'`, quote the appropriate shorthand:
+Lefthook quotes each file name for the shell where needed (with single quotes `'`), so you don't need to quote the shorthand yourself. If the shorthand is wrapped in double quotes `"` or single quotes `'`, lefthook removes those quotes and substitutes the files the same way as for the bare shorthand:
 
 ```yml
 # lefthook.yml
@@ -2196,15 +2196,12 @@ pre-commit:
   commands:
     lint:
       glob: "*.js"
-      # Quoting with double quotes `"` might be helpful for Windows users
-      run: yarn eslint "{staged_files}" # will run `yarn eslint "file1.js" "file2.js" "[strange name].js"`
+      # Will quote where needed with single quotes
+      run: yarn eslint {staged_files} # will run `yarn eslint file1.js file2.js '[strange name].js'`
     test:
       glob: "*.{spec.js}"
-      run: yarn test '{staged_files}' # will run `yarn eslint 'file1.spec.js' 'file2.spec.js' '[strange name].spec.js'`
-    format:
-      glob: "*.js"
-      # Will quote where needed with single quotes
-      run: yarn test {staged_files} # will run `yarn eslint file1.js file2.js '[strange name].spec.js'`
+      # Surrounding quotes are dropped, the result is the same as without them
+      run: yarn test "{staged_files}" # will run `yarn test file1.spec.js file2.spec.js '[strange name].spec.js'`
 ```
 
 #### Scripts
@@ -2754,7 +2751,7 @@ title: "use_stdin"
 # `use_stdin`
 
 ::: callout info Note
-With many commands or scripts having `use_stdin: true`, only one will receive the data. The others will have nothing. If you need to pass the data from stdin to every command or script, please, submit a [feature request](https://github.com/evilmartians/lefthook/issues/new?assignees=&labels=feature+request&projects=&template=feature_request.md).
+If many commands or scripts have `use_stdin: true`, each of them receives the full data from stdin.
 :::
 
 Pass the stdin from the OS to the command/script.

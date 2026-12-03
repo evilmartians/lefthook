@@ -3,10 +3,10 @@ type: concept
 title: run
 source: "https://lefthook.dev/configuration/run/"
 path: /configuration/run/
-updated: 2026-11-28
+updated: 2026-12-03
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-11-28T11:23:13.611Z"
+  generated_at: "2026-12-03T12:50:02.069Z"
 ---
 ---
 title: "run"
@@ -161,7 +161,7 @@ If using `{all_files}` with RuboCop, it will ignore RuboCop's `Exclude` configur
 
 #### Quotes
 
-If you want to have all your files quoted with double quotes `"` or single quotes `'`, quote the appropriate shorthand:
+Lefthook quotes each file name for the shell where needed (with single quotes `'`), so you don't need to quote the shorthand yourself. If the shorthand is wrapped in double quotes `"` or single quotes `'`, lefthook removes those quotes and substitutes the files the same way as for the bare shorthand:
 
 ```yml
 # lefthook.yml
@@ -170,15 +170,12 @@ pre-commit:
   commands:
     lint:
       glob: "*.js"
-      # Quoting with double quotes `"` might be helpful for Windows users
-      run: yarn eslint "{staged_files}" # will run `yarn eslint "file1.js" "file2.js" "[strange name].js"`
+      # Will quote where needed with single quotes
+      run: yarn eslint {staged_files} # will run `yarn eslint file1.js file2.js '[strange name].js'`
     test:
       glob: "*.{spec.js}"
-      run: yarn test '{staged_files}' # will run `yarn eslint 'file1.spec.js' 'file2.spec.js' '[strange name].spec.js'`
-    format:
-      glob: "*.js"
-      # Will quote where needed with single quotes
-      run: yarn test {staged_files} # will run `yarn eslint file1.js file2.js '[strange name].spec.js'`
+      # Surrounding quotes are dropped, the result is the same as without them
+      run: yarn test "{staged_files}" # will run `yarn test file1.spec.js file2.spec.js '[strange name].spec.js'`
 ```
 
 #### Scripts
