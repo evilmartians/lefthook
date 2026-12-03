@@ -29,6 +29,9 @@ type Script struct {
 func ScriptsToJobs(scripts map[string]*Script) []*Job {
 	jobs := make([]*Job, 0, len(scripts))
 	for name, script := range scripts {
+		if script == nil {
+			continue
+		}
 		jobs = append(jobs, &Job{
 			Name:        name,
 			Script:      name,

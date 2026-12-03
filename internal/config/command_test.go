@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -60,4 +61,36 @@ func TestCommandsToJobsWithTimeout(t *testing.T) {
 		{Name: "lint", Run: "echo lint", Timeout: 60 * time.Second},
 		{Name: "test", Run: "echo test", Timeout: 5 * time.Minute},
 	})
+}
+
+func TestCommandsToJobsWithNilEntries(t *testing.T) {
+	for name, tt := range map[string]struct {
+		commands map[string]*Command
+		want     []*Job
+	}{
+		"nil-only": {
+			commands: map[string]*Command{
+				"empty": nil,
+			},
+			want: []*Job{},
+		},
+		"mixed-nil-and-valid": {
+			commands: map[string]*Command{
+				"empty": nil,
+				"lint":  {Run: "echo lint", Priority: 1},
+				"test":  {Run: "echo test"},
+			},
+			want: []*Job{
+				{Name: "lint", Run: "echo lint"},
+				{Name: "test", Run: "echo test"},
+			},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			result := CommandsToJobs(tt.commands)
+			if !cmp.Equal(result, tt.want) {
+				t.Errorf("CommandsToJobs() = %v, want %v", result, tt.want)
+			}
+		})
+	}
 }
