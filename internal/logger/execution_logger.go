@@ -167,7 +167,7 @@ func (el *ExecutionLogger) LogMeta(hookName string) {
 			lipgloss.Top,
 			style.
 				Render(
-					"\r›",
+					"›",
 					el.Paint(ColorCyan, name),
 					el.Paint(ColorGray, fmt.Sprintf("v%s", version.Version(false))),
 					el.Paint(ColorGray, "·"),
@@ -181,7 +181,7 @@ func (el *ExecutionLogger) LogMeta(hookName string) {
 func (el *ExecutionLogger) LogResult(indent int, sign, name string, duration time.Duration, extra string) {
 	var result strings.Builder
 
-	result.WriteString("\r  ")
+	result.WriteString("  ")
 	result.WriteString(strings.Repeat("  ", indent))
 	result.WriteString(sign)
 	result.WriteString(" ")

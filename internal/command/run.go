@@ -363,11 +363,15 @@ func (l *Lefthook) logSummary(
 	}
 
 	if duration > 0 {
-		summary.WriteString(" · ")
+		if summary.Len() > 0 {
+			summary.WriteString(" · ")
+		}
 		summary.WriteString(l.logger.Paint(logger.ColorGray, logger.PrintableDuration(duration)))
 	}
 
-	exLogger.Info(summary.String())
+	if summary.Len() > 0 {
+		exLogger.Info(summary.String())
+	}
 
 	logResults(0, exLogger, results)
 }
