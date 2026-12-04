@@ -3,10 +3,10 @@ type: concept
 title: "Stage fixed files"
 source: "https://lefthook.dev/examples/stage_fixed/"
 path: /examples/stage_fixed/
-updated: 2026-12-03
+updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-03T12:50:02.077Z"
+  generated_at: "2026-12-04T10:54:13.192Z"
 ---
 # Stage fixed files
 

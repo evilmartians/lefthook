@@ -3,10 +3,10 @@ type: concept
 title: group
 source: "https://lefthook.dev/configuration/group/"
 path: /configuration/group/
-updated: 2026-12-03
+updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-03T12:50:02.061Z"
+  generated_at: "2026-12-04T10:54:13.180Z"
 ---
 ---
 title: "group"

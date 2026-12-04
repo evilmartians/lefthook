@@ -3,10 +3,10 @@ type: concept
 title: Mise
 source: "https://lefthook.dev/installation/mise/"
 path: /installation/mise/
-updated: 2026-12-03
+updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-03T12:50:02.081Z"
+  generated_at: "2026-12-04T10:54:13.195Z"
 ---
 # Mise
 

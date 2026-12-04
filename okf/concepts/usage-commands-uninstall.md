@@ -3,10 +3,10 @@ type: concept
 title: "lefthook uninstall"
 source: "https://lefthook.dev/usage/commands/uninstall/"
 path: /usage/commands/uninstall/
-updated: 2026-12-03
+updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-03T12:50:02.088Z"
+  generated_at: "2026-12-04T10:54:13.201Z"
 ---
 ---
 title: "lefthook uninstall"
