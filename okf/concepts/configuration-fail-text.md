@@ -6,7 +6,7 @@ path: /configuration/fail_text/
 updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:10:05.104Z"
+  generated_at: "2026-12-04T21:12:54.511Z"
 ---
 ---
 title: "fail_text"

@@ -6,7 +6,7 @@ path: /installation/homebrew/
 updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:10:05.124Z"
+  generated_at: "2026-12-04T21:12:54.526Z"
 ---
 ---
 title: "Homebrew"

@@ -6,7 +6,7 @@ path: /configuration/file_types/
 updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:10:05.104Z"
+  generated_at: "2026-12-04T21:12:54.511Z"
 ---
 ---
 title: "file_types"
