@@ -176,13 +176,9 @@ func (el *ExecutionLogger) LogSetup(r io.Reader) {
 
 func (el *ExecutionLogger) LogMeta(hookName string) {
 	var (
-		name  = "🥊 lefthook "
+		name  = "lefthook "
 		style = lipgloss.NewStyle().BorderForeground(colorBorder)
 	)
-
-	if el.NoColors() {
-		name = "lefthook "
-	}
 
 	el.Info(
 		lipgloss.JoinHorizontal(
