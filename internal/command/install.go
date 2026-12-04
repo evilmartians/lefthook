@@ -295,7 +295,7 @@ func (l *Lefthook) createHooksIfNeeded(cfg *config.Config, hooks []string, force
 	var success bool
 	defer func() {
 		if !success {
-			l.logger.Info(l.logger.Paint(logger.ColorCyan, "sync hooks: ❌"))
+			l.logger.Info(l.logger.Paint(logger.ColorCyan, "sync hooks: "+logger.FailureSign))
 		}
 	}()
 
@@ -356,9 +356,9 @@ func (l *Lefthook) createHooksIfNeeded(cfg *config.Config, hooks []string, force
 
 	success = true
 	if len(hookNames) > 0 {
-		l.logger.Info(l.logger.Paint(logger.ColorCyan, "sync hooks: ✔️"), l.logger.Paint(logger.ColorCyan, "("+strings.Join(hookNames, ", ")+")"))
+		l.logger.Info(l.logger.Paint(logger.ColorCyan, "sync hooks: "+logger.SuccessSign), " ", l.logger.Paint(logger.ColorCyan, "("+strings.Join(hookNames, ", ")+")"))
 	} else {
-		l.logger.Info(l.logger.Paint(logger.ColorCyan, "sync hooks: ✔️ "))
+		l.logger.Info(l.logger.Paint(logger.ColorCyan, "sync hooks: "+logger.SuccessSign))
 	}
 
 	return nil

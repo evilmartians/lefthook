@@ -5,6 +5,7 @@ import (
 	"io"
 
 	"github.com/evilmartians/lefthook/v2/internal/config"
+	"github.com/evilmartians/lefthook/v2/internal/logger"
 	"github.com/evilmartians/lefthook/v2/internal/run/controller/command/replacer"
 	"github.com/evilmartians/lefthook/v2/internal/run/controller/exec"
 	"github.com/evilmartians/lefthook/v2/internal/system"
@@ -39,7 +40,7 @@ func (c *Controller) setup(
 	r, w := io.Pipe()
 	c.logger.LogSetup(r)
 
-	err := c.executor.Execute(ctx, exec.Options{Commands: commands}, system.NullReader, w)
+	err := c.executor.Execute(ctx, exec.Options{Commands: commands}, system.NullReader, logger.NewIndentWriter(w))
 	_ = w.Close()
 
 	return err

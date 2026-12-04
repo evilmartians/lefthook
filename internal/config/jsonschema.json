@@ -531,7 +531,7 @@
       "type": "object"
     }
   },
-  "$comment": "Last updated on 2026.11.07.",
+  "$comment": "Last updated on 2026.12.04.",
   "properties": {
     "min_version": {
       "type": "string",

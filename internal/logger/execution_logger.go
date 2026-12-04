@@ -17,6 +17,8 @@ const (
 	separatorWidth  = 36
 	separatorMargin = 2
 	padding         = 2
+	FailureSign     = "✗"
+	SuccessSign     = "✓"
 )
 
 var colorBorder color.Color = lipgloss.Color("#383838")
@@ -125,7 +127,7 @@ func (el *ExecutionLogger) LogExecution(name string, err error, out io.Reader) {
 	case !el.Enabled(LogExecutionInfo):
 		execLog = ""
 	case err != nil:
-		execLog = el.Paint(ColorRed, fmt.Sprintf("%s ❯ ", name))
+		execLog = el.Paint(ColorRed, fmt.Sprintf("%s ❯ %s", name, err.Error()))
 		color = ColorRed
 	default:
 		execLog = el.Paint(ColorCyan, fmt.Sprintf("%s ❯ ", name))
@@ -149,10 +151,6 @@ func (el *ExecutionLogger) LogExecution(name string, err error, out io.Reader) {
 
 	if out != nil {
 		el.Info(out)
-	}
-
-	if err != nil {
-		el.Info(el.Paint(ColorRed, err.Error()))
 	}
 }
 
@@ -203,16 +201,12 @@ func (el *ExecutionLogger) LogMeta(hookName string) {
 }
 
 func (el *ExecutionLogger) LogSuccess(indent int, name string, duration time.Duration) {
-	var format string
-	if el.NoColors() {
-		format = "%s✓ %s %s"
-	} else {
-		format = "%s✔️ %s %s"
-	}
+	format := "%s%s %s %s"
 
 	el.Infof(
 		format,
 		strings.Repeat("  ", indent),
+		el.Paint(ColorGreen, SuccessSign),
 		el.Paint(ColorGreen, name),
 		el.Paint(ColorGray, fmt.Sprintf("(%.2f seconds)", duration.Seconds())),
 	)
@@ -223,16 +217,12 @@ func (el *ExecutionLogger) LogFailure(indent int, name, failText string, duratio
 		failText = fmt.Sprintf(": %s", failText)
 	}
 
-	var format string
-	if el.NoColors() {
-		format = "%s✗ %s%s %s"
-	} else {
-		format = "%s🥊 %s%s %s"
-	}
+	format := "%s%s %s%s %s"
 
 	el.Infof(
 		format,
 		strings.Repeat("  ", indent),
+		el.Paint(ColorRed, FailureSign),
 		el.Paint(ColorRed, name),
 		el.Paint(ColorRed, failText),
 		el.Paint(ColorGray, fmt.Sprintf("(%.2f seconds)", duration.Seconds())),
