@@ -108,20 +108,22 @@ func NewRecorder(ctx context.Context, opts Options) (*Recorder, error) {
 
 	routeSDKDiagnostics(opts.Logger)
 
+	// The resource comes first: once the reader exists, every error path
+	// would have to shut it down to stop its goroutine.
+	res, err := newResource(ctx, opts.ServiceVersion, opts.Logger)
+	if err != nil {
+		return noop, err
+	}
+
 	reader := opts.reader
 	if reader == nil {
-		exporter, err := otlpmetrichttp.New(ctx, exporterOptions()...)
-		if err != nil {
-			return noop, fmt.Errorf("create OTLP metrics exporter: %w", err)
+		exporter, exportErr := otlpmetrichttp.New(ctx, exporterOptions()...)
+		if exportErr != nil {
+			return noop, fmt.Errorf("create OTLP metrics exporter: %w", exportErr)
 		}
 		// The interval is long because lefthook records only after the run;
 		// Shutdown does the one export that matters.
 		reader = sdkmetric.NewPeriodicReader(exporter, sdkmetric.WithInterval(time.Hour))
-	}
-
-	res, err := newResource(ctx, opts.ServiceVersion)
-	if err != nil {
-		return noop, err
 	}
 
 	provider := sdkmetric.NewMeterProvider(
@@ -260,14 +262,21 @@ func newInstruments(provider *sdkmetric.MeterProvider, version string) (*Recorde
 }
 
 // newResource lists the default attributes first so that OTEL_SERVICE_NAME
-// and OTEL_RESOURCE_ATTRIBUTES, applied after them, take precedence.
-func newResource(ctx context.Context, version string) (*resource.Resource, error) {
+// and OTEL_RESOURCE_ATTRIBUTES, applied after them, take precedence. A
+// malformed OTEL_RESOURCE_ATTRIBUTES pair only drops that pair.
+func newResource(ctx context.Context, version string, l DebugLogger) (*resource.Resource, error) {
 	attrs := []attribute.KeyValue{attribute.String("service.name", serviceName)}
 	if version != "" {
 		attrs = append(attrs, attribute.String("service.version", version))
 	}
 
 	res, err := resource.New(ctx, resource.WithAttributes(attrs...), resource.WithFromEnv())
+	if errors.Is(err, resource.ErrPartialResource) && res != nil {
+		if l != nil {
+			l.Debugf("[lefthook] telemetry: %v", err)
+		}
+		return res, nil
+	}
 	if err != nil {
 		return nil, fmt.Errorf("build telemetry resource: %w", err)
 	}
@@ -303,6 +312,10 @@ func routeSDKDiagnostics(l DebugLogger) {
 		debugf("[lefthook] telemetry: %v", err)
 	}))
 	otel.SetLogger(funcr.New(func(prefix, args string) {
+		if prefix == "" {
+			debugf("[lefthook] telemetry: %s", args)
+			return
+		}
 		debugf("[lefthook] telemetry: %s %s", prefix, args)
 	}, funcr.Options{Verbosity: 1}))
 }

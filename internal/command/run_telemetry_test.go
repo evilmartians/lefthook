@@ -11,8 +11,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/go-cmp/cmp"
 	"github.com/spf13/afero"
 
+	"github.com/evilmartians/lefthook/v2/internal/config"
 	"github.com/evilmartians/lefthook/v2/internal/run/result"
 	"github.com/evilmartians/lefthook/v2/internal/telemetry"
 	"github.com/evilmartians/lefthook/v2/tests/helpers/cmdtest"
@@ -152,6 +154,42 @@ func TestLefthook_Run_telemetryUnreachable(t *testing.T) {
 	// The flush is capped at 2s; the rest is slack for slow CI machines.
 	if elapsed > 4*time.Second {
 		t.Errorf("Run() took %s, want at most ~2s", elapsed)
+	}
+}
+
+func Test_metricResults(t *testing.T) {
+	for name, tt := range map[string]struct {
+		jobs    []*config.Job
+		results []result.Result
+		want    []result.Result
+	}{
+		"named-job": {
+			jobs:    []*config.Job{{Name: "lint", Run: "eslint ."}},
+			results: []result.Result{result.Success("lint", time.Second)},
+			want:    []result.Result{result.Success("lint", time.Second)},
+		},
+		"unnamed-job": {
+			jobs:    []*config.Job{{Name: "lint"}, {Run: "TOKEN=abc ./check"}},
+			results: []result.Result{result.Skip("lint"), result.Failure("TOKEN=abc ./check", "boom", time.Second)},
+			want:    []result.Result{result.Skip("lint"), result.Failure("[1]", "boom", time.Second)},
+		},
+		"unnamed-in-group": {
+			jobs: []*config.Job{{Group: &config.Group{Jobs: []*config.Job{{Run: "TOKEN=abc ./check"}}}}},
+			results: []result.Result{
+				result.Group("group (0)", []result.Result{result.Success("TOKEN=abc ./check", time.Second)}),
+			},
+			want: []result.Result{
+				result.Group("group (0)", []result.Result{result.Success("[0]", time.Second)}),
+			},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got := metricResults(tt.jobs, tt.results)
+
+			if !cmp.Equal(got, tt.want, cmp.AllowUnexported(result.Result{})) {
+				t.Errorf("metricResults() = %v, want %v", got, tt.want)
+			}
+		})
 	}
 }
 

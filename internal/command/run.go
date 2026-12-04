@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -16,6 +17,7 @@ import (
 	"github.com/evilmartians/lefthook/v2/internal/git"
 	"github.com/evilmartians/lefthook/v2/internal/logger"
 	"github.com/evilmartians/lefthook/v2/internal/run"
+	"github.com/evilmartians/lefthook/v2/internal/run/controller/utils"
 	"github.com/evilmartians/lefthook/v2/internal/run/result"
 	"github.com/evilmartians/lefthook/v2/internal/telemetry"
 	"github.com/evilmartians/lefthook/v2/internal/version"
@@ -273,7 +275,7 @@ func (l *Lefthook) runHook(
 	startTime := time.Now()
 	results, err := run.Run(ctx, hook, repo, exLogger, opts)
 	duration := time.Since(startTime)
-	recorder.RecordHook(ctx, hook.Name, duration, hookOutcome(ctx.Err() != nil, err, results), results)
+	recorder.RecordHook(ctx, hook.Name, duration, hookOutcome(ctx.Err() != nil, err, results), metricResults(hook.Jobs, results))
 
 	if err != nil {
 		if _, ok := errors.AsType[*run.FailOnChangesError](err); ok {
@@ -315,6 +317,35 @@ func (l *Lefthook) shutdownRecorder(ctx context.Context, recorder *telemetry.Rec
 	if err := recorder.Shutdown(ctx); err != nil {
 		l.logger.Debugf("[lefthook] telemetry: %s", err)
 	}
+}
+
+// metricResults renames the results of unnamed jobs, which lefthook names
+// after their run command, to "[<index>]": commands can hold secrets and
+// change often, so they must not become metric attributes.
+func metricResults(jobs []*config.Job, results []result.Result) []result.Result {
+	commandIDs := make(map[string]string)
+	groupJobs := make(map[string][]*config.Job)
+	for i, job := range jobs {
+		id := strconv.Itoa(i)
+		switch {
+		case job.Group != nil:
+			groupJobs[utils.FirstNonBlank(job.Name, "group ("+id+")")] = job.Group.Jobs
+		case job.Name == "" && job.Run != "":
+			commandIDs[job.Run] = "[" + id + "]"
+		}
+	}
+
+	renamed := make([]result.Result, len(results))
+	for i, res := range results {
+		if sub, ok := groupJobs[res.Name]; ok && len(res.Sub) > 0 {
+			res.Sub = metricResults(sub, res.Sub)
+		} else if id, ok := commandIDs[res.Name]; ok {
+			res.Name = id
+		}
+		renamed[i] = res
+	}
+
+	return renamed
 }
 
 // hookOutcome treats a hook in which no job ran as skipped, so hooks that

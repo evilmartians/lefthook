@@ -31,7 +31,7 @@ Lefthook reads the standard OpenTelemetry environment variables:
 |---|---|
 | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` | Collector URL. Default `http://localhost:4318`. |
 | `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_EXPORTER_OTLP_METRICS_HEADERS` | Extra request headers, e.g. an API key. |
-| `OTEL_EXPORTER_OTLP_TIMEOUT`, `OTEL_EXPORTER_OTLP_METRICS_TIMEOUT` | Export request timeout. |
+| `OTEL_EXPORTER_OTLP_TIMEOUT`, `OTEL_EXPORTER_OTLP_METRICS_TIMEOUT` | Export request timeout. Lefthook caps the flush at 2 seconds, so longer values have no effect. |
 | `OTEL_SERVICE_NAME` | Overrides the `service.name` resource attribute (default `lefthook`). |
 | `OTEL_RESOURCE_ATTRIBUTES` | Extra resource attributes, e.g. `team=web,repo=shop`. |
 
@@ -47,7 +47,7 @@ Only OTLP over HTTP is supported. gRPC isn't.
 
 `lefthook.outcome` is one of `success`, `failure`, `skip` or `interrupted`. When a run is interrupted (for example with Ctrl-C), the jobs that failed because of it are recorded as `interrupted`; jobs that had already succeeded or been skipped keep their outcome.
 
-Skipped jobs only increment `lefthook.job.runs`; they're not recorded in `lefthook.job.duration`. A skipped hook isn't recorded in `lefthook.hook.duration` either. Jobs inside a [`group`](./group.md) are recorded one by one, named by their group path joined with `/` (for example `lint/eslint`).
+Skipped jobs only increment `lefthook.job.runs`; they're not recorded in `lefthook.job.duration`. A skipped hook isn't recorded in `lefthook.hook.duration` either. Jobs inside a [`group`](./group.md) are recorded one by one, named by their group path joined with `/` (for example `lint/eslint`). A group that is skipped as a whole is recorded as one skipped job named after the group. A job without a `name` is recorded as `[<index>]`, its position in the job list, never as its `run` command.
 
 Histogram buckets are in seconds: `0.005`, `0.01`, `0.025`, `0.05`, `0.1`, `0.25`, `0.5`, `1`, `2.5`, `5`, `10`, `30`, `60`, `120`, `300`.
 

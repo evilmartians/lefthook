@@ -247,6 +247,7 @@ func TestRecorder_Shutdown_temporality(t *testing.T) {
 func TestRecorder_Shutdown_resource(t *testing.T) {
 	for name, tt := range map[string]struct {
 		serviceName string
+		attributes  string
 		want        map[string]string
 	}{
 		"default": {
@@ -256,11 +257,16 @@ func TestRecorder_Shutdown_resource(t *testing.T) {
 			serviceName: "my-hooks",
 			want:        map[string]string{"service.name": "my-hooks", "service.version": "1.2.3"},
 		},
+		"malformed-env-attribute": {
+			attributes: "team=web,repo",
+			want:       map[string]string{"service.name": "lefthook", "service.version": "1.2.3", "team": "web"},
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			collector := newCollector(t)
 			t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", collector.url)
 			t.Setenv("OTEL_SERVICE_NAME", tt.serviceName)
+			t.Setenv("OTEL_RESOURCE_ATTRIBUTES", tt.attributes)
 
 			rec, err := telemetry.NewRecorder(t.Context(), telemetry.Options{Enabled: true, ServiceVersion: "1.2.3"})
 			if err != nil {
