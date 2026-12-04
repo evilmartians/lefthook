@@ -17,6 +17,7 @@ import (
 	"github.com/evilmartians/lefthook/v2/internal/logger"
 	"github.com/evilmartians/lefthook/v2/internal/run"
 	"github.com/evilmartians/lefthook/v2/internal/run/result"
+	"github.com/evilmartians/lefthook/v2/internal/telemetry"
 	"github.com/evilmartians/lefthook/v2/internal/version"
 )
 
@@ -143,7 +144,10 @@ func (l *Lefthook) Run(ctx context.Context, args RunArgs) error {
 
 	waitCacheWarmUp()
 
-	return l.runHook(ctx, hook, l.repo, exLogger, run.Options{
+	recorder := l.newRecorder(ctx, cfg)
+	defer l.shutdownRecorder(ctx, recorder)
+
+	return l.runHook(ctx, hook, l.repo, exLogger, recorder, run.Options{
 		DisableTTY:        cfg.NoTTY || args.NoTTY,
 		SkipLFS:           cfg.SkipLFS || args.SkipLFS,
 		Templates:         cfg.Templates,
@@ -260,6 +264,7 @@ func (l *Lefthook) runHook(
 	hook *config.Hook,
 	repo *git.Repo,
 	exLogger *logger.ExecutionLogger,
+	recorder *telemetry.Recorder,
 	opts run.Options,
 ) error {
 	ctx, stop := signal.NotifyContext(ctx, interruptSignals(signal.Ignored(syscall.SIGHUP))...)
@@ -267,6 +272,9 @@ func (l *Lefthook) runHook(
 
 	startTime := time.Now()
 	results, err := run.Run(ctx, hook, repo, exLogger, opts)
+	duration := time.Since(startTime)
+	recorder.RecordHook(ctx, hook.Name, duration, hookOutcome(ctx.Err() != nil, err, results), results)
+
 	if err != nil {
 		if _, ok := errors.AsType[*run.FailOnChangesError](err); ok {
 			return err
@@ -278,7 +286,7 @@ func (l *Lefthook) runHook(
 		return errors.New("Interrupted")
 	}
 
-	l.logSummary(exLogger, time.Since(startTime), results)
+	l.logSummary(exLogger, duration, results)
 
 	for _, result := range results {
 		if result.Failure() {
@@ -287,6 +295,49 @@ func (l *Lefthook) runHook(
 	}
 
 	return nil
+}
+
+// newRecorder never fails the run: telemetry problems only reach the debug log.
+func (l *Lefthook) newRecorder(ctx context.Context, cfg *config.Config) *telemetry.Recorder {
+	recorder, err := telemetry.NewRecorder(ctx, telemetry.Options{
+		Enabled:        telemetry.MetricsEnabled(cfg.Telemetry != nil && cfg.Telemetry.Metrics),
+		ServiceVersion: version.Version(false),
+		Logger:         l.logger,
+	})
+	if err != nil {
+		l.logger.Debugf("[lefthook] telemetry: %s", err)
+	}
+
+	return recorder
+}
+
+func (l *Lefthook) shutdownRecorder(ctx context.Context, recorder *telemetry.Recorder) {
+	if err := recorder.Shutdown(ctx); err != nil {
+		l.logger.Debugf("[lefthook] telemetry: %s", err)
+	}
+}
+
+// hookOutcome treats a hook in which no job ran as skipped, so hooks that
+// skip themselves (e.g. during a rebase) don't skew the duration histogram.
+func hookOutcome(interrupted bool, runErr error, results []result.Result) telemetry.Outcome {
+	if interrupted {
+		return telemetry.OutcomeInterrupted
+	}
+	if runErr != nil {
+		return telemetry.OutcomeFailure
+	}
+
+	outcome := telemetry.OutcomeSkip
+	for _, res := range results {
+		if res.Failure() {
+			return telemetry.OutcomeFailure
+		}
+		if res.Success() {
+			outcome = telemetry.OutcomeSuccess
+		}
+	}
+
+	return outcome
 }
 
 // interruptSignals returns the signals that cancel a running hook, so jobs get
