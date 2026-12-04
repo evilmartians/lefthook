@@ -16,7 +16,10 @@ import (
 const (
 	separatorWidth  = 36
 	separatorMargin = 2
-	padding         = 2
+	padding         = 1
+	FailureSign     = "✗"
+	SuccessSign     = "✓"
+	SkipSign        = "○"
 )
 
 var colorBorder color.Color = lipgloss.Color("#383838")
@@ -87,30 +90,11 @@ func (el *ExecutionLogger) Enabled(setting ExecutionSetting) bool {
 	return el.settings.enabled(setting)
 }
 
-func (el *ExecutionLogger) LogSkipped(name, reason string) {
-	if !el.Enabled(LogSkips) {
-		return
-	}
-
-	el.Info(
-		lipgloss.NewStyle().
-			BorderLeft(true).
-			BorderStyle(lipgloss.NormalBorder()).
-			BorderForeground(el.Logger.colors.get(ColorCyan)).
-			PaddingLeft(padding).
-			Render(
-				el.Paint(ColorCyan, name) + " " +
-					el.Paint(ColorGray, "(skip)") + " " +
-					el.Paint(ColorYellow, reason),
-			),
-	)
-}
-
 func (el *ExecutionLogger) LogSeparator() {
 	el.log(LevelInfo,
 		lipgloss.NewStyle().
 			Foreground(colorBorder).
-			Render("  "+strings.Repeat("─", separatorWidth)),
+			Render(strings.Repeat("─", separatorWidth)),
 	)
 }
 
@@ -125,7 +109,7 @@ func (el *ExecutionLogger) LogExecution(name string, err error, out io.Reader) {
 	case !el.Enabled(LogExecutionInfo):
 		execLog = ""
 	case err != nil:
-		execLog = el.Paint(ColorRed, fmt.Sprintf("%s ❯ ", name))
+		execLog = el.Paint(ColorRed, fmt.Sprintf("%s ❯ %s", name, err.Error()))
 		color = ColorRed
 	default:
 		execLog = el.Paint(ColorCyan, fmt.Sprintf("%s ❯ ", name))
@@ -135,7 +119,7 @@ func (el *ExecutionLogger) LogExecution(name string, err error, out io.Reader) {
 	if execLog != "" {
 		el.Info(
 			lipgloss.NewStyle().
-				BorderStyle(lipgloss.ThickBorder()).
+				BorderStyle(lipgloss.NormalBorder()).
 				BorderLeft(true).
 				BorderForeground(el.Logger.colors.get(color)).
 				PaddingLeft(padding).
@@ -150,10 +134,6 @@ func (el *ExecutionLogger) LogExecution(name string, err error, out io.Reader) {
 	if out != nil {
 		el.Info(out)
 	}
-
-	if err != nil {
-		el.Info(el.Paint(ColorRed, err.Error()))
-	}
 }
 
 func (el *ExecutionLogger) LogSetup(r io.Reader) {
@@ -165,7 +145,7 @@ func (el *ExecutionLogger) LogSetup(r io.Reader) {
 
 		el.Info(
 			lipgloss.NewStyle().
-				BorderStyle(lipgloss.ThickBorder()).
+				BorderStyle(lipgloss.NormalBorder()).
 				BorderLeft(true).
 				BorderForeground(el.Logger.colors.get(ColorYellow)).
 				PaddingLeft(padding).
@@ -178,63 +158,55 @@ func (el *ExecutionLogger) LogSetup(r io.Reader) {
 
 func (el *ExecutionLogger) LogMeta(hookName string) {
 	var (
-		name  = "🥊 lefthook "
-		style = lipgloss.NewStyle().BorderForeground(colorBorder)
+		name  = "lefthook "
+		style = lipgloss.NewStyle()
 	)
-
-	if el.NoColors() {
-		name = "lefthook "
-	}
 
 	el.Info(
 		lipgloss.JoinHorizontal(
 			lipgloss.Top,
 			style.
-				Border(lipgloss.RoundedBorder(), true, true, true, true).
-				Padding(0, 1).
 				Render(
+					"›",
 					el.Paint(ColorCyan, name),
 					el.Paint(ColorGray, fmt.Sprintf("v%s", version.Version(false))),
-					el.Paint(ColorGray, "  hook: "),
+					el.Paint(ColorGray, "·"),
 					lipgloss.NewStyle().Bold(true).Render(hookName),
+					"\n",
 				),
 		),
 	)
 }
 
-func (el *ExecutionLogger) LogSuccess(indent int, name string, duration time.Duration) {
-	var format string
-	if el.NoColors() {
-		format = "%s✓ %s %s"
-	} else {
-		format = "%s✔️ %s %s"
+func (el *ExecutionLogger) LogResult(indent int, sign, name string, duration time.Duration, extra string) {
+	var result strings.Builder
+
+	result.WriteString("  ")
+	result.WriteString(strings.Repeat("  ", indent))
+	result.WriteString(sign)
+	result.WriteString(" ")
+	result.WriteString(name)
+
+	if duration > 0 {
+		result.WriteString(" · ")
+		result.WriteString(el.Paint(ColorGray, PrintableDuration(duration)))
 	}
 
-	el.Infof(
-		format,
-		strings.Repeat("  ", indent),
-		el.Paint(ColorGreen, name),
-		el.Paint(ColorGray, fmt.Sprintf("(%.2f seconds)", duration.Seconds())),
-	)
+	if len(extra) > 0 {
+		result.WriteString(" · ")
+		result.WriteString(extra)
+	}
+
+	el.Info(result.String())
 }
 
-func (el *ExecutionLogger) LogFailure(indent int, name, failText string, duration time.Duration) {
-	if len(failText) != 0 {
-		failText = fmt.Sprintf(": %s", failText)
+func PrintableDuration(duration time.Duration) string {
+	switch {
+	case duration < 1_000_000: //nolint:mnd
+		return "<1ms"
+	case duration > 1_000_000 && duration < 1000_000_000:
+		return fmt.Sprintf("%dms", duration.Milliseconds())
+	default:
+		return fmt.Sprintf("%.2fs", duration.Seconds())
 	}
-
-	var format string
-	if el.NoColors() {
-		format = "%s✗ %s%s %s"
-	} else {
-		format = "%s🥊 %s%s %s"
-	}
-
-	el.Infof(
-		format,
-		strings.Repeat("  ", indent),
-		el.Paint(ColorRed, name),
-		el.Paint(ColorRed, failText),
-		el.Paint(ColorGray, fmt.Sprintf("(%.2f seconds)", duration.Seconds())),
-	)
 }

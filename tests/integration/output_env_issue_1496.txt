@@ -5,7 +5,7 @@ git add -A
 env NO_COLOR=1
 env LEFTHOOK_OUTPUT=meta
 lefthook run pre-commit --no-tty --no-auto-install
-stdout 'lefthook.*hook:.*pre-commit'
+stdout 'lefthook.*pre-commit'
 ! stdout 'linting'
 ! stdout 'summary:'
 ! stderr .

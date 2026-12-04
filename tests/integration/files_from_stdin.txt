@@ -6,7 +6,7 @@ exec printf 'a.txt\0'
 cp stdout files
 stdin files
 lefthook run pre-commit --files-from-stdin
-stdout '^files=a\.txt$'
+stdout 'files=a\.txt'
 
 -- lefthook.yml --
 output:

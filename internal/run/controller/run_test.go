@@ -30,7 +30,7 @@ func TestController_run(t *testing.T) {
 		},
 		"with-output": {
 			output: "done",
-			want:   "done\n",
+			want:   "  done\n",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

@@ -48,5 +48,5 @@ func (job *Job) PrintableName(id string) string {
 		return job.Script
 	}
 
-	return "[" + id + "]"
+	return "#" + id
 }

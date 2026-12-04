@@ -8,11 +8,11 @@ symlink symlink -> results
 git add -A
 git commit -m 'test'
 lefthook run filters
-stdout '.*all ❯\s+executable lefthook.yml results symlink\s+┃.*'
-stdout '.*filter_text ❯\s+executable lefthook.yml results\s+┃.*'
-stdout '.*filter_executable ❯\s+executable\s+┃.*'
-stdout '.*filter_symlink ❯\s+symlink\s+┃.*'
-stdout '.*filter_not_symlink ❯\s+executable lefthook.yml results\s+┃.*'
+stdout '.*all ❯\s+executable lefthook.yml results symlink.*'
+stdout '.*filter_text ❯\s+executable lefthook.yml results.*'
+stdout '.*filter_executable ❯\s+executable.*'
+stdout '.*filter_symlink ❯\s+symlink.*'
+stdout '.*filter_not_symlink ❯\s+executable lefthook.yml results.*'
 stdout '.*filter_not_executable ❯\s+lefthook.yml results symlink\s*'
 
 -- lefthook.yml --

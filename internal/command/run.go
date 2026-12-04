@@ -281,7 +281,7 @@ func (l *Lefthook) runHook(
 	l.logSummary(exLogger, time.Since(startTime), results)
 
 	for _, result := range results {
-		if result.Failure() {
+		if result.Failed() {
 			return errors.New("") // No error should be printed
 		}
 	}
@@ -306,39 +306,111 @@ func (l *Lefthook) logSummary(
 	duration time.Duration,
 	results []result.Result,
 ) {
-	if exLogger.Enabled(logger.LogSummary) {
-		if exLogger.Enabled(logger.LogExecution) {
+	if !exLogger.Enabled(logger.LogSummary) {
+		logResults(0, exLogger, results)
+		return
+	}
+
+	var (
+		skipped int
+		failed  int
+		passed  int
+	)
+
+	for _, result := range results {
+		switch {
+		case result.Successful():
+			passed += 1
+		case result.Failed():
+			failed += 1
+		case result.Skipped():
+			skipped += 1
+		}
+	}
+
+	var summary strings.Builder
+
+	if failed > 0 {
+		summary.WriteString(
+			l.logger.Paint(logger.ColorRed, fmt.Sprintf("%s %d failed", logger.FailureSign, failed)),
+		)
+	}
+
+	if passed > 0 {
+		if summary.Len() > 0 {
+			summary.WriteString(" · ")
+		} else {
+			summary.WriteString(l.logger.Paint(logger.ColorGreen, logger.SuccessSign+" "))
+		}
+		summary.WriteString(
+			l.logger.Paint(logger.ColorGreen, fmt.Sprintf("%d passed", passed)),
+		)
+	}
+
+	if skipped > 0 {
+		if summary.Len() > 0 {
+			summary.WriteString(" · ")
+		} else {
+			summary.WriteString(l.logger.Paint(logger.ColorGray, logger.SkipSign+" "))
+		}
+		summary.WriteString(
+			l.logger.Paint(logger.ColorGray, fmt.Sprintf("%d skipped", skipped)),
+		)
+	}
+
+	if duration > 0 {
+		if summary.Len() > 0 {
+			summary.WriteString(" · ")
+			summary.WriteString(l.logger.Paint(logger.ColorGray, logger.PrintableDuration(duration)))
+		} else {
+			summary.WriteString(l.logger.Paint(logger.ColorGray, "no hooks"))
+		}
+	}
+
+	if summary.Len() > 0 {
+		if len(results) > 0 && exLogger.Enabled(logger.LogExecution) {
 			exLogger.LogSeparator()
 		}
 
-		if len(results) == 0 {
-			if exLogger.Enabled(logger.LogEmptySummary) {
-				exLogger.Infof(
-					"%s %s %s",
-					l.logger.Paint(logger.ColorCyan, "summary:"),
-					l.logger.Paint(logger.ColorGray, "(skip)"),
-					l.logger.Paint(logger.ColorYellow, "empty"),
-				)
-			}
-			return
-		}
-
-		exLogger.Info(
-			l.logger.Paint(logger.ColorCyan, "summary: ") + l.logger.Paint(logger.ColorGray, fmt.Sprintf("(done in %.2f seconds)", duration.Seconds())),
-		)
+		exLogger.Info(summary.String())
 	}
 
 	logResults(0, exLogger, results)
 }
 
 func logResults(indent int, exLogger *logger.ExecutionLogger, results []result.Result) {
-	if exLogger.Enabled(logger.LogSuccess) {
+	if exLogger.Enabled(logger.LogSkips) {
 		for _, result := range results {
-			if !result.Success() {
+			if !result.Skipped() {
 				continue
 			}
 
-			exLogger.LogSuccess(indent, result.Name, result.Duration)
+			exLogger.LogResult(
+				indent,
+				exLogger.Paint(logger.ColorGray, logger.SkipSign),
+				exLogger.Paint(logger.ColorGray, result.Name),
+				result.Duration,
+				exLogger.Paint(logger.ColorYellow, result.Text()),
+			)
+
+			if len(result.Sub) > 0 {
+				logResults(indent+1, exLogger, result.Sub)
+			}
+		}
+	}
+	if exLogger.Enabled(logger.LogSuccess) {
+		for _, result := range results {
+			if !result.Successful() {
+				continue
+			}
+
+			exLogger.LogResult(
+				indent,
+				exLogger.Paint(logger.ColorGreen, logger.SuccessSign),
+				exLogger.Paint(logger.ColorGreen, result.Name),
+				result.Duration,
+				"",
+			)
 
 			if len(result.Sub) > 0 {
 				logResults(indent+1, exLogger, result.Sub)
@@ -348,11 +420,17 @@ func logResults(indent int, exLogger *logger.ExecutionLogger, results []result.R
 
 	if exLogger.Enabled(logger.LogFailure) {
 		for _, result := range results {
-			if !result.Failure() {
+			if !result.Failed() {
 				continue
 			}
 
-			exLogger.LogFailure(indent, result.Name, result.Text(), result.Duration)
+			exLogger.LogResult(
+				indent,
+				exLogger.Paint(logger.ColorRed, logger.FailureSign),
+				exLogger.Paint(logger.ColorRed, result.Name),
+				result.Duration,
+				exLogger.Paint(logger.ColorRed, result.Text()),
+			)
 
 			if len(result.Sub) > 0 {
 				logResults(indent+1, exLogger, result.Sub)

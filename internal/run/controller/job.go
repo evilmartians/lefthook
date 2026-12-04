@@ -39,11 +39,11 @@ func (c *Controller) runJob(ctx context.Context, scope *scope, id string, job *c
 
 	if len(job.Run) != 0 || len(job.Script) != 0 {
 		if len(scope.opts.RunOnlyJobs) != 0 && !slices.Contains(scope.opts.RunOnlyJobs, job.Name) {
-			return result.Skip(job.PrintableName(id))
+			return result.Skip(job.PrintableName(id), "by passed job")
 		}
 
 		if len(scope.opts.RunOnlyTags) != 0 && (!utils.Intersect(scope.opts.RunOnlyTags, job.Tags) && !utils.Intersect(scope.opts.RunOnlyTags, scope.tags)) {
-			return result.Skip(job.PrintableName(id))
+			return result.Skip(job.PrintableName(id), "by passed tag")
 		}
 
 		return c.runSingleJob(ctx, scope, id, job)
@@ -51,12 +51,10 @@ func (c *Controller) runJob(ctx context.Context, scope *scope, id string, job *c
 
 	if job.Group != nil {
 		extendedScope := scope.extend(job)
-		groupName := utils.FirstNonBlank(job.Name, "group ("+id+")")
+		groupName := utils.FirstNonBlank(job.Name, "group #"+id)
 
 		if reason := c.skipReason(extendedScope, job, groupName); len(reason) > 0 {
-			c.logger.LogSkipped(groupName, reason)
-
-			return result.Skip(groupName)
+			return result.Skip(groupName, reason)
 		}
 
 		extendedScope.names = slices.Concat(extendedScope.names, []string{groupName})
@@ -86,9 +84,7 @@ func (c *Controller) runSingleJob(ctx context.Context, scope *scope, id string, 
 	logName := strings.Join(slices.Concat(scope.names, []string{name}), " ❯ ")
 
 	if reason := c.skipReason(scope, job, name); len(reason) > 0 {
-		c.logger.LogSkipped(logName, reason)
-
-		return result.Skip(name)
+		return result.Skip(name, reason)
 	}
 
 	builder := command.NewBuilder(c.git, c.logger, command.BuilderOptions{
@@ -116,10 +112,8 @@ func (c *Controller) runSingleJob(ctx context.Context, scope *scope, id string, 
 		ExcludeFiles: scope.excludeFiles,
 	})
 	if err != nil {
-		c.logger.LogSkipped(logName, err.Error())
-
 		if _, ok := errors.AsType[command.SkipError](err); ok {
-			return result.Skip(name)
+			return result.Skip(name, err.Error())
 		}
 
 		return result.Failure(name, err.Error(), time.Since(startTime))
