@@ -19,15 +19,15 @@ type Result struct {
 	Duration time.Duration
 }
 
-func (r Result) Success() bool {
+func (r Result) Successful() bool {
 	return r.status == success
 }
 
-func (r Result) Failure() bool {
+func (r Result) Failed() bool {
 	return r.status == failure
 }
 
-func (r Result) Skip() bool {
+func (r Result) Skipped() bool {
 	return r.status == skip
 }
 

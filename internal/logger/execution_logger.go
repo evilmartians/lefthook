@@ -94,7 +94,7 @@ func (el *ExecutionLogger) LogSeparator() {
 	el.log(LevelInfo,
 		lipgloss.NewStyle().
 			Foreground(colorBorder).
-			Render("  "+strings.Repeat("─", separatorWidth)),
+			Render(strings.Repeat("─", separatorWidth)),
 	)
 }
 
@@ -158,7 +158,7 @@ func (el *ExecutionLogger) LogSetup(r io.Reader) {
 
 func (el *ExecutionLogger) LogMeta(hookName string) {
 	var (
-		name  = "\rlefthook "
+		name  = "\r› lefthook "
 		style = lipgloss.NewStyle()
 	)
 
@@ -178,43 +178,35 @@ func (el *ExecutionLogger) LogMeta(hookName string) {
 	)
 }
 
-func (el *ExecutionLogger) LogSkip(indent int, name, reason string) {
-	format := "\r%s%s %s · %s"
+func (el *ExecutionLogger) LogResult(indent int, sign, name string, duration time.Duration, extra string) {
+	var result strings.Builder
 
-	el.Infof(
-		format,
-		strings.Repeat("  ", indent),
-		el.Paint(ColorGray, SkipSign),
-		el.Paint(ColorGray, name),
-		el.Paint(ColorYellow, reason),
-	)
-}
+	result.WriteString("\r  ")
+	result.WriteString(strings.Repeat("  ", indent))
+	result.WriteString(sign)
+	result.WriteString(" ")
+	result.WriteString(name)
 
-func (el *ExecutionLogger) LogSuccess(indent int, name string, duration time.Duration) {
-	format := "\r%s%s %s %s"
-
-	el.Infof(
-		format,
-		strings.Repeat("  ", indent),
-		el.Paint(ColorGreen, SuccessSign),
-		el.Paint(ColorGreen, name),
-		el.Paint(ColorGray, fmt.Sprintf("(%.2f seconds)", duration.Seconds())),
-	)
-}
-
-func (el *ExecutionLogger) LogFailure(indent int, name, failText string, duration time.Duration) {
-	if len(failText) != 0 {
-		failText = fmt.Sprintf(": %s", failText)
+	if duration > 0 {
+		result.WriteString(" · ")
+		result.WriteString(el.Paint(ColorGray, PrintableDuration(duration)))
 	}
 
-	format := "\r%s%s %s%s %s"
+	if len(extra) > 0 {
+		result.WriteString(" · ")
+		result.WriteString(extra)
+	}
 
-	el.Infof(
-		format,
-		strings.Repeat("  ", indent),
-		el.Paint(ColorRed, FailureSign),
-		el.Paint(ColorRed, name),
-		el.Paint(ColorRed, failText),
-		el.Paint(ColorGray, fmt.Sprintf("(%.2f seconds)", duration.Seconds())),
-	)
+	el.Info(result.String())
+}
+
+func PrintableDuration(duration time.Duration) string {
+	switch {
+	case duration < 1_000_000: //nolint:mnd
+		return "<1ms"
+	case duration > 1_000_000 && duration < 1000_000_000:
+		return fmt.Sprintf("%dms", duration.Milliseconds())
+	default:
+		return fmt.Sprintf("%.2fs", duration.Seconds())
+	}
 }

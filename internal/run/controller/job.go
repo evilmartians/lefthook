@@ -51,7 +51,7 @@ func (c *Controller) runJob(ctx context.Context, scope *scope, id string, job *c
 
 	if job.Group != nil {
 		extendedScope := scope.extend(job)
-		groupName := utils.FirstNonBlank(job.Name, "group ("+id+")")
+		groupName := utils.FirstNonBlank(job.Name, "group #"+id)
 
 		if reason := c.skipReason(extendedScope, job, groupName); len(reason) > 0 {
 			return result.Skip(groupName, reason)

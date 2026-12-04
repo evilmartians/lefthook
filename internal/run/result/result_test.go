@@ -205,14 +205,17 @@ func TestGroup(t *testing.T) {
 			// Test the status methods
 			switch tt.expected.status {
 			case success:
-				assert.True(result.Success())
-				assert.False(result.Failure())
+				assert.True(result.Successful())
+				assert.False(result.Skipped())
+				assert.False(result.Failed())
 			case failure:
-				assert.False(result.Success())
-				assert.True(result.Failure())
+				assert.False(result.Successful())
+				assert.False(result.Skipped())
+				assert.True(result.Failed())
 			case skip:
-				assert.False(result.Success())
-				assert.False(result.Failure())
+				assert.False(result.Successful())
+				assert.False(result.Failed())
+				assert.True(result.Skipped())
 			}
 		})
 	}

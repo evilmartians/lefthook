@@ -118,7 +118,7 @@ func (c *Controller) RunHook(ctx context.Context, opts Options, hook *config.Hoo
 	if len(opts.RunOnlyJobs) > 0 && len(results) > 0 {
 		matched := false
 		for _, res := range results {
-			if !res.Skip() {
+			if !res.Skipped() {
 				matched = true
 				break
 			}
@@ -169,7 +169,7 @@ func (c *Controller) sequentially(ctx context.Context, scope *scope, jobs []*con
 		}
 
 		result := c.runJob(ctx, scope, id, job)
-		if piped && result.Failure() {
+		if piped && result.Failed() {
 			failPipe = true
 		}
 
