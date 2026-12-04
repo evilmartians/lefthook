@@ -23,5 +23,5 @@ pre-push:
 ```
 
 ::: callout info Note
-If used with [`parallel`](#parallel) the output can be a mess, so please avoid setting both options to `true`
+If used with [`parallel`](./parallel.md) the output can be a mess, so please avoid setting both options to `true`
 :::
