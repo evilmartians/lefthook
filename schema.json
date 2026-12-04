@@ -529,9 +529,20 @@
       },
       "additionalProperties": false,
       "type": "object"
+    },
+    "Telemetry": {
+      "properties": {
+        "metrics": {
+          "type": "boolean",
+          "description": "Export OpenTelemetry metrics for hook and job runs over OTLP/HTTP. Configure the exporter with the standard OTEL_* environment variables.",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
     }
   },
-  "$comment": "Last updated on 2026.11.07.",
+  "$comment": "Last updated on 2026.12.04.",
   "properties": {
     "min_version": {
       "type": "string",
@@ -629,6 +640,10 @@
     "ai": {
       "$ref": "#/$defs/AI",
       "description": "LLM agent hook integration. Generates provider-specific settings files during lefthook install."
+    },
+    "telemetry": {
+      "$ref": "#/$defs/Telemetry",
+      "description": "Opt-in OpenTelemetry export of hook and job run metrics. Disabled by default."
     },
     "$schema": {
       "type": "string"
