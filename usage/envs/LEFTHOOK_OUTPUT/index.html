@@ -104,11 +104,11 @@
     
     
 
-    <link id="site-favicon" rel="icon" href="../../../assets/favicon.svg?v=mx9h6a9x">
-    <link rel="stylesheet" href="../../../assets/css/docmd-main.css?v=mx9h6a9x">
+    <link id="site-favicon" rel="icon" href="../../../assets/favicon.svg?v=mx9h95yi">
+    <link rel="stylesheet" href="../../../assets/css/docmd-main.css?v=mx9h95yi">
     
-    <link rel="stylesheet" href="../../../assets/css/docmd-highlight-light.css?v=mx9h6a9x" id="hljs-light" >
-    <link rel="stylesheet" href="../../../assets/css/docmd-highlight-dark.css?v=mx9h6a9x" id="hljs-dark" disabled>
+    <link rel="stylesheet" href="../../../assets/css/docmd-highlight-light.css?v=mx9h95yi" id="hljs-light" >
+    <link rel="stylesheet" href="../../../assets/css/docmd-highlight-dark.css?v=mx9h95yi" id="hljs-dark" disabled>
     
     
 <meta name="description" content="Lefthook documentation.">
@@ -125,11 +125,11 @@
 
 
 
-<link rel="stylesheet" href="../../../assets/css/docmd-git.css?v=mx9h6a9x" >
-<link rel="stylesheet" href="../../../assets/css/docmd-openapi.css?v=mx9h6a9x" >
+<link rel="stylesheet" href="../../../assets/css/docmd-git.css?v=mx9h95yi" >
+<link rel="stylesheet" href="../../../assets/css/docmd-openapi.css?v=mx9h95yi" >
 
     
-      <link rel="stylesheet" href="../../../assets/css/lefthook.css?v=mx9h6a9x">
+      <link rel="stylesheet" href="../../../assets/css/lefthook.css?v=mx9h95yi">
     
     
   </head>
@@ -2959,7 +2959,7 @@
             <div class="content-layout">
               <div class="main-content">
                 <div class="docmd-breadcrumbs-row">
-                  <div id="docmd-raw-markdown" data-content="---%0Atitle%3A%20%22LEFTHOOK_OUTPUT%22%0A---%0A%0A%23%23%20%60LEFTHOOK_OUTPUT%60%0A%0AUse%20%60LEFTHOOK_OUTPUT%3D%7Blist%20of%20output%20values%7D%60%20to%20specify%20what%20to%20print%20in%20your%20output.%20You%20can%20also%20set%20%60LEFTHOOK_OUTPUT%3Dfalse%60%20to%20disable%20all%20output%20except%20for%20errors.%20Refer%20to%20the%20%5B%60output%60%5D(..%2F..%2Fconfiguration%2Foutput.md)%20configuration%20option%20for%20more%20details.%0A%0A%23%23%23%23%20Example%0A%0A%60%60%60bash%0A%24%20LEFTHOOK_OUTPUT%3Dsummary%20lefthook%20run%20pre-commit%0Asummary%3A%20(done%20in%200.52%20seconds)%0A%E2%9C%94%EF%B8%8F%20%20lint%0A%60%60%60%0A" style="display: none;"></div>
+                  <div id="docmd-raw-markdown" data-content="---%0Atitle%3A%20%22LEFTHOOK_OUTPUT%22%0A---%0A%0A%23%23%20%60LEFTHOOK_OUTPUT%60%0A%0AUse%20%60LEFTHOOK_OUTPUT%3D%7Blist%20of%20output%20values%7D%60%20to%20specify%20what%20to%20print%20in%20your%20output.%20You%20can%20also%20set%20%60LEFTHOOK_OUTPUT%3Dfalse%60%20to%20disable%20all%20output%20except%20for%20errors.%20Refer%20to%20the%20%5B%60output%60%5D(..%2F..%2Fconfiguration%2Foutput.md)%20configuration%20option%20for%20more%20details.%0A%0A%23%23%23%23%20Example%0A%0A%60%60%60bash%0A%24%20LEFTHOOK_OUTPUT%3Dsummary%20lefthook%20run%20pre-commit%0A%E2%9C%93%201%20passed%20%C2%B7%20520ms%0A%20%20%E2%9C%93%20lint%20%C2%B7%20520ms%0A%60%60%60%0A" style="display: none;"></div>
                   
                     <nav aria-label="breadcrumb" class="docmd-breadcrumbs">
                       <ol>
@@ -3076,8 +3076,8 @@
 <p>Use <code>LEFTHOOK_OUTPUT={list of output values}</code> to specify what to print in your output. You can also set <code>LEFTHOOK_OUTPUT=false</code> to disable all output except for errors. Refer to the <a href="../../../configuration/output/"><code>output</code></a> configuration option for more details.</p>
 <h4 id="lefthookoutput-example" class="docmd-heading"><a href="#lefthookoutput-example" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Example</h4>
 <pre class="hljs"><code class="language-bash">$ LEFTHOOK_OUTPUT<span class="hljs-punctuation">=</span>summary lefthook run pre<span class="hljs-punctuation">-</span>commit
-summary<span class="hljs-punctuation">:</span> (done <span class="hljs-keyword">in</span> <span class="hljs-number">0.52</span> seconds)
-✔️  lint
+✓ <span class="hljs-number">1</span> passed · 520ms
+  ✓ lint · 520ms
 </code></pre>
 
                 
@@ -3123,29 +3123,29 @@ summary<span class="hljs-punctuation">:</span> (done <span class="hljs-keyword">
             <div class="page-footer-actions">
               
               
-                <span class="git-last-updated" data-timestamp="1796418452000">
+                <span class="git-last-updated" data-timestamp="1796418585000">
                   <svg class="git-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <polyline points="12 6 12 12 16 14"></polyline>
                   </svg>
                   <span class="git-label">Last updated:</span>
-                  <span class="git-time" data-timestamp="1796418452000"></span>
+                  <span class="git-time" data-timestamp="1796418585000"></span>
                   
                   <div class="git-commit-tooltip" role="tooltip">
                     <div class="git-tooltip-title">Recent commits</div>
                     <ul class="git-commit-list">
                       
                         <li class="git-commit-item">
-                          <div class="git-commit-avatar" title="Illia Brashkin">
+                          <div class="git-commit-avatar" title="Valentin Kiselev">
                             
-                              <img src="https://www.gravatar.com/avatar/d79ae6ca647505744c686991be34a072?d=mp&amp;s=64" alt="Illia Brashkin">
+                              <img src="https://www.gravatar.com/avatar/fce8c6aadd661388bd7629fef7f88f1c?d=mp&amp;s=64" alt="Valentin Kiselev">
                             
                           </div>
                           <div class="git-commit-details">
-                            <div class="git-commit-message" title="ci: restrict release workflow trigger to semver tags (#1670)">ci: restrict release workflow trigger...</div>
+                            <div class="git-commit-message" title="chore: improve output readability (#1689)">chore: improve output readability (#1...</div>
                             <div class="git-commit-meta">
-                              <span class="git-commit-author">Illia Brashkin</span>
-                              <span class="git-commit-date" data-timestamp="1796418452000"></span>
+                              <span class="git-commit-author">Valentin Kiselev</span>
+                              <span class="git-commit-date" data-timestamp="1796418585000"></span>
                             </div>
                           </div>
                         </li>
@@ -3197,13 +3197,13 @@ summary<span class="hljs-punctuation">:</span> (done <span class="hljs-keyword">
         </div>
       </div>
       
-      <script src="../../../assets/js/docmd-main.js?v=mx9h6a9x"></script>
+      <script src="../../../assets/js/docmd-main.js?v=mx9h95yi"></script>
       
-      <script src="../../../assets/js/docmd-git.js?v=mx9h6a9x"></script>
-      <script src="../../../assets/js/docmd-image-lightbox.js?v=mx9h6a9x" ></script>
-<script src="../../../assets/js/vendor/minisearch.js?v=mx9h6a9x" ></script>
-<script src="../../../assets/js/docmd-search.js?v=mx9h6a9x" ></script>
-<script src="../../../assets/js/docmd-git.js?v=mx9h6a9x" type="module"></script>
+      <script src="../../../assets/js/docmd-git.js?v=mx9h95yi"></script>
+      <script src="../../../assets/js/docmd-image-lightbox.js?v=mx9h95yi" ></script>
+<script src="../../../assets/js/vendor/minisearch.js?v=mx9h95yi" ></script>
+<script src="../../../assets/js/docmd-search.js?v=mx9h95yi" ></script>
+<script src="../../../assets/js/docmd-git.js?v=mx9h95yi" type="module"></script>
 
   <!-- Search Modal (Injected by @docmd/plugin-search) -->
   <div id="docmd-search-modal" class="docmd-search-modal" style="display: none;" data-show-confidence="false" data-show-filters="true"

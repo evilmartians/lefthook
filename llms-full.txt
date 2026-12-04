@@ -632,13 +632,11 @@ pre-commit:
 ```bash
 $ git commit -m 'fix: Some bug'
 
-Lefthook v1.1.3
-RUNNING HOOK: pre-commit
-
-  EXECUTE > lint
-
-SUMMARY: (done in 0.01 seconds)
-🥊  lint: Add node executable to $PATH env
+› lefthook v2.2.4 · pre-commit
+│ lint ❯ exit status 1
+────────────────────────────────────
+✗ 1 failed · 10ms
+  ✗ lint · 10ms · Add node executable to $PATH
 ```
 
 
@@ -1644,7 +1642,7 @@ output:
   - failure        # Print failed steps printing
   - execution      # Print any execution logs
   - execution_out  # Print execution output
-  - execution_info # Print `EXECUTE > ...` logging
+  - execution_info # Print job execution logging (`lint ❯ ...`)
   - skips          # Print "skip" (i.e. no files matched)
 ```
 
@@ -3942,8 +3940,8 @@ Use `LEFTHOOK_OUTPUT={list of output values}` to specify what to print in your o
 
 ```bash
 $ LEFTHOOK_OUTPUT=summary lefthook run pre-commit
-summary: (done in 0.52 seconds)
-✔️  lint
+✓ 1 passed · 520ms
+  ✓ lint · 520ms
 ```
 
 

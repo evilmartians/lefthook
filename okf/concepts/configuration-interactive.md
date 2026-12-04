@@ -6,7 +6,7 @@ path: /configuration/interactive/
 updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:07:50.285Z"
+  generated_at: "2026-12-04T21:10:05.108Z"
 ---
 ---
 title: "interactive"

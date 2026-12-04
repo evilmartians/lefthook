@@ -6,7 +6,7 @@ path: /configuration/output/
 updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:07:50.287Z"
+  generated_at: "2026-12-04T21:10:05.111Z"
 ---
 ---
 title: "output"
@@ -34,7 +34,7 @@ output:
   - failure        # Print failed steps printing
   - execution      # Print any execution logs
   - execution_out  # Print execution output
-  - execution_info # Print `EXECUTE > ...` logging
+  - execution_info # Print job execution logging (`lint ❯ ...`)
   - skips          # Print "skip" (i.e. no files matched)
 ```
 

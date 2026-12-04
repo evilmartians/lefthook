@@ -6,7 +6,7 @@ path: /usage/envs/LEFTHOOK_OUTPUT/
 updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:07:50.302Z"
+  generated_at: "2026-12-04T21:10:05.134Z"
 ---
 ---
 title: "LEFTHOOK_OUTPUT"
@@ -20,6 +20,6 @@ Use `LEFTHOOK_OUTPUT={list of output values}` to specify what to print in your o
 
 ```bash
 $ LEFTHOOK_OUTPUT=summary lefthook run pre-commit
-summary: (done in 0.52 seconds)
-✔️  lint
+✓ 1 passed · 520ms
+  ✓ lint · 520ms
 ```

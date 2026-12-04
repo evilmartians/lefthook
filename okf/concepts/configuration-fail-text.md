@@ -6,7 +6,7 @@ path: /configuration/fail_text/
 updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:07:50.283Z"
+  generated_at: "2026-12-04T21:10:05.104Z"
 ---
 ---
 title: "fail_text"
@@ -31,11 +31,9 @@ pre-commit:
 ```bash
 $ git commit -m 'fix: Some bug'
 
-Lefthook v1.1.3
-RUNNING HOOK: pre-commit
-
-  EXECUTE > lint
-
-SUMMARY: (done in 0.01 seconds)
-🥊  lint: Add node executable to $PATH env
+› lefthook v2.2.4 · pre-commit
+│ lint ❯ exit status 1
+────────────────────────────────────
+✗ 1 failed · 10ms
+  ✗ lint · 10ms · Add node executable to $PATH
 ```

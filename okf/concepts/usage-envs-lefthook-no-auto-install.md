@@ -6,7 +6,7 @@ path: /usage/envs/LEFTHOOK_NO_AUTO_INSTALL/
 updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:07:50.302Z"
+  generated_at: "2026-12-04T21:10:05.134Z"
 ---
 ---
 title: "LEFTHOOK_NO_AUTO_INSTALL"

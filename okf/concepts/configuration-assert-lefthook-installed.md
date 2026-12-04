@@ -6,7 +6,7 @@ path: /configuration/assert_lefthook_installed/
 updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:07:50.281Z"
+  generated_at: "2026-12-04T21:10:05.100Z"
 ---
 ---
 title: "assert_lefthook_installed"

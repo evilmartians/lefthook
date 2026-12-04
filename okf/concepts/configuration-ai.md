@@ -6,7 +6,7 @@ path: /configuration/ai/
 updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:07:50.281Z"
+  generated_at: "2026-12-04T21:10:05.099Z"
 ---
 ---
 title: "ai"

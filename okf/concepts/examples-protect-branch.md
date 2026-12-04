@@ -6,7 +6,7 @@ path: /examples/protect-branch/
 updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:07:50.293Z"
+  generated_at: "2026-12-04T21:10:05.120Z"
 ---
 ---
 title: "Protect a branch from direct push"

@@ -104,11 +104,11 @@
     
     
 
-    <link id="site-favicon" rel="icon" href="../../assets/favicon.svg?v=mx9h6a9x">
-    <link rel="stylesheet" href="../../assets/css/docmd-main.css?v=mx9h6a9x">
+    <link id="site-favicon" rel="icon" href="../../assets/favicon.svg?v=mx9h95yi">
+    <link rel="stylesheet" href="../../assets/css/docmd-main.css?v=mx9h95yi">
     
-    <link rel="stylesheet" href="../../assets/css/docmd-highlight-light.css?v=mx9h6a9x" id="hljs-light" >
-    <link rel="stylesheet" href="../../assets/css/docmd-highlight-dark.css?v=mx9h6a9x" id="hljs-dark" disabled>
+    <link rel="stylesheet" href="../../assets/css/docmd-highlight-light.css?v=mx9h95yi" id="hljs-light" >
+    <link rel="stylesheet" href="../../assets/css/docmd-highlight-dark.css?v=mx9h95yi" id="hljs-dark" disabled>
     
     
 <meta name="description" content="Lefthook documentation.">
@@ -125,11 +125,11 @@
 
 
 
-<link rel="stylesheet" href="../../assets/css/docmd-git.css?v=mx9h6a9x" >
-<link rel="stylesheet" href="../../assets/css/docmd-openapi.css?v=mx9h6a9x" >
+<link rel="stylesheet" href="../../assets/css/docmd-git.css?v=mx9h95yi" >
+<link rel="stylesheet" href="../../assets/css/docmd-openapi.css?v=mx9h95yi" >
 
     
-      <link rel="stylesheet" href="../../assets/css/lefthook.css?v=mx9h6a9x">
+      <link rel="stylesheet" href="../../assets/css/lefthook.css?v=mx9h95yi">
     
     
   </head>
@@ -2959,7 +2959,7 @@
             <div class="content-layout">
               <div class="main-content">
                 <div class="docmd-breadcrumbs-row">
-                  <div id="docmd-raw-markdown" data-content="---%0Atitle%3A%20%22fail_text%22%0A---%0A%0A%23%20%60fail_text%60%0A%0AYou%20can%20specify%20a%20text%20to%20show%20when%20the%20command%20or%20script%20fails.%0A%0A%23%23%23%23%20Example%0A%0A%60%60%60yml%0A%23%20lefthook.yml%0A%0Apre-commit%3A%0A%20%20commands%3A%0A%20%20%20%20lint%3A%0A%20%20%20%20%20%20run%3A%20yarn%20lint%0A%20%20%20%20%20%20fail_text%3A%20Add%20node%20executable%20to%20%24PATH%0A%60%60%60%0A%0A%60%60%60bash%0A%24%20git%20commit%20-m%20&#039;fix%3A%20Some%20bug&#039;%0A%0ALefthook%20v1.1.3%0ARUNNING%20HOOK%3A%20pre-commit%0A%0A%20%20EXECUTE%20%3E%20lint%0A%0ASUMMARY%3A%20(done%20in%200.01%20seconds)%0A%F0%9F%A5%8A%20%20lint%3A%20Add%20node%20executable%20to%20%24PATH%20env%0A%60%60%60%0A" style="display: none;"></div>
+                  <div id="docmd-raw-markdown" data-content="---%0Atitle%3A%20%22fail_text%22%0A---%0A%0A%23%20%60fail_text%60%0A%0AYou%20can%20specify%20a%20text%20to%20show%20when%20the%20command%20or%20script%20fails.%0A%0A%23%23%23%23%20Example%0A%0A%60%60%60yml%0A%23%20lefthook.yml%0A%0Apre-commit%3A%0A%20%20commands%3A%0A%20%20%20%20lint%3A%0A%20%20%20%20%20%20run%3A%20yarn%20lint%0A%20%20%20%20%20%20fail_text%3A%20Add%20node%20executable%20to%20%24PATH%0A%60%60%60%0A%0A%60%60%60bash%0A%24%20git%20commit%20-m%20&#039;fix%3A%20Some%20bug&#039;%0A%0A%E2%80%BA%20lefthook%20v2.2.4%20%C2%B7%20pre-commit%0A%E2%94%82%20lint%20%E2%9D%AF%20exit%20status%201%0A%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%E2%94%80%0A%E2%9C%97%201%20failed%20%C2%B7%2010ms%0A%20%20%E2%9C%97%20lint%20%C2%B7%2010ms%20%C2%B7%20Add%20node%20executable%20to%20%24PATH%0A%60%60%60%0A" style="display: none;"></div>
                   
                     <nav aria-label="breadcrumb" class="docmd-breadcrumbs">
                       <ol>
@@ -3109,13 +3109,11 @@ pre<span class="hljs-punctuation">-</span>commit<span class="hljs-punctuation">:
 </code></pre>
 <pre class="hljs"><code class="language-bash">$ <span class="hljs-keyword">git</span> commit <span class="hljs-punctuation">-</span>m <span class="hljs-string">&#039;fix: Some bug&#039;</span>
 
-Lefthook v1.<span class="hljs-number">1.3</span>
-RUNNING HOOK<span class="hljs-punctuation">:</span> pre<span class="hljs-punctuation">-</span>commit
-
-  EXECUTE <span class="hljs-punctuation">&gt;</span> lint
-
-SUMMARY<span class="hljs-punctuation">:</span> (done <span class="hljs-keyword">in</span> <span class="hljs-number">0.01</span> seconds)
-🥊  lint<span class="hljs-punctuation">:</span> Add <span class="hljs-keyword">node</span> executable to <span class="hljs-variable">$PATH</span> env
+› lefthook v2.<span class="hljs-number">2.4</span> · pre<span class="hljs-punctuation">-</span>commit
+│ lint ❯ exit status <span class="hljs-number">1</span>
+────────────────────────────────────
+✗ <span class="hljs-number">1</span> failed · 10ms
+  ✗ lint · 10ms · Add <span class="hljs-keyword">node</span> executable to <span class="hljs-variable">$PATH</span>
 </code></pre>
 
                 
@@ -3161,29 +3159,29 @@ SUMMARY<span class="hljs-punctuation">:</span> (done <span class="hljs-keyword">
             <div class="page-footer-actions">
               
               
-                <span class="git-last-updated" data-timestamp="1796418452000">
+                <span class="git-last-updated" data-timestamp="1796418585000">
                   <svg class="git-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <polyline points="12 6 12 12 16 14"></polyline>
                   </svg>
                   <span class="git-label">Last updated:</span>
-                  <span class="git-time" data-timestamp="1796418452000"></span>
+                  <span class="git-time" data-timestamp="1796418585000"></span>
                   
                   <div class="git-commit-tooltip" role="tooltip">
                     <div class="git-tooltip-title">Recent commits</div>
                     <ul class="git-commit-list">
                       
                         <li class="git-commit-item">
-                          <div class="git-commit-avatar" title="Illia Brashkin">
+                          <div class="git-commit-avatar" title="Valentin Kiselev">
                             
-                              <img src="https://www.gravatar.com/avatar/d79ae6ca647505744c686991be34a072?d=mp&amp;s=64" alt="Illia Brashkin">
+                              <img src="https://www.gravatar.com/avatar/fce8c6aadd661388bd7629fef7f88f1c?d=mp&amp;s=64" alt="Valentin Kiselev">
                             
                           </div>
                           <div class="git-commit-details">
-                            <div class="git-commit-message" title="ci: restrict release workflow trigger to semver tags (#1670)">ci: restrict release workflow trigger...</div>
+                            <div class="git-commit-message" title="chore: improve output readability (#1689)">chore: improve output readability (#1...</div>
                             <div class="git-commit-meta">
-                              <span class="git-commit-author">Illia Brashkin</span>
-                              <span class="git-commit-date" data-timestamp="1796418452000"></span>
+                              <span class="git-commit-author">Valentin Kiselev</span>
+                              <span class="git-commit-date" data-timestamp="1796418585000"></span>
                             </div>
                           </div>
                         </li>
@@ -3235,13 +3233,13 @@ SUMMARY<span class="hljs-punctuation">:</span> (done <span class="hljs-keyword">
         </div>
       </div>
       
-      <script src="../../assets/js/docmd-main.js?v=mx9h6a9x"></script>
+      <script src="../../assets/js/docmd-main.js?v=mx9h95yi"></script>
       
-      <script src="../../assets/js/docmd-git.js?v=mx9h6a9x"></script>
-      <script src="../../assets/js/docmd-image-lightbox.js?v=mx9h6a9x" ></script>
-<script src="../../assets/js/vendor/minisearch.js?v=mx9h6a9x" ></script>
-<script src="../../assets/js/docmd-search.js?v=mx9h6a9x" ></script>
-<script src="../../assets/js/docmd-git.js?v=mx9h6a9x" type="module"></script>
+      <script src="../../assets/js/docmd-git.js?v=mx9h95yi"></script>
+      <script src="../../assets/js/docmd-image-lightbox.js?v=mx9h95yi" ></script>
+<script src="../../assets/js/vendor/minisearch.js?v=mx9h95yi" ></script>
+<script src="../../assets/js/docmd-search.js?v=mx9h95yi" ></script>
+<script src="../../assets/js/docmd-git.js?v=mx9h95yi" type="module"></script>
 
   <!-- Search Modal (Injected by @docmd/plugin-search) -->
   <div id="docmd-search-modal" class="docmd-search-modal" style="display: none;" data-show-confidence="false" data-show-filters="true"
