@@ -8,7 +8,7 @@ import (
 	"golang.org/x/mod/semver"
 )
 
-const version = "2.2.4"
+const version = "2.3.0"
 
 var (
 	// Is set via -X github.com/evilmartians/lefthook/v2/internal/version.commit={commit}.

@@ -1,5 +1,22 @@
 # Change log
 
+## 2.3.0
+
+- chore: improve output readability ([#1689](https://github.com/evilmartians/lefthook/pull/1689)) by [@mrexox](https://github.com/mrexox)
+- ci: restrict release workflow trigger to semver tags ([#1670](https://github.com/evilmartians/lefthook/pull/1670)) by [@illia-m-b](https://github.com/illia-m-b)
+- docs: fix broken links in commands and follow pages ([#1680](https://github.com/evilmartians/lefthook/pull/1680)) by [@PRIMITIFA](https://github.com/PRIMITIFA)
+- fix: check ASCII digits in parseNum ([#1687](https://github.com/evilmartians/lefthook/pull/1687)) by [@aloneangel45](https://github.com/aloneangel45)
+- docs: fix quoted shorthand and use_stdin notes ([#1686](https://github.com/evilmartians/lefthook/pull/1686)) by [@pcbeingused33](https://github.com/pcbeingused33)
+- fix: keep job stderr in the job output on Windows ([#1667](https://github.com/evilmartians/lefthook/pull/1667)) by [@lukecotter](https://github.com/lukecotter)
+- fix: include /v2 module path in goreleaser commit ldflags ([#1640](https://github.com/evilmartians/lefthook/pull/1640)) by [@illia-m-b](https://github.com/illia-m-b)
+- ci: remove duplicate persist-credentials keys in release workflow ([#1663](https://github.com/evilmartians/lefthook/pull/1663)) by [@illia-m-b](https://github.com/illia-m-b)
+- ci: fix permissions by [@mrexox](https://github.com/mrexox)
+- ci: enforce least-privilege permissions and mask SSH secrets ([#1642](https://github.com/evilmartians/lefthook/pull/1642)) by [@illia-m-b](https://github.com/illia-m-b)
+- ci: pin the third-party actions by commit and scope the docs, lint and test workflow tokens ([#1599](https://github.com/evilmartians/lefthook/pull/1599)) by [@Totara-thib](https://github.com/Totara-thib)
+- fix: don't print an empty line for jobs without output ([#1661](https://github.com/evilmartians/lefthook/pull/1661)) by [@yleflour](https://github.com/yleflour)
+- chore: auto-add .exe when building on Windows by [@mrexox](https://github.com/mrexox)
+- chore: enhance integration tests ([#1660](https://github.com/evilmartians/lefthook/pull/1660)) by [@mrexox](https://github.com/mrexox)
+
 ## 2.2.4
 
 - fix: shellescape filepaths on windows ([#1659](https://github.com/evilmartians/lefthook/pull/1659)) by [@mrexox](https://github.com/mrexox)
