@@ -158,7 +158,7 @@ func (el *ExecutionLogger) LogSetup(r io.Reader) {
 
 func (el *ExecutionLogger) LogMeta(hookName string) {
 	var (
-		name  = "\r› lefthook "
+		name  = "lefthook "
 		style = lipgloss.NewStyle()
 	)
 
@@ -167,7 +167,7 @@ func (el *ExecutionLogger) LogMeta(hookName string) {
 			lipgloss.Top,
 			style.
 				Render(
-					"›",
+					"\r›",
 					el.Paint(ColorCyan, name),
 					el.Paint(ColorGray, fmt.Sprintf("v%s", version.Version(false))),
 					el.Paint(ColorGray, "·"),
