@@ -6,7 +6,7 @@ path: /installation/scoop/
 updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T20:12:25.856Z"
+  generated_at: "2026-12-04T21:07:50.297Z"
 ---
 ---
 title: "Scoop"
