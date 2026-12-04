@@ -35,8 +35,8 @@ func (r Result) Text() string {
 	return r.text
 }
 
-func Skip(name string) Result {
-	return Result{Name: name, status: skip}
+func Skip(name, reason string) Result {
+	return Result{Name: name, status: skip, text: reason}
 }
 
 func Success(name string, duration time.Duration) Result {

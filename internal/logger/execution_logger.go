@@ -16,9 +16,10 @@ import (
 const (
 	separatorWidth  = 36
 	separatorMargin = 2
-	padding         = 2
+	padding         = 1
 	FailureSign     = "✗"
 	SuccessSign     = "✓"
+	SkipSign        = "○"
 )
 
 var colorBorder color.Color = lipgloss.Color("#383838")
@@ -89,25 +90,6 @@ func (el *ExecutionLogger) Enabled(setting ExecutionSetting) bool {
 	return el.settings.enabled(setting)
 }
 
-func (el *ExecutionLogger) LogSkipped(name, reason string) {
-	if !el.Enabled(LogSkips) {
-		return
-	}
-
-	el.Info(
-		lipgloss.NewStyle().
-			BorderLeft(true).
-			BorderStyle(lipgloss.NormalBorder()).
-			BorderForeground(el.Logger.colors.get(ColorCyan)).
-			PaddingLeft(padding).
-			Render(
-				el.Paint(ColorCyan, name) + " " +
-					el.Paint(ColorGray, "(skip)") + " " +
-					el.Paint(ColorYellow, reason),
-			),
-	)
-}
-
 func (el *ExecutionLogger) LogSeparator() {
 	el.log(LevelInfo,
 		lipgloss.NewStyle().
@@ -137,7 +119,7 @@ func (el *ExecutionLogger) LogExecution(name string, err error, out io.Reader) {
 	if execLog != "" {
 		el.Info(
 			lipgloss.NewStyle().
-				BorderStyle(lipgloss.ThickBorder()).
+				BorderStyle(lipgloss.NormalBorder()).
 				BorderLeft(true).
 				BorderForeground(el.Logger.colors.get(color)).
 				PaddingLeft(padding).
@@ -163,7 +145,7 @@ func (el *ExecutionLogger) LogSetup(r io.Reader) {
 
 		el.Info(
 			lipgloss.NewStyle().
-				BorderStyle(lipgloss.ThickBorder()).
+				BorderStyle(lipgloss.NormalBorder()).
 				BorderLeft(true).
 				BorderForeground(el.Logger.colors.get(ColorYellow)).
 				PaddingLeft(padding).
@@ -176,28 +158,40 @@ func (el *ExecutionLogger) LogSetup(r io.Reader) {
 
 func (el *ExecutionLogger) LogMeta(hookName string) {
 	var (
-		name  = "lefthook "
-		style = lipgloss.NewStyle().BorderForeground(colorBorder)
+		name  = "\rlefthook "
+		style = lipgloss.NewStyle()
 	)
 
 	el.Info(
 		lipgloss.JoinHorizontal(
 			lipgloss.Top,
 			style.
-				Border(lipgloss.RoundedBorder(), true, true, true, true).
-				Padding(0, 1).
 				Render(
+					"›",
 					el.Paint(ColorCyan, name),
 					el.Paint(ColorGray, fmt.Sprintf("v%s", version.Version(false))),
-					el.Paint(ColorGray, "  hook: "),
+					el.Paint(ColorGray, "·"),
 					lipgloss.NewStyle().Bold(true).Render(hookName),
+					"\n",
 				),
 		),
 	)
 }
 
+func (el *ExecutionLogger) LogSkip(indent int, name, reason string) {
+	format := "\r%s%s %s · %s"
+
+	el.Infof(
+		format,
+		strings.Repeat("  ", indent),
+		el.Paint(ColorGray, SkipSign),
+		el.Paint(ColorGray, name),
+		el.Paint(ColorYellow, reason),
+	)
+}
+
 func (el *ExecutionLogger) LogSuccess(indent int, name string, duration time.Duration) {
-	format := "%s%s %s %s"
+	format := "\r%s%s %s %s"
 
 	el.Infof(
 		format,
@@ -213,7 +207,7 @@ func (el *ExecutionLogger) LogFailure(indent int, name, failText string, duratio
 		failText = fmt.Sprintf(": %s", failText)
 	}
 
-	format := "%s%s %s%s %s"
+	format := "\r%s%s %s%s %s"
 
 	el.Infof(
 		format,

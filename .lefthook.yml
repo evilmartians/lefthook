@@ -32,8 +32,8 @@ lint:
 pre-commit:
   parallel: true
   setup:
-    - run: command -v typos || brew install typos-cli
-    - run: command -v lychee || brew install lychee
+    - run: 'command -v typos &>/dev/null || brew install typos-cli && echo "✓ typos"'
+    - run: 'command -v lychee &>/dev/null || brew install lychee && echo "✓ lychee"'
   jobs:
     - name: lint
       glob: "*.go"

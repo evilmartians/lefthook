@@ -13,7 +13,7 @@ type IndentWriter struct {
 func NewIndentWriter(w io.Writer) *IndentWriter {
 	return &IndentWriter{
 		w:      w,
-		prefix: "   ",
+		prefix: "  ",
 	}
 }
 

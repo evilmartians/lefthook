@@ -332,6 +332,19 @@ func (l *Lefthook) logSummary(
 }
 
 func logResults(indent int, exLogger *logger.ExecutionLogger, results []result.Result) {
+	if exLogger.Enabled(logger.LogSkips) {
+		for _, result := range results {
+			if !result.Skip() {
+				continue
+			}
+
+			exLogger.LogSkip(indent, result.Name, result.Text())
+
+			if len(result.Sub) > 0 {
+				logResults(indent+1, exLogger, result.Sub)
+			}
+		}
+	}
 	if exLogger.Enabled(logger.LogSuccess) {
 		for _, result := range results {
 			if !result.Success() {
