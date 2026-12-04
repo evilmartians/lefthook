@@ -1,6 +1,6 @@
 # Change log
 
-## 2.3.0
+## 2.3.0, 2.3.1
 
 - chore: improve output readability ([#1689](https://github.com/evilmartians/lefthook/pull/1689)) by [@mrexox](https://github.com/mrexox)
 - ci: restrict release workflow trigger to semver tags ([#1670](https://github.com/evilmartians/lefthook/pull/1670)) by [@illia-m-b](https://github.com/illia-m-b)
