@@ -61,3 +61,45 @@ func TestScriptsToJobsWithTimeout(t *testing.T) {
 		{Name: "test.sh", Script: "test.sh", Runner: "bash", Timeout: 10 * time.Minute},
 	})
 }
+
+func Test_parseNum(t *testing.T) {
+	for name, tt := range map[string]struct {
+		input string
+		want  int
+	}{
+		"empty": {
+			input: "",
+			want:  -1,
+		},
+		"ascii-prefix": {
+			input: "12_test.sh",
+			want:  12,
+		},
+		"ascii-only": {
+			input: "10",
+			want:  10,
+		},
+		"no-digit-prefix": {
+			input: "lint.sh",
+			want:  -1,
+		},
+		"fullwidth-digit-prefix": {
+			input: "１_script.sh",
+			want:  -1,
+		},
+		"arabic-digit-prefix": {
+			input: "١٢_script.sh",
+			want:  -1,
+		},
+		"ascii-before-fullwidth": {
+			input: "12１-script",
+			want:  12,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := parseNum(tt.input); got != tt.want {
+				t.Errorf("parseNum(%q) = %d, want %d", tt.input, got, tt.want)
+			}
+		})
+	}
+}
