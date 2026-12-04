@@ -8,11 +8,8 @@ ai:
 lint:
   parallel: true
   jobs:
-    - name: golang
+    - run: bin/lint
       glob: "*.go"
-      group:
-        jobs:
-          - run: bin/lint
 
     - name: check links
       tags: docs
