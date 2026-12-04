@@ -311,10 +311,6 @@ func (l *Lefthook) logSummary(
 		return
 	}
 
-	if exLogger.Enabled(logger.LogExecution) {
-		exLogger.LogSeparator()
-	}
-
 	var (
 		skipped int
 		failed  int
@@ -365,11 +361,17 @@ func (l *Lefthook) logSummary(
 	if duration > 0 {
 		if summary.Len() > 0 {
 			summary.WriteString(" · ")
+			summary.WriteString(l.logger.Paint(logger.ColorGray, logger.PrintableDuration(duration)))
+		} else {
+			summary.WriteString(l.logger.Paint(logger.ColorGray, "no hooks"))
 		}
-		summary.WriteString(l.logger.Paint(logger.ColorGray, logger.PrintableDuration(duration)))
 	}
 
 	if summary.Len() > 0 {
+		if len(results) > 0 && exLogger.Enabled(logger.LogExecution) {
+			exLogger.LogSeparator()
+		}
+
 		exLogger.Info(summary.String())
 	}
 

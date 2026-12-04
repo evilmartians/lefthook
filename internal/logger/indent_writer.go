@@ -49,7 +49,9 @@ func (w *IndentWriter) Write(data []byte) (int, error) {
 			return 0, err
 		}
 
-		w.atLineStart = line[len(line)-1] == '\n'
+		if len(line) > 0 {
+			w.atLineStart = line[len(line)-1] == '\n'
+		}
 	}
 
 	return len(data), nil
