@@ -6,7 +6,7 @@ path: /configuration/follow/
 updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T10:54:13.179Z"
+  generated_at: "2026-12-04T20:12:25.839Z"
 ---
 ---
 title: "follow"
@@ -33,5 +33,5 @@ pre-push:
 ```
 
 ::: callout info Note
-If used with [`parallel`](#parallel) the output can be a mess, so please avoid setting both options to `true`
+If used with [`parallel`](./parallel.md) the output can be a mess, so please avoid setting both options to `true`
 :::

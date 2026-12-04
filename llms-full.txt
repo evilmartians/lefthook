@@ -252,7 +252,7 @@ title: "commands"
 
 # `commands`
 
-Commands to be executed for the hook. Each command has a name and associated run [options](#command).
+Commands to be executed for the hook. Each command has a name and associated run [options](#commands-command-options).
 
 #### Example
 
@@ -846,7 +846,7 @@ pre-push:
 ```
 
 ::: callout info Note
-If used with [`parallel`](#parallel) the output can be a mess, so please avoid setting both options to `true`
+If used with [`parallel`](./parallel.md) the output can be a mess, so please avoid setting both options to `true`
 :::
 
 

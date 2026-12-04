@@ -6,7 +6,7 @@ path: /configuration/Commands/
 updated: 2026-12-04
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T10:54:13.172Z"
+  generated_at: "2026-12-04T20:12:25.832Z"
 ---
 ---
 title: "commands"
@@ -14,7 +14,7 @@ title: "commands"
 
 # `commands`
 
-Commands to be executed for the hook. Each command has a name and associated run [options](#command).
+Commands to be executed for the hook. Each command has a name and associated run [options](#commands-command-options).
 
 #### Example
 
