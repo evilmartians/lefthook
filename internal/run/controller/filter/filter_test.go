@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/google/go-cmp/cmp"
 	"github.com/spf13/afero"
 	"github.com/stretchr/testify/assert"
 
@@ -237,6 +238,52 @@ func TestByRoot(t *testing.T) {
 			result := byRoot(tt.source, tt.path)
 			if !slicesEqual(result, tt.result) {
 				t.Errorf("expected %v to be equal to %v", result, tt.result)
+			}
+		})
+	}
+}
+
+func Test_byRoot(t *testing.T) {
+	for name, tt := range map[string]struct {
+		source []string
+		root   string
+		want   []string
+	}{
+		"skips sibling prefix": {
+			source: []string{"api/user.go", "apiv2/user.go", "api2/user.go", "other/api/user.go"},
+			root:   "api/",
+			want:   []string{"./user.go"},
+		},
+		"keeps nested root": {
+			source: []string{"api/v2/user.go", "api/v2extra/user.go", "api/v2"},
+			root:   "api/v2",
+			want:   []string{"./user.go", "."},
+		},
+		"strips trailing slash": {
+			source: []string{"folder/subfolder/0.rb", "folder/1.rbs"},
+			root:   "folder/subfolder//",
+			want:   []string{"./0.rb"},
+		},
+		"ignores slash-only root": {
+			source: []string{"api/user.go", "readme.md"},
+			root:   "/",
+			want:   []string{"api/user.go", "readme.md"},
+		},
+		"windows directory boundary": {
+			source: []string{`C:\src\scripts\script.sh`, `C:\src\scripts2\other.sh`, `C:\src\README.md`},
+			root:   `C:\src\scripts`,
+			want:   []string{`.\script.sh`},
+		},
+		"backslash sibling boundary": {
+			source: []string{`api\user.go`, `apiv2\user.go`, `api2\user.go`},
+			root:   `api\`,
+			want:   []string{`.\user.go`},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got := byRoot(tt.source, tt.root)
+			if !cmp.Equal(got, tt.want) {
+				t.Errorf("byRoot() = %v, want %v", got, tt.want)
 			}
 		})
 	}

@@ -200,15 +200,30 @@ func byRoot(vs []string, matcher string) []string {
 		return vs
 	}
 
-	matcher = strings.TrimRight(matcher, "/")
+	matcher = strings.TrimRight(matcher, "/\\")
+	if matcher == "" {
+		return vs
+	}
 
 	vsf := make([]string, 0)
 	for _, v := range vs {
-		if strings.HasPrefix(v, matcher) {
+		if v == matcher || hasDirPrefix(v, matcher) {
 			vsf = append(vsf, strings.Replace(v, matcher, ".", 1))
 		}
 	}
 	return vsf
+}
+
+func hasDirPrefix(path, dir string) bool {
+	if !strings.HasPrefix(path, dir) || len(path) <= len(dir) {
+		return false
+	}
+	switch path[len(dir)] {
+	case '/', '\\':
+		return true
+	default:
+		return false
+	}
 }
 
 // byType filters files by one or more file type predicates.
