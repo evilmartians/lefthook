@@ -1,0 +1,20 @@
+setup_git
+
+lefthook install
+git add -A
+
+env LEFTHOOK_OTEL_METRICS=1
+env OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:1
+git commit -m 'test'
+stderr '\s*Hi there from Lefthook\s*'
+! stderr 'telemetry'
+! stdout 'telemetry'
+
+-- lefthook.yml --
+output:
+  - execution_out
+
+pre-commit:
+  commands:
+    echo:
+      run: echo Hi there from Lefthook
