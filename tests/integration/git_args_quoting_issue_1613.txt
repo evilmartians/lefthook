@@ -1,0 +1,23 @@
+setup_git
+
+lefthook run echo-args -- 'a b' 'it''s' '$(echo x)'
+stdout 'ARGC: 3'
+stdout 'ARG: \[a b\]'
+stdout 'ARG: \[it''s\]'
+stdout 'ARG: \[\$\(echo x\)\]'
+
+-- lefthook.yml --
+output:
+  - execution_out
+
+echo-args:
+  jobs:
+    - run: sh echo.sh {1} {2} {3}
+
+-- echo.sh --
+#!/usr/bin/env sh
+
+echo "ARGC: $#"
+for arg in "$@"; do
+  echo "ARG: [$arg]"
+done
