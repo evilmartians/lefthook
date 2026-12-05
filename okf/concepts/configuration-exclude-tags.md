@@ -3,10 +3,10 @@ type: concept
 title: exclude_tags
 source: "https://lefthook.dev/configuration/exclude_tags/"
 path: /configuration/exclude_tags/
-updated: 2026-12-04
+updated: 2026-12-05
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:33:06.365Z"
+  generated_at: "2026-12-05T07:47:01.623Z"
 ---
 ---
 title: "exclude_tags"

@@ -3,10 +3,10 @@ type: concept
 title: "files (hook-level)"
 source: "https://lefthook.dev/configuration/files-global/"
 path: /configuration/files-global/
-updated: 2026-12-04
+updated: 2026-12-05
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:33:06.367Z"
+  generated_at: "2026-12-05T07:47:01.625Z"
 ---
 ---
 title: "files (hook-level)"

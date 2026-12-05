@@ -3,10 +3,10 @@ type: concept
 title: assert_lefthook_installed
 source: "https://lefthook.dev/configuration/assert_lefthook_installed/"
 path: /configuration/assert_lefthook_installed/
-updated: 2026-12-04
+updated: 2026-12-05
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:33:06.363Z"
+  generated_at: "2026-12-05T07:47:01.622Z"
 ---
 ---
 title: "assert_lefthook_installed"

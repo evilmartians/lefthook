@@ -3,10 +3,10 @@ type: concept
 title: glob
 source: "https://lefthook.dev/configuration/glob/"
 path: /configuration/glob/
-updated: 2026-12-04
+updated: 2026-12-05
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:33:06.368Z"
+  generated_at: "2026-12-05T07:47:01.626Z"
 ---
 ---
 title: "glob"

@@ -3,10 +3,10 @@ type: concept
 title: piped
 source: "https://lefthook.dev/configuration/piped/"
 path: /configuration/piped/
-updated: 2026-12-04
+updated: 2026-12-05
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:33:06.374Z"
+  generated_at: "2026-12-05T07:47:01.629Z"
 ---
 ---
 title: "piped"

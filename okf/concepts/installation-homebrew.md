@@ -3,10 +3,10 @@ type: concept
 title: Homebrew
 source: "https://lefthook.dev/installation/homebrew/"
 path: /installation/homebrew/
-updated: 2026-12-04
+updated: 2026-12-05
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:33:06.388Z"
+  generated_at: "2026-12-05T07:47:01.638Z"
 ---
 ---
 title: "Homebrew"

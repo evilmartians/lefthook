@@ -4,10 +4,10 @@ title: "What is Lefthook?"
 description: "Welcome to Lefthook documentation"
 source: "https://lefthook.dev/"
 path: /
-updated: 2026-12-04
+updated: 2026-12-05
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:33:06.385Z"
+  generated_at: "2026-12-05T07:47:01.636Z"
 ---
 ---
 title: "What is Lefthook?"

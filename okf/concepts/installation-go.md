@@ -3,10 +3,10 @@ type: concept
 title: Go
 source: "https://lefthook.dev/installation/go/"
 path: /installation/go/
-updated: 2026-12-04
+updated: 2026-12-05
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-04T21:33:06.388Z"
+  generated_at: "2026-12-05T07:47:01.637Z"
 ---
 # Go
 
