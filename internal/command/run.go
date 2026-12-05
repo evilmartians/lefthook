@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -19,7 +20,9 @@ import (
 	"github.com/evilmartians/lefthook/v2/internal/git"
 	"github.com/evilmartians/lefthook/v2/internal/logger"
 	"github.com/evilmartians/lefthook/v2/internal/run"
+	"github.com/evilmartians/lefthook/v2/internal/run/controller/utils"
 	"github.com/evilmartians/lefthook/v2/internal/run/result"
+	"github.com/evilmartians/lefthook/v2/internal/telemetry"
 	"github.com/evilmartians/lefthook/v2/internal/version"
 )
 
@@ -146,7 +149,10 @@ func (l *Lefthook) Run(ctx context.Context, args RunArgs) error {
 
 	waitCacheWarmUp()
 
-	return l.runHook(ctx, hook, l.repo, exLogger, run.Options{
+	recorder := l.newRecorder(ctx, cfg)
+	defer l.shutdownRecorder(ctx, recorder)
+
+	return l.runHook(ctx, hook, l.repo, exLogger, recorder, run.Options{
 		DisableTTY:        cfg.NoTTY || args.NoTTY,
 		SkipLFS:           cfg.SkipLFS || args.SkipLFS,
 		Templates:         cfg.Templates,
@@ -263,6 +269,7 @@ func (l *Lefthook) runHook(
 	hook *config.Hook,
 	repo *git.Repo,
 	exLogger *logger.ExecutionLogger,
+	recorder *telemetry.Recorder,
 	opts run.Options,
 ) error {
 	ctx, stop := signal.NotifyContext(ctx, interruptSignals(signal.Ignored(syscall.SIGHUP))...)
@@ -270,6 +277,9 @@ func (l *Lefthook) runHook(
 
 	startTime := time.Now()
 	results, err := run.Run(ctx, hook, repo, exLogger, opts)
+	duration := time.Since(startTime)
+	recorder.RecordHook(hook.Name, duration, hookOutcome(ctx.Err() != nil, err, results), metricResults(hook.Jobs, results))
+
 	if err != nil {
 		if _, ok := errors.AsType[*run.FailOnChangesError](err); ok {
 			return err
@@ -281,7 +291,7 @@ func (l *Lefthook) runHook(
 		return errors.New("Interrupted")
 	}
 
-	l.logSummary(exLogger, time.Since(startTime), results)
+	l.logSummary(exLogger, duration, results)
 	logResults(exLogger, results)
 
 	if hasFailedResults(results) {
@@ -289,6 +299,78 @@ func (l *Lefthook) runHook(
 	}
 
 	return nil
+}
+
+// newRecorder never fails the run: telemetry problems only reach the debug log.
+func (l *Lefthook) newRecorder(ctx context.Context, cfg *config.Config) *telemetry.Recorder {
+	recorder, err := telemetry.NewRecorder(ctx, telemetry.Options{
+		Enabled:        telemetry.MetricsEnabled(cfg.Telemetry != nil && cfg.Telemetry.Metrics),
+		ServiceVersion: version.Version(false),
+		Logger:         l.logger,
+	})
+	if err != nil {
+		l.logger.Debugf("[lefthook] telemetry: %s", err)
+	}
+
+	return recorder
+}
+
+func (l *Lefthook) shutdownRecorder(ctx context.Context, recorder *telemetry.Recorder) {
+	if err := recorder.Shutdown(ctx); err != nil {
+		l.logger.Debugf("[lefthook] telemetry: %s", err)
+	}
+}
+
+// metricResults renames the results of unnamed jobs, which lefthook names
+// after their run command, to "[<index>]": commands can hold secrets and
+// change often, so they must not become metric attributes.
+func metricResults(jobs []*config.Job, results []result.Result) []result.Result {
+	commandIDs := make(map[string]string)
+	groupJobs := make(map[string][]*config.Job)
+	for i, job := range jobs {
+		id := strconv.Itoa(i)
+		switch {
+		case job.Group != nil:
+			groupJobs[utils.FirstNonBlank(job.Name, "group ("+id+")")] = job.Group.Jobs
+		case job.Name == "" && job.Run != "":
+			commandIDs[job.Run] = "[" + id + "]"
+		}
+	}
+
+	renamed := make([]result.Result, len(results))
+	for i, res := range results {
+		if sub, ok := groupJobs[res.Name]; ok && len(res.Sub) > 0 {
+			res.Sub = metricResults(sub, res.Sub)
+		} else if id, ok := commandIDs[res.Name]; ok {
+			res.Name = id
+		}
+		renamed[i] = res
+	}
+
+	return renamed
+}
+
+// hookOutcome treats a hook in which no job ran as skipped, so hooks that
+// skip themselves (e.g. during a rebase) don't skew the duration histogram.
+func hookOutcome(interrupted bool, runErr error, results []result.Result) telemetry.Outcome {
+	if interrupted {
+		return telemetry.OutcomeInterrupted
+	}
+	if runErr != nil {
+		return telemetry.OutcomeFailure
+	}
+
+	outcome := telemetry.OutcomeSkip
+	for _, res := range results {
+		if res.Failed() {
+			return telemetry.OutcomeFailure
+		}
+		if res.Successful() {
+			outcome = telemetry.OutcomeSuccess
+		}
+	}
+
+	return outcome
 }
 
 // interruptSignals returns the signals that cancel a running hook, so jobs get
