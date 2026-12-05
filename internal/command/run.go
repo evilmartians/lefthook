@@ -372,7 +372,7 @@ func (l *Lefthook) logSummary(
 			exLogger.LogSeparator()
 		}
 
-		exLogger.Info(summary.String())
+		exLogger.Print(summary.String())
 	}
 
 	logResults(0, exLogger, results)

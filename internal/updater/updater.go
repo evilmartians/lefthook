@@ -92,7 +92,7 @@ func (u *Updater) SelfUpdate(ctx context.Context, opts Options) error {
 	latestVersion := strings.TrimPrefix(rel.TagName, "v")
 
 	if latestVersion == version.Version(false) && !opts.Force {
-		u.logger.Infof("Up to date: %s", latestVersion)
+		u.logger.Info("up to date: ", latestVersion)
 		return nil
 	}
 

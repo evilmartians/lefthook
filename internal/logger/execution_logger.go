@@ -117,7 +117,7 @@ func (el *ExecutionLogger) LogExecution(name string, err error, out io.Reader) {
 	}
 
 	if execLog != "" {
-		el.Info(
+		el.Print(
 			lipgloss.NewStyle().
 				BorderStyle(lipgloss.NormalBorder()).
 				BorderLeft(true).
@@ -132,7 +132,7 @@ func (el *ExecutionLogger) LogExecution(name string, err error, out io.Reader) {
 	}
 
 	if out != nil {
-		el.Info(out)
+		el.Print(out)
 	}
 }
 
@@ -143,7 +143,7 @@ func (el *ExecutionLogger) LogSetup(r io.Reader) {
 			return
 		}
 
-		el.Info(
+		el.Print(
 			lipgloss.NewStyle().
 				BorderStyle(lipgloss.NormalBorder()).
 				BorderLeft(true).
@@ -157,24 +157,12 @@ func (el *ExecutionLogger) LogSetup(r io.Reader) {
 }
 
 func (el *ExecutionLogger) LogMeta(hookName string) {
-	var (
-		name  = "lefthook "
-		style = lipgloss.NewStyle()
-	)
-
 	el.Info(
-		lipgloss.JoinHorizontal(
-			lipgloss.Top,
-			style.
-				Render(
-					"›",
-					el.Paint(ColorCyan, name),
-					el.Paint(ColorGray, fmt.Sprintf("v%s", version.Version(false))),
-					el.Paint(ColorGray, "·"),
-					lipgloss.NewStyle().Bold(true).Render(hookName),
-					"\n",
-				),
-		),
+		"lefthook",
+		el.Paint(ColorGray, fmt.Sprintf(" v%s", version.Version(false))),
+		el.Paint(ColorGray, " · "),
+		hookName,
+		"\n",
 	)
 }
 
@@ -197,7 +185,7 @@ func (el *ExecutionLogger) LogResult(indent int, sign, name string, duration tim
 		result.WriteString(extra)
 	}
 
-	el.Info(result.String())
+	el.Print(result.String())
 }
 
 func PrintableDuration(duration time.Duration) string {

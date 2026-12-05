@@ -66,12 +66,19 @@ func (l *Logger) Warnf(format string, args ...any) {
 	l.log(LevelWarn, fmt.Sprintf(format, args...))
 }
 
-func (l *Logger) Info(args ...any) {
-	l.log(LevelInfo, args...)
+func (l *Logger) Info(info string, args ...any) {
+	newArgs := make([]any, 0, len(args)+2) //nolint:mnd
+	newArgs = append(newArgs, "› ", l.Paint(ColorCyan, info))
+	newArgs = append(newArgs, args...)
+	l.log(LevelInfo, newArgs...)
 }
 
 func (l *Logger) Infof(format string, args ...any) {
 	l.log(LevelInfo, fmt.Sprintf(format, args...))
+}
+
+func (l *Logger) Print(args ...any) {
+	l.log(LevelInfo, args...)
 }
 
 func (l *Logger) Debugf(format string, args ...any) {

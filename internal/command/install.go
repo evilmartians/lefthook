@@ -105,7 +105,7 @@ func (l *Lefthook) readOrCreateConfig() (*config.Config, error) {
 	l.logger.Debug("config dir: ", l.repo.Paths.Root)
 
 	if !l.configExists(l.repo.Paths.Root) {
-		l.logger.Info("Config not found, creating...")
+		l.logger.Info("config not found, creating...")
 		if err := l.createConfig(l.repo.Paths.Root); err != nil {
 			return nil, err
 		}
@@ -151,7 +151,7 @@ func (l *Lefthook) createConfig(path string) error {
 		return err
 	}
 
-	l.logger.Info("Added config:", file)
+	l.logger.Info("added config: ", file)
 
 	return nil
 }
@@ -295,7 +295,7 @@ func (l *Lefthook) createHooksIfNeeded(cfg *config.Config, hooks []string, force
 	var success bool
 	defer func() {
 		if !success {
-			l.logger.Info(l.logger.Paint(logger.ColorCyan, "› sync hooks: "+logger.FailureSign))
+			l.logger.Info("sync hooks: ", logger.FailureSign)
 		}
 	}()
 
@@ -356,9 +356,9 @@ func (l *Lefthook) createHooksIfNeeded(cfg *config.Config, hooks []string, force
 
 	success = true
 	if len(hookNames) > 0 {
-		l.logger.Info(l.logger.Paint(logger.ColorCyan, "› sync hooks: "), strings.Join(hookNames, " · "))
+		l.logger.Info("sync hooks: ", strings.Join(hookNames, " · "))
 	} else {
-		l.logger.Info(l.logger.Paint(logger.ColorCyan, "› sync hooks: "), l.logger.Paint(logger.ColorGray, "no hooks"))
+		l.logger.Info("sync hooks: ", l.logger.Paint(logger.ColorGray, "no hooks"))
 	}
 
 	return nil

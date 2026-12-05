@@ -141,7 +141,7 @@ func (l *Lefthook) cleanHook(hook string, force bool) error {
 	}
 	if exists {
 		if force {
-			l.logger.Infof("\nFile %s.old already exists, overwriting\n", hook)
+			l.logger.Info("owerwriting: ", "file ", hook, ".old already exists")
 		} else {
 			return fmt.Errorf("can't rename %s to %s.old - file already exists", hook, hook)
 		}
@@ -152,7 +152,7 @@ func (l *Lefthook) cleanHook(hook string, force bool) error {
 		return err
 	}
 
-	l.logger.Infof("Renamed %s to %s.old\n", hookPath, hookPath)
+	l.logger.Info("renamed: ", hookPath, " → ", hookPath+".old")
 	return nil
 }
 
