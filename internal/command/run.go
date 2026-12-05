@@ -12,6 +12,9 @@ import (
 	"syscall"
 	"time"
 
+	"charm.land/lipgloss/v2"
+	"charm.land/lipgloss/v2/table"
+
 	"github.com/evilmartians/lefthook/v2/internal/config"
 	"github.com/evilmartians/lefthook/v2/internal/git"
 	"github.com/evilmartians/lefthook/v2/internal/logger"
@@ -279,11 +282,10 @@ func (l *Lefthook) runHook(
 	}
 
 	l.logSummary(exLogger, time.Since(startTime), results)
+	logResults(exLogger, results)
 
-	for _, result := range results {
-		if result.Failed() {
-			return errors.New("") // No error should be printed
-		}
+	if hasFailedResults(results) {
+		return errors.New("") // No error should be printed
 	}
 
 	return nil
@@ -307,7 +309,6 @@ func (l *Lefthook) logSummary(
 	results []result.Result,
 ) {
 	if !exLogger.Enabled(logger.LogSummary) {
-		logResults(0, exLogger, results)
 		return
 	}
 
@@ -374,18 +375,41 @@ func (l *Lefthook) logSummary(
 
 		exLogger.Print(summary.String())
 	}
-
-	logResults(0, exLogger, results)
 }
 
-func logResults(indent int, exLogger *logger.ExecutionLogger, results []result.Result) {
+func hasFailedResults(results []result.Result) bool {
+	for _, result := range results {
+		if result.Failed() {
+			return true
+		}
+	}
+
+	return false
+}
+
+func logResults(exLogger *logger.ExecutionLogger, results []result.Result) {
+	t := table.New().
+		Border(lipgloss.HiddenBorder()).
+		BorderTop(false).
+		BorderBottom(false).
+		BorderLeft(false).
+		BorderRight(false)
+
+	appendResults(0, t, exLogger, results)
+	if t.GetData().Rows() > 0 {
+		exLogger.Print(t)
+	}
+}
+
+func appendResults(indent int, t *table.Table, exLogger *logger.ExecutionLogger, results []result.Result) {
 	if exLogger.Enabled(logger.LogSkips) {
 		for _, result := range results {
 			if !result.Skipped() {
 				continue
 			}
 
-			exLogger.LogResult(
+			exLogger.AddResult(
+				t,
 				indent,
 				exLogger.Paint(logger.ColorGray, logger.SkipSign),
 				exLogger.Paint(logger.ColorGray, result.Name),
@@ -394,7 +418,7 @@ func logResults(indent int, exLogger *logger.ExecutionLogger, results []result.R
 			)
 
 			if len(result.Sub) > 0 {
-				logResults(indent+1, exLogger, result.Sub)
+				appendResults(indent+1, t, exLogger, result.Sub)
 			}
 		}
 	}
@@ -404,7 +428,8 @@ func logResults(indent int, exLogger *logger.ExecutionLogger, results []result.R
 				continue
 			}
 
-			exLogger.LogResult(
+			exLogger.AddResult(
+				t,
 				indent,
 				exLogger.Paint(logger.ColorGreen, logger.SuccessSign),
 				exLogger.Paint(logger.ColorGreen, result.Name),
@@ -413,7 +438,7 @@ func logResults(indent int, exLogger *logger.ExecutionLogger, results []result.R
 			)
 
 			if len(result.Sub) > 0 {
-				logResults(indent+1, exLogger, result.Sub)
+				appendResults(indent+1, t, exLogger, result.Sub)
 			}
 		}
 	}
@@ -424,7 +449,8 @@ func logResults(indent int, exLogger *logger.ExecutionLogger, results []result.R
 				continue
 			}
 
-			exLogger.LogResult(
+			exLogger.AddResult(
+				t,
 				indent,
 				exLogger.Paint(logger.ColorRed, logger.FailureSign),
 				exLogger.Paint(logger.ColorRed, result.Name),
@@ -433,7 +459,7 @@ func logResults(indent int, exLogger *logger.ExecutionLogger, results []result.R
 			)
 
 			if len(result.Sub) > 0 {
-				logResults(indent+1, exLogger, result.Sub)
+				appendResults(indent+1, t, exLogger, result.Sub)
 			}
 		}
 	}

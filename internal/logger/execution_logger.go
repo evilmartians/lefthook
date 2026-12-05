@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"charm.land/lipgloss/v2"
+	"charm.land/lipgloss/v2/table"
 
 	"github.com/evilmartians/lefthook/v2/internal/version"
 )
@@ -166,7 +167,7 @@ func (el *ExecutionLogger) LogMeta(hookName string) {
 	)
 }
 
-func (el *ExecutionLogger) LogResult(indent int, sign, name string, duration time.Duration, extra string) {
+func (el *ExecutionLogger) AddResult(t *table.Table, indent int, sign, name string, duration time.Duration, extra string) {
 	var result strings.Builder
 
 	result.WriteString("  ")
@@ -175,17 +176,19 @@ func (el *ExecutionLogger) LogResult(indent int, sign, name string, duration tim
 	result.WriteString(" ")
 	result.WriteString(name)
 
+	var meta strings.Builder
+
 	if duration > 0 {
-		result.WriteString(" · ")
-		result.WriteString(el.Paint(ColorGray, PrintableDuration(duration)))
+		meta.WriteString(" · ")
+		meta.WriteString(el.Paint(ColorGray, PrintableDuration(duration)))
 	}
 
 	if len(extra) > 0 {
-		result.WriteString(" · ")
-		result.WriteString(extra)
+		meta.WriteString(" · ")
+		meta.WriteString(extra)
 	}
 
-	el.Print(result.String())
+	t.Row(result.String(), meta.String())
 }
 
 func PrintableDuration(duration time.Duration) string {
