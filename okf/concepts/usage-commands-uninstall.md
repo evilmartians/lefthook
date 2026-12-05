@@ -6,7 +6,7 @@ path: /usage/commands/uninstall/
 updated: 2026-12-05
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-05T07:47:01.643Z"
+  generated_at: "2026-12-05T15:21:56.812Z"
 ---
 ---
 title: "lefthook uninstall"

@@ -6,7 +6,7 @@ path: /configuration/group/
 updated: 2026-12-05
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-05T07:47:01.626Z"
+  generated_at: "2026-12-05T15:21:56.793Z"
 ---
 ---
 title: "group"

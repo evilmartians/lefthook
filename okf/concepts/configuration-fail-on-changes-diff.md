@@ -6,7 +6,7 @@ path: /configuration/fail_on_changes_diff/
 updated: 2026-12-05
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-05T07:47:01.624Z"
+  generated_at: "2026-12-05T15:21:56.791Z"
 ---
 ---
 title: "fail_on_changes_diff"

@@ -6,7 +6,7 @@ path: /configuration/source_dir_local/
 updated: 2026-12-05
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-05T07:47:01.632Z"
+  generated_at: "2026-12-05T15:21:56.801Z"
 ---
 ---
 title: "source_dir_local"
