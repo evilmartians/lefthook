@@ -44,7 +44,7 @@ func (l *Lefthook) Validate(_ctx context.Context, args ValidateArgs) error {
 		return errors.New("validation failed for secondary config")
 	}
 
-	l.logger.Info("All good")
+	l.logger.Info("all good")
 	return nil
 }
 
@@ -81,8 +81,8 @@ func (l *Lefthook) logDetail(indent int, details jsonschema.List) {
 	}
 
 	if len(details.Details) > 0 {
-		l.logger.Info(option)
+		l.logger.Print(option)
 	} else {
-		l.logger.Info(option, l.logger.Paint(logger.ColorRed, strings.Join(errors, ",")))
+		l.logger.Print(option, l.logger.Paint(logger.ColorRed, strings.Join(errors, ",")))
 	}
 }
