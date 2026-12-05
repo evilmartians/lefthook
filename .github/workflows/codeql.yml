@@ -8,10 +8,7 @@ on:
   schedule:
     - cron: "0 6 * * 1"
 
-permissions:
-  actions: read
-  contents: read
-  security-events: write
+permissions: {}
 
 concurrency:
   group: codeql-${{ github.event.pull_request.number || github.ref }}
@@ -21,6 +18,10 @@ jobs:
   analyze:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@v7
         with:

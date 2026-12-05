@@ -33,7 +33,7 @@ jobs:
       - name: Unit tests
         run: go test -count=1 -timeout=5m -coverprofile=coverage.out ./...
 
-      - uses: codecov/codecov-action@v7
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: coverage.out
@@ -71,7 +71,7 @@ jobs:
       - name: Collect coverage
         run: go tool covdata textfmt -i _icoverdir_ -o coverage.out
 
-      - uses: codecov/codecov-action@v7
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: coverage.out
@@ -108,17 +108,17 @@ jobs:
           go-version-file: go.mod
 
       - name: Validate GoReleaser
-        uses: goreleaser/goreleaser-action@v7
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
-          version: "~> v2"
+          version-file: .tool-versions
           args: check
 
       - name: Build snapshot
-        uses: goreleaser/goreleaser-action@v7
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
-          version: "~> v2"
+          version-file: .tool-versions
           args: release --snapshot --skip=publish --skip=snapcraft --skip=validate --clean
 
       - name: Package executables

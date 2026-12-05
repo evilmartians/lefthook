@@ -6,7 +6,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-	"unicode"
 )
 
 type Script struct {
@@ -87,7 +86,7 @@ func ScriptsToJobs(scripts map[string]*Script) []*Job {
 func parseNum(str string) int {
 	numEnds := -1
 	for idx, ch := range str {
-		if unicode.IsDigit(ch) {
+		if '0' <= ch && ch <= '9' {
 			numEnds = idx
 		} else {
 			break

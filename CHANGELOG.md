@@ -1,5 +1,46 @@
 # Change log
 
+## 2.3.0, 2.3.1
+
+- chore: improve output readability ([#1689](https://github.com/evilmartians/lefthook/pull/1689)) by [@mrexox](https://github.com/mrexox)
+- ci: restrict release workflow trigger to semver tags ([#1670](https://github.com/evilmartians/lefthook/pull/1670)) by [@illia-m-b](https://github.com/illia-m-b)
+- docs: fix broken links in commands and follow pages ([#1680](https://github.com/evilmartians/lefthook/pull/1680)) by [@PRIMITIFA](https://github.com/PRIMITIFA)
+- fix: check ASCII digits in parseNum ([#1687](https://github.com/evilmartians/lefthook/pull/1687)) by [@aloneangel45](https://github.com/aloneangel45)
+- docs: fix quoted shorthand and use_stdin notes ([#1686](https://github.com/evilmartians/lefthook/pull/1686)) by [@pcbeingused33](https://github.com/pcbeingused33)
+- fix: keep job stderr in the job output on Windows ([#1667](https://github.com/evilmartians/lefthook/pull/1667)) by [@lukecotter](https://github.com/lukecotter)
+- fix: include /v2 module path in goreleaser commit ldflags ([#1640](https://github.com/evilmartians/lefthook/pull/1640)) by [@illia-m-b](https://github.com/illia-m-b)
+- ci: remove duplicate persist-credentials keys in release workflow ([#1663](https://github.com/evilmartians/lefthook/pull/1663)) by [@illia-m-b](https://github.com/illia-m-b)
+- ci: fix permissions by [@mrexox](https://github.com/mrexox)
+- ci: enforce least-privilege permissions and mask SSH secrets ([#1642](https://github.com/evilmartians/lefthook/pull/1642)) by [@illia-m-b](https://github.com/illia-m-b)
+- ci: pin the third-party actions by commit and scope the docs, lint and test workflow tokens ([#1599](https://github.com/evilmartians/lefthook/pull/1599)) by [@Totara-thib](https://github.com/Totara-thib)
+- fix: don't print an empty line for jobs without output ([#1661](https://github.com/evilmartians/lefthook/pull/1661)) by [@yleflour](https://github.com/yleflour)
+- chore: auto-add .exe when building on Windows by [@mrexox](https://github.com/mrexox)
+- chore: enhance integration tests ([#1660](https://github.com/evilmartians/lefthook/pull/1660)) by [@mrexox](https://github.com/mrexox)
+
+## 2.2.4
+
+- fix: shellescape filepaths on windows ([#1659](https://github.com/evilmartians/lefthook/pull/1659)) by [@mrexox](https://github.com/mrexox)
+- fix: preserve quoting of run commands and forwarded script args ([#1464](https://github.com/evilmartians/lefthook/pull/1464)) by [@Bineroflux](https://github.com/Bineroflux)
+- chore: unify instructions for different agents ([#1657](https://github.com/evilmartians/lefthook/pull/1657)) by [@mrexox](https://github.com/mrexox)
+- fix: copy scope names and excludes instead of appending in place ([#1654](https://github.com/evilmartians/lefthook/pull/1654)) by [@chiliec](https://github.com/chiliec)
+- ci: bump homebrew action tag by [@mrexox](https://github.com/mrexox)
+- fix: run git status with --no-optional-locks ([#1655](https://github.com/evilmartians/lefthook/pull/1655)) by [@dirgaydtm](https://github.com/dirgaydtm)
+
+## 2.2.3
+
+- deps: November 2026 ([#1650](https://github.com/evilmartians/lefthook/pull/1650)) by [@mrexox](https://github.com/mrexox)
+- docs: update supported versions in security policy ([#1649](https://github.com/evilmartians/lefthook/pull/1649)) by [@dirgaydtm](https://github.com/dirgaydtm)
+- chore: update JSON schema with title and description ([#1608](https://github.com/evilmartians/lefthook/pull/1608)) by [@uzosrc](https://github.com/uzosrc)
+- fix: give each stdin consumer an independent reader ([#1622](https://github.com/evilmartians/lefthook/pull/1622)) by [@chiliec](https://github.com/chiliec)
+- fix: stop hooks on SIGTERM and SIGHUP like on SIGINT ([#1615](https://github.com/evilmartians/lefthook/pull/1615)) by [@vulragrag-star](https://github.com/vulragrag-star)
+- deps: November 2026 ([#1636](https://github.com/evilmartians/lefthook/pull/1636)) by [@mrexox](https://github.com/mrexox)
+- deps: bump Go to 1.27.4 ([#1634](https://github.com/evilmartians/lefthook/pull/1634)) by [@EduCosta85](https://github.com/EduCosta85)
+- feat: add LEFTHOOK_NO_AUTO_INSTALL env ([#1592](https://github.com/evilmartians/lefthook/pull/1592)) by [@dirgaydtm](https://github.com/dirgaydtm)
+- fix: do not duplicate files matched by several glob patterns ([#1630](https://github.com/evilmartians/lefthook/pull/1630)) by [@pcbeingused333](https://github.com/pcbeingused333)
+- pkg: tag linux wheels as musllinux compatible ([#1605](https://github.com/evilmartians/lefthook/pull/1605)) by [@delliottxyz](https://github.com/delliottxyz)
+- refactor: migrate to github.com/go-viper/mapstructure/v2 ([#1546](https://github.com/evilmartians/lefthook/pull/1546)) by [@scop](https://github.com/scop)
+- packaging: publish npm packages in different actions ([#1598](https://github.com/evilmartians/lefthook/pull/1598)) by [@mrexox](https://github.com/mrexox)
+
 ## 2.2.2
 
 - fix: cleanup only current stash hash ([#1597](https://github.com/evilmartians/lefthook/pull/1597)) by [@mrexox](https://github.com/mrexox)

@@ -96,7 +96,7 @@ func (l *Lefthook) installAIHooks(ai *config.AI, cfg *config.Config) error {
 		if err := l.writeAIHookFile(path, ai.Claude, bin); err != nil {
 			return fmt.Errorf("could not write Claude settings: %w", err)
 		}
-		l.logger.Infof("Updated %s", path)
+		l.logger.Info("updated: ", path)
 	}
 
 	if len(ai.Codex) > 0 {
@@ -104,7 +104,7 @@ func (l *Lefthook) installAIHooks(ai *config.AI, cfg *config.Config) error {
 		if err := l.writeAIHookFile(path, ai.Codex, bin); err != nil {
 			return fmt.Errorf("could not write Codex hooks: %w", err)
 		}
-		l.logger.Infof("Updated %s", path)
+		l.logger.Info("updated: ", path)
 	}
 
 	if len(ai.Cursor) > 0 {
@@ -112,7 +112,7 @@ func (l *Lefthook) installAIHooks(ai *config.AI, cfg *config.Config) error {
 		if err := l.writeCursorHookFile(path, ai.Cursor, bin); err != nil {
 			return fmt.Errorf("could not write Cursor hooks: %w", err)
 		}
-		l.logger.Infof("Updated %s", path)
+		l.logger.Info("updated: ", path)
 	}
 
 	if len(ai.Copilot) > 0 {
@@ -120,7 +120,7 @@ func (l *Lefthook) installAIHooks(ai *config.AI, cfg *config.Config) error {
 		if err := l.writeCopilotHookFile(path, ai.Copilot, bin); err != nil {
 			return fmt.Errorf("could not write copilot hooks: %w", err)
 		}
-		l.logger.Infof("Updated %s", path)
+		l.logger.Info("updated: ", path)
 	}
 
 	return nil
