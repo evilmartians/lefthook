@@ -83,7 +83,7 @@ func New(logger *logger.Logger) *Updater {
 	}
 }
 
-func (u *Updater) SelfUpdate(ctx context.Context, opts Options) error {
+func (u *Updater) SelfUpdate(ctx context.Context, opts Options) error { //nolint:gocyclo
 	rel, ferr := u.fetchLatestRelease(ctx)
 	if ferr != nil {
 		return fmt.Errorf("couldn't fetch latest release: %w", ferr)
@@ -132,12 +132,14 @@ func (u *Updater) SelfUpdate(ctx context.Context, opts Options) error {
 	}
 
 	if !opts.Yes {
-		u.logger.Infof("Update lefthook to %s? %s ", latestVersion, "[Y/n]")
-		scanner := bufio.NewScanner(os.Stdin)
-		scanner.Scan()
-		ans := scanner.Text()
+		fmt.Printf("Update lefthook to %s? %s ", latestVersion, "[Y/n]") //nolint:forbidigo
+		ans, _, err := bufio.NewReader(os.Stdin).ReadRune()
+		if err != nil {
+			u.logger.Errorf("Failed to read the answer: %s", err)
+			return nil
+		}
 
-		if len(ans) > 0 && ans[0] != 'y' && ans[0] != 'Y' {
+		if ans != '\n' && ans != 'y' && ans != 'Y' {
 			u.logger.Debug("Update rejected")
 			return nil
 		}
