@@ -1,15 +1,6 @@
 assert_lefthook_installed: true
 skip_lfs: true
 
-colors:
-  cyan: "4"
-  green: "4"
-
-output:
-  - meta
-  - summary
-  - jobs
-
 ai:
   copilot:
     postToolUse: lint
@@ -17,11 +8,8 @@ ai:
 lint:
   parallel: true
   jobs:
-    - name: golang
+    - run: bin/lint
       glob: "*.go"
-      group:
-        jobs:
-          - run: bin/lint
 
     - name: check links
       tags: docs
@@ -41,22 +29,22 @@ lint:
 pre-commit:
   parallel: true
   setup:
-    - run: command -v typos || brew install typos-cli
-    - run: command -v lychee || brew install lychee
+    - run: 'command -v typos &>/dev/null || brew install typos-cli && echo "✓ typos"'
+    - run: 'command -v lychee &>/dev/null || brew install lychee && echo "✓ lychee"'
   jobs:
-    - name: golang
+    - name: lint
       glob: "*.go"
-      group:
-        jobs:
-          - run: bin/lint
-            stage_fixed: true
+      run: bin/lint
+      stage_fixed: true
 
-          - run: bin/test
+    - name: test
+      glob: "*.go"
+      run: bin/test
 
     - name: check links
       tags: docs
       run: lychee --max-concurrency 3 -- {staged_files}
-      glob: '*.md'
+      glob: "*.md"
       file_types:
         - not symlink
       exclude:
@@ -78,10 +66,5 @@ pre-commit:
         git add internal/config/jsonschema.json
         git add schema.json
       glob:
-        - 'gen/jsonschema.go'
-        - 'internal/config/command.go'
-        - 'internal/config/config.go'
-        - 'internal/config/hook.go'
-        - 'internal/config/job.go'
-        - 'internal/config/remote.go'
-        - 'internal/config/script.go'
+        - "gen/jsonschema.go"
+        - "internal/config/*.go"

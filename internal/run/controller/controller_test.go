@@ -706,9 +706,9 @@ func TestRunAll(t *testing.T) {
 
 			var success, fail []result.Result
 			for _, result := range results {
-				if result.Success() {
+				if result.Successful() {
 					success = append(success, succeeded(result.Name))
-				} else if result.Failure() {
+				} else if result.Failed() {
 					fail = append(fail, failed(result.Name, result.Text()))
 				}
 			}

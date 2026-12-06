@@ -15,8 +15,8 @@ import (
 
 const (
 	spinnerCharSet     = 14
-	spinnerRefreshRate = 100 * time.Millisecond
-	spinnerText        = " waiting"
+	spinnerRefreshRate = 80 * time.Millisecond
+	spinnerText        = " running"
 )
 
 type Spinner struct {
@@ -99,7 +99,7 @@ func formatSpinnerSuffix(names []string, width int) string {
 	}
 
 	if width <= 0 {
-		return fmt.Sprintf("%s: %s", spinnerText, strings.Join(names, ", "))
+		return fmt.Sprintf("%s %s", spinnerText, strings.Join(names, ", "))
 	}
 
 	// Width calculation: Reserve space for spinner character (1) + space (1) + padding (8)
@@ -108,13 +108,13 @@ func formatSpinnerSuffix(names []string, width int) string {
 	availableWidth := width - spinnerReservedWidth
 
 	// Strategy 1: Try to fit all names with full formatting
-	fullSuffix := fmt.Sprintf("%s: %s", spinnerText, strings.Join(names, ", "))
+	fullSuffix := fmt.Sprintf("%s %s", spinnerText, strings.Join(names, ", "))
 	if runewidth.StringWidth(fullSuffix) <= availableWidth {
 		return fullSuffix
 	}
 
 	// Strategy 2: Try showing just the count
-	countSuffix := fmt.Sprintf("%s: %d hook%s", spinnerText, len(names), pluralize(len(names)))
+	countSuffix := fmt.Sprintf("%s %d hook%s", spinnerText, len(names), pluralize(len(names)))
 	if runewidth.StringWidth(countSuffix) <= availableWidth {
 		return countSuffix
 	}
@@ -145,7 +145,7 @@ func formatWithPartialNames(names []string, availableWidth int) string {
 		return spinnerText
 	}
 
-	baseText := spinnerText + ": "
+	baseText := spinnerText + " "
 	baseWidth := runewidth.StringWidth(baseText)
 	remainingWidth := availableWidth - baseWidth
 

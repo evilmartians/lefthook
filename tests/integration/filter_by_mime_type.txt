@@ -6,11 +6,11 @@ lefthook install
 git add -A
 git commit -m 'test'
 lefthook run filters
-stdout '.*all ❯\s+html lefthook.yml lua-script perl-script python-script shell-script\s+┃.*'
-stdout '.*shell ❯\s+shell-script\s+┃.*'
-stdout '.*perl ❯\s+perl-script\s+┃.*'
-stdout '.*python ❯\s+python-script\s+┃.*'
-stdout '.*html ❯\s+html\s+┃.*'
+stdout '.*all ❯\s+html lefthook.yml lua-script perl-script python-script shell-script.*'
+stdout '.*shell ❯\s+shell-script.*'
+stdout '.*perl ❯\s+perl-script.*'
+stdout '.*python ❯\s+python-script.*'
+stdout '.*html ❯\s+html.*'
 stdout '.*scripts ❯\s+lua-script perl-script shell-script\s*'
 
 -- lefthook.yml --

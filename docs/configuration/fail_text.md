@@ -21,11 +21,9 @@ pre-commit:
 ```bash
 $ git commit -m 'fix: Some bug'
 
-Lefthook v1.1.3
-RUNNING HOOK: pre-commit
-
-  EXECUTE > lint
-
-SUMMARY: (done in 0.01 seconds)
-🥊  lint: Add node executable to $PATH env
+› lefthook v2.2.4 · pre-commit
+│ lint ❯ exit status 1
+────────────────────────────────────
+✗ 1 failed · 10ms
+  ✗ lint · 10ms · Add node executable to $PATH
 ```

@@ -10,7 +10,7 @@ rm A.txt
 git add -A
 git commit -m 'test'
 
-stderr 'no files for inspection'
+stderr 'no matching files'
 
 -- lefthook.yml --
 pre-commit:

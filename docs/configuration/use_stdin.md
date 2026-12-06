@@ -5,7 +5,7 @@ title: "use_stdin"
 # `use_stdin`
 
 ::: callout info Note
-Each stdin-enabled command or script receives its own copy of stdin. For `pre-push` hooks invoked by Git, this contains the ref-update lines.
+Each command or script with `use_stdin: true` receives the full stdin data independently. For `pre-push` hooks invoked by Git, this contains the ref-update lines.
 :::
 
 Pass the stdin from the OS to the command/script.

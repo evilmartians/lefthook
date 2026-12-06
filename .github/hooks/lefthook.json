@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "postToolUse": [
+      {
+        "command": "lefthook run lint"
+      }
+    ]
+  },
+  "version": 1
+}

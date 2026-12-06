@@ -35,7 +35,7 @@ func (c *Controller) run(ctx context.Context, name string, follow bool, opts exe
 
 		var out io.Writer
 		if c.logger.Enabled(logger.LogExecutionOutput) {
-			out = os.Stdout
+			out = logger.NewIndentWriter(os.Stdout)
 		} else {
 			out = io.Discard
 		}
@@ -44,7 +44,7 @@ func (c *Controller) run(ctx context.Context, name string, follow bool, opts exe
 	}
 
 	out := new(bytes.Buffer)
-	err := execute(out)
+	err := execute(logger.NewIndentWriter(out))
 	if out.Len() == 0 {
 		c.logger.LogExecution(name, err, nil) // nothing to print: no empty line
 	} else {

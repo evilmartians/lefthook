@@ -73,3 +73,26 @@ replace README.md \
 packaging/scripts/set-version
 
 git add internal/version/version.go packaging/ docs/ README.md
+
+read -p "Have you updated CHANGELOG.md? [y/n]" -n1 answer
+echo
+if [[ "$answer" == "y" ]]; then
+  git add CHANGELOG.md
+else
+  echo "Please, update CHANGELOG.md"
+  exit 0
+fi
+
+read -p "Prepare the new release? v$version [y/n]" -n1 answer
+echo
+if [[ "$answer" == "y" ]]; then
+  read -p "Description: " description
+  git commit -m "$version: $description"
+  git tag "v$version" -m "$version: $description"
+
+  echo "Please, verify and run:"
+  echo
+  echo "  git push origin master --follow-tags"
+  echo
+fi
+

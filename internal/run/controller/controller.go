@@ -73,7 +73,8 @@ func (c *Controller) RunHook(ctx context.Context, opts Options, hook *config.Hoo
 	results := make([]result.Result, 0, len(hook.Jobs))
 
 	if c.skipChecker.Check(c.git.State, hook.Skip, hook.Only) {
-		c.logger.LogSkipped(hook.Name, "hook setting")
+		// Not a good UI here, need to reconsider logging the skipping of the whole hook
+		results = append(results, result.Skip(hook.Name, "hook setting"))
 		return results, nil
 	}
 
@@ -130,7 +131,7 @@ func (c *Controller) RunHook(ctx context.Context, opts Options, hook *config.Hoo
 	if len(opts.RunOnlyJobs) > 0 && len(results) > 0 {
 		matched := false
 		for _, res := range results {
-			if !res.Skip() {
+			if !res.Skipped() {
 				matched = true
 				break
 			}
@@ -176,12 +177,12 @@ func (c *Controller) sequentially(ctx context.Context, scope *scope, jobs []*con
 		id := strconv.Itoa(i)
 
 		if piped && failPipe {
-			c.logger.LogSkipped(job.PrintableName(id), "broken pipe")
+			results = append(results, result.Skip(job.PrintableName(id), "broken pipe"))
 			continue
 		}
 
 		result := c.runJob(ctx, scope, id, job)
-		if piped && result.Failure() {
+		if piped && result.Failed() {
 			failPipe = true
 		}
 

@@ -24,7 +24,7 @@ output:
   - failure        # Print failed steps printing
   - execution      # Print any execution logs
   - execution_out  # Print execution output
-  - execution_info # Print `EXECUTE > ...` logging
+  - execution_info # Print job execution logging (`lint ❯ ...`)
   - skips          # Print "skip" (i.e. no files matched)
 ```
 

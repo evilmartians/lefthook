@@ -108,5 +108,9 @@ func (l *Logger) DisableColors() {
 }
 
 func (l *Logger) Paint(color Color, s string) string {
+	if len(s) == 0 {
+		return s
+	}
+
 	return lipgloss.NewStyle().Foreground(l.colors.get(color)).Render(s)
 }

@@ -17,7 +17,7 @@ type SkipError struct {
 func (r SkipError) Error() string {
 	switch r.reason {
 	case NoFiles:
-		return "no files for inspection"
+		return "no matching files"
 	case NoStagedFiles:
 		return "no matching staged files"
 	case NoPushFiles:
