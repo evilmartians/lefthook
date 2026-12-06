@@ -776,7 +776,7 @@ func TestController_RunHookPushStdin(t *testing.T) {
 			t.Errorf("command %d stdin = %q, want %q", i, input, payload)
 		}
 	}
-	if len(results) != 1 || !results[0].Success() {
+	if len(results) != 1 || !results[0].Successful() {
 		t.Errorf("RunHook() results = %v, want one successful job", results)
 	}
 }
