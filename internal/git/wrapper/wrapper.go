@@ -51,8 +51,15 @@ func New(fs afero.Fs, command system.Command, logger *logger.Logger) *Wrapper {
 	}
 }
 
+// Files runs a Git command and returns the existing files it prints.
+// Leading and trailing spaces are significant in Git paths, so they are kept.
 func (w *Wrapper) Files(cmd []string) ([]string, error) {
-	return w.FilesRelative(cmd, "")
+	lines, err := w.cmd.WithoutTrim().cmdLinesRelative(cmd, "")
+	if err != nil {
+		return nil, err
+	}
+
+	return w.existingGitFilepaths(lines), nil
 }
 
 func (w *Wrapper) FilesRelative(cmd []string, dir string) ([]string, error) {
@@ -66,6 +73,10 @@ func (w *Wrapper) FilesRelative(cmd []string, dir string) ([]string, error) {
 
 func (w *Wrapper) existingFilepaths(lines []string) []string {
 	return slices.Collect(w.selectFiles(unquoted(trimmed(slices.Values(lines)))))
+}
+
+func (w *Wrapper) existingGitFilepaths(lines []string) []string {
+	return slices.Collect(w.selectFiles(unquoted(nonBlank(slices.Values(lines)))))
 }
 
 // resolveHeadBranch determines the upstream head branch.

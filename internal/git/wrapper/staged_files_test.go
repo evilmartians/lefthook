@@ -14,8 +14,10 @@ import (
 
 func TestWrapper_StagedFiles(t *testing.T) {
 	fs := afero.NewMemMapFs()
-	if err := afero.WriteFile(fs, "a", []byte("content"), 0o644); err != nil {
-		t.Fatalf("unexpected error: %s", err)
+	for _, file := range []string{"a", " lead", "trail "} {
+		if err := afero.WriteFile(fs, file, []byte("content"), 0o644); err != nil {
+			t.Fatalf("unexpected error: %s", err)
+		}
 	}
 	errDiff := errors.New("diff failed")
 
@@ -30,6 +32,13 @@ func TestWrapper_StagedFiles(t *testing.T) {
 				Output:  "a\nmissing\n",
 			},
 			want: []string{"a"},
+		},
+		"keeps-spaces-around-names": {
+			out: cmdtest.Out{
+				Command: "git diff --name-only --cached --diff-filter=ACMR",
+				Output:  " lead\na\ntrail \n",
+			},
+			want: []string{" lead", "a", "trail "},
 		},
 		"diff-fails": {
 			out: cmdtest.Out{Command: "git diff --name-only --cached --diff-filter=ACMR", Err: errDiff},

@@ -7,10 +7,10 @@ var cmdStagedFilesWithDeleted = []string{
 }
 
 func (w *Wrapper) StagedFilesWithDeleted() ([]string, error) {
-	lines, err := w.cmd.cmdLines(cmdStagedFilesWithDeleted)
+	lines, err := w.cmd.WithoutTrim().cmdLines(cmdStagedFilesWithDeleted)
 	if err != nil {
 		return nil, err
 	}
 
-	return slices.Collect(unquoted(trimmed(slices.Values(lines)))), nil
+	return slices.Collect(unquoted(nonBlank(slices.Values(lines)))), nil
 }

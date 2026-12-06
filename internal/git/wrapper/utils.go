@@ -31,6 +31,22 @@ func trimmed(seq iter.Seq[string]) iter.Seq[string] {
 	}
 }
 
+// nonBlank skips empty and whitespace-only lines without changing the others:
+// spaces at the ends of a line can be a part of a file name.
+func nonBlank(seq iter.Seq[string]) iter.Seq[string] {
+	return func(yield func(path string) bool) {
+		for value := range seq {
+			if len(strings.TrimSpace(value)) == 0 {
+				continue
+			}
+
+			if !yield(value) {
+				return
+			}
+		}
+	}
+}
+
 func unquoted(seq iter.Seq[string]) iter.Seq[string] {
 	return func(yield func(path string) bool) {
 		next, stop := iter.Pull(seq)
