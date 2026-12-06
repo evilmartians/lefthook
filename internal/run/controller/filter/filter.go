@@ -204,7 +204,8 @@ func byRoot(vs []string, matcher string) []string {
 
 	vsf := make([]string, 0)
 	for _, v := range vs {
-		if strings.HasPrefix(v, matcher) {
+		// Match whole path segments only: root "app" must not select "application/..."
+		if v == matcher || strings.HasPrefix(v, matcher+"/") {
 			vsf = append(vsf, strings.Replace(v, matcher, ".", 1))
 		}
 	}

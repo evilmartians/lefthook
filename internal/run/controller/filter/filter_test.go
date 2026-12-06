@@ -232,6 +232,11 @@ func TestByRoot(t *testing.T) {
 			path:   "folder/subfolder//",
 			result: []string{"./0.rb"},
 		},
+		{
+			source: []string{"app/a.rb", "application/b.rb", "app-old/c.rb", "app2/d.rb"},
+			path:   "app",
+			result: []string{"./a.rb"},
+		},
 	} {
 		t.Run(fmt.Sprintf("%d:", i), func(t *testing.T) {
 			result := byRoot(tt.source, tt.path)
