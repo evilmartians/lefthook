@@ -21,9 +21,9 @@ var cmdLsTreeFilesHead = []string{
 // 3. Returning all files known to Git.
 func (w *Wrapper) PushFiles() ([]string, error) {
 	// Upstream can be unset, do not log the failure as an error
-	lines, err := w.cmd.OnlyDebugLogs().cmdLines(cmdPushFilesBase)
+	lines, err := w.cmd.OnlyDebugLogs().WithoutTrim().cmdLines(cmdPushFilesBase)
 	if err == nil { // ignoring error for best effort
-		return w.existingFilepaths(lines), nil
+		return w.existingGitFilepaths(lines), nil
 	}
 
 	if len(w.cache.headBranch) == 0 {
@@ -31,9 +31,9 @@ func (w *Wrapper) PushFiles() ([]string, error) {
 	}
 
 	if len(w.cache.headBranch) != 0 {
-		lines, err = w.cmd.OnlyDebugLogs().cmdLines(append(cmdPushFilesHead, w.cache.headBranch+"...HEAD", "--"))
+		lines, err = w.cmd.OnlyDebugLogs().WithoutTrim().cmdLines(append(cmdPushFilesHead, w.cache.headBranch+"...HEAD", "--"))
 		if err == nil { // ignoring error for best effort
-			return w.existingFilepaths(lines), nil
+			return w.existingGitFilepaths(lines), nil
 		}
 	}
 

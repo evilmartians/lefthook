@@ -28,6 +28,13 @@ func TestWrapper_StagedFilesWithDeleted(t *testing.T) {
 			},
 			want: []string{"a", "c d", "deleted"},
 		},
+		"keeps-spaces-around-names": {
+			out: cmdtest.Out{
+				Command: "git diff --name-only --cached --diff-filter=ACMRD",
+				Output:  " lead\na\ntrail \n",
+			},
+			want: []string{" lead", "a", "trail "},
+		},
 		"diff-fails": {
 			out: cmdtest.Out{Command: "git diff --name-only --cached --diff-filter=ACMRD", Err: errDiff},
 			err: errDiff,
