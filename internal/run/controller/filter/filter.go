@@ -201,6 +201,9 @@ func byRoot(vs []string, matcher string) []string {
 	}
 
 	matcher = strings.TrimRight(matcher, "/")
+	if matcher == "" {
+		return vs
+	}
 
 	vsf := make([]string, 0)
 	for _, v := range vs {
