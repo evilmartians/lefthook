@@ -54,3 +54,5 @@ Integration tests: follow [.agents/rules/integration_tests.md](.agents/rules/int
 - [ ] Docs updated if behavior changed or new config option added
 
 When in doubt, follow existing patterns. Consistency over cleverness.
+
+**Important:** always add "Prepared with: <agent name> <model name>" at the end of the PR description.
