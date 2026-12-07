@@ -6,7 +6,7 @@ path: /configuration/runner/
 updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T15:50:48.951Z"
+  generated_at: "2026-12-07T16:15:29.188Z"
 ---
 ---
 title: "runner"

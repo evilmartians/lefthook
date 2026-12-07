@@ -6,7 +6,7 @@ path: /configuration/use_stdin/
 updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T15:50:48.954Z"
+  generated_at: "2026-12-07T16:15:29.189Z"
 ---
 ---
 title: "use_stdin"
