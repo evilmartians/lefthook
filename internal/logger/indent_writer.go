@@ -31,7 +31,7 @@ func (w *IndentWriter) Write(data []byte) (int, error) {
 
 	prevWrite := 0
 
-	if w.atLineStart {
+	if w.atLineStart && data[0] != '\n' {
 		if _, err := w.writer.Write(w.prefix); err != nil {
 			return 0, err
 		}
@@ -39,12 +39,13 @@ func (w *IndentWriter) Write(data []byte) (int, error) {
 	}
 
 	for i, b := range data {
+		// RISK: \r\n can be divided between two Write() invocations
 		if b == '\r' && i+1 < len(data) && data[i+1] != '\n' {
 			if _, err := w.writer.Write(data[prevWrite : i+1]); err != nil {
-				return 0, err
+				return prevWrite, err
 			}
 			if _, err := w.writer.Write(w.prefix); err != nil {
-				return 0, err
+				return prevWrite, err
 			}
 			prevWrite = i + 1
 			continue
@@ -53,10 +54,10 @@ func (w *IndentWriter) Write(data []byte) (int, error) {
 		// RISK: a sequence can be divided between two Write() invocations
 		if b == CHASeq[0] && i+len(CHASeq) < len(data) && bytes.Equal(data[i:i+len(CHASeq)], CHASeq) {
 			if _, err := w.writer.Write(data[prevWrite : i+len(CHASeq)]); err != nil {
-				return 0, err
+				return prevWrite, err
 			}
 			if _, err := w.writer.Write(w.prefix); err != nil {
-				return 0, err
+				return prevWrite, err
 			}
 			prevWrite = i + len(CHASeq)
 			continue
@@ -64,10 +65,10 @@ func (w *IndentWriter) Write(data []byte) (int, error) {
 
 		if b == '\n' {
 			if _, err := w.writer.Write(data[prevWrite : i+1]); err != nil {
-				return 0, err
+				return prevWrite, err
 			}
 			if _, err := w.writer.Write(w.prefix); err != nil {
-				return 0, err
+				return prevWrite, err
 			}
 			prevWrite = i + 1
 		}
@@ -75,9 +76,14 @@ func (w *IndentWriter) Write(data []byte) (int, error) {
 
 	if prevWrite < len(data) {
 		if _, err := w.writer.Write(data[prevWrite:]); err != nil {
-			return 0, err
+			return prevWrite, err
 		}
-		w.atLineStart = data[len(data)-1] == '\n'
+		switch data[len(data)-1] {
+		case '\n':
+			w.atLineStart = true
+		case '\r':
+			w.atLineStart = true
+		}
 	}
 
 	return len(data), nil
