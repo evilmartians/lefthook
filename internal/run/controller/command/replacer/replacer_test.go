@@ -189,6 +189,28 @@ func Test_ReplaceAndSplit(t *testing.T) {
 				files: []string{"push1", "push2", "push3", "file1", "file2"},
 			},
 		},
+		{
+			command: "echo {1} {staged_files}",
+			cache: map[string]*entry{
+				"{1}": {
+					items: []string{"origin"},
+					cnt:   1,
+				},
+				"{staged_files}": {
+					items: []string{"file1", "file2", "file3"},
+					cnt:   1,
+				},
+			},
+			maxlen: 18,
+			result: result{
+				commands: []string{
+					"echo origin file1",
+					"echo origin file2",
+					"echo origin file3",
+				},
+				files: []string{"file1", "file2", "file3"},
+			},
+		},
 	} {
 		t.Run(fmt.Sprintf("test %d", i), func(t *testing.T) {
 			assert := assert.New(t)

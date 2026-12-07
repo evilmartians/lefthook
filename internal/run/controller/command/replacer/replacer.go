@@ -197,9 +197,9 @@ func (r Replacer) ReplaceAndSplit(command string, maxlen int) ([]string, []strin
 		maxlen /= cnt
 	}
 
-	var exhausted int
 	commands := make([]string, 0)
 	for {
+		var exhausted int
 		result := command
 		for template, entry := range r.cache {
 			added, rest := getNChars(entry.items, maxlen)
