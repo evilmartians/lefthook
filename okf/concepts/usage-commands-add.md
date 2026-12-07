@@ -6,7 +6,7 @@ path: /usage/commands/add/
 updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T15:42:59.039Z"
+  generated_at: "2026-12-07T15:50:48.965Z"
 ---
 ---
 title: "lefthook add"

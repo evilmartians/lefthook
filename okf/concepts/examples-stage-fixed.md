@@ -6,7 +6,7 @@ path: /examples/stage_fixed/
 updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T15:42:59.033Z"
+  generated_at: "2026-12-07T15:50:48.957Z"
 ---
 # Stage fixed files
 
