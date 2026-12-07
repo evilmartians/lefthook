@@ -6,7 +6,7 @@ path: /examples/skip/
 updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T16:15:29.191Z"
+  generated_at: "2026-12-07T16:46:24.048Z"
 ---
 # Skip or run on condition
 

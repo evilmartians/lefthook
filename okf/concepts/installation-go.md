@@ -6,7 +6,7 @@ path: /installation/go/
 updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T16:15:29.193Z"
+  generated_at: "2026-12-07T16:46:24.050Z"
 ---
 # Go
 
@@ -15,7 +15,7 @@ The minimum Go version required is 1.27 and you can install
 - as global package
 
 ```bash
-go install github.com/evilmartians/lefthook/v2@v2.3.1
+go install github.com/evilmartians/lefthook/v2@v2.3.2
 ```
 
 - or as a go tool in your project

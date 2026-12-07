@@ -6,7 +6,7 @@ path: /usage/commands/run/
 updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T16:15:29.195Z"
+  generated_at: "2026-12-07T16:46:24.054Z"
 ---
 ---
 title: "lefthook run"

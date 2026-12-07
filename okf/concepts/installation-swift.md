@@ -6,7 +6,7 @@ path: /installation/swift/
 updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T16:15:29.195Z"
+  generated_at: "2026-12-07T16:46:24.052Z"
 ---
 # Swift
 
@@ -15,7 +15,7 @@ You can find the Swift wrapper plugin [here](https://github.com/csjones/lefthook
 Utilize lefthook in your Swift project using Swift Package Manager:
 
 ```swift
-.package(url: "https://github.com/csjones/lefthook-plugin.git", exact: "2.3.1"),
+.package(url: "https://github.com/csjones/lefthook-plugin.git", exact: "2.3.2"),
 ```
 
 Or, with [mint](https://github.com/yonaskolb/Mint):
