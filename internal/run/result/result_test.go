@@ -18,10 +18,9 @@ func TestGroup(t *testing.T) {
 			name:    "empty results",
 			results: []Result{},
 			expected: Result{
-				Name:     "test-group",
-				status:   skip,
-				Sub:      []Result{},
-				Duration: 0,
+				Name:   "test-group",
+				status: skip,
+				Sub:    []Result{},
 			},
 		},
 		{
@@ -39,7 +38,6 @@ func TestGroup(t *testing.T) {
 					Success("cmd2", 200*time.Millisecond),
 					Success("cmd3", 150*time.Millisecond),
 				},
-				Duration: 450 * time.Millisecond,
 			},
 		},
 		{
@@ -57,7 +55,6 @@ func TestGroup(t *testing.T) {
 					Skip("cmd2", "b"),
 					Skip("cmd3", "c"),
 				},
-				Duration: 0,
 			},
 		},
 		{
@@ -73,7 +70,6 @@ func TestGroup(t *testing.T) {
 					Failure("cmd1", "error 1", 50*time.Millisecond),
 					Failure("cmd2", "error 2", 75*time.Millisecond),
 				},
-				Duration: 125 * time.Millisecond,
 			},
 		},
 		{
@@ -91,7 +87,6 @@ func TestGroup(t *testing.T) {
 					Skip("cmd2", "b"),
 					Success("cmd3", 200*time.Millisecond),
 				},
-				Duration: 300 * time.Millisecond,
 			},
 		},
 		{
@@ -109,7 +104,6 @@ func TestGroup(t *testing.T) {
 					Failure("cmd2", "failed", 50*time.Millisecond),
 					Success("cmd3", 75*time.Millisecond),
 				},
-				Duration: 225 * time.Millisecond,
 			},
 		},
 		{
@@ -127,7 +121,6 @@ func TestGroup(t *testing.T) {
 					Failure("cmd2", "failed", 100*time.Millisecond),
 					Skip("cmd3", "c"),
 				},
-				Duration: 100 * time.Millisecond,
 			},
 		},
 		{
@@ -147,7 +140,6 @@ func TestGroup(t *testing.T) {
 					Failure("cmd3", "error", 25*time.Millisecond),
 					Success("cmd4", 125*time.Millisecond),
 				},
-				Duration: 200 * time.Millisecond,
 			},
 		},
 		{
@@ -161,7 +153,6 @@ func TestGroup(t *testing.T) {
 				Sub: []Result{
 					Success("single-cmd", 300*time.Millisecond),
 				},
-				Duration: 300 * time.Millisecond,
 			},
 		},
 		{
@@ -175,7 +166,6 @@ func TestGroup(t *testing.T) {
 				Sub: []Result{
 					Skip("single-cmd", "reason"),
 				},
-				Duration: 0,
 			},
 		},
 		{
@@ -189,17 +179,16 @@ func TestGroup(t *testing.T) {
 				Sub: []Result{
 					Failure("single-cmd", "single error", 150*time.Millisecond),
 				},
-				Duration: 150 * time.Millisecond,
 			},
 		},
 	} {
 		t.Run(fmt.Sprintf("test %d: %s", i, tt.name), func(t *testing.T) {
 			assert := assert.New(t)
-			result := Group("test-group", tt.results)
+			result := Group("test-group", tt.results, time.Second)
 
 			assert.Equal(tt.expected.Name, result.Name)
 			assert.Equal(tt.expected.status, result.status)
-			assert.Equal(tt.expected.Duration, result.Duration)
+			assert.Equal(time.Second, result.Duration, "the time the group ran, not the sum of its jobs")
 			assert.EqualValues(tt.expected.Sub, result.Sub)
 
 			// Test the status methods

@@ -70,7 +70,7 @@ func (c *Controller) runJob(ctx context.Context, scope *scope, id string, job *c
 			results = c.sequentially(ctx, extendedScope, job.Group.Jobs, job.Group.Piped)
 		}
 
-		return result.Group(groupName, results)
+		return result.Group(groupName, results, time.Since(startTime))
 	}
 
 	return result.Failure(job.PrintableName(id), invalidJobError, time.Since(startTime))
