@@ -47,10 +47,11 @@ func Failure(name, text string, duration time.Duration) Result {
 	return Result{Name: name, status: failure, text: text, Duration: duration}
 }
 
-func Group(name string, results []Result) Result {
+// Group combines the results of a group's jobs. duration is the time the group
+// ran, which for parallel jobs is less than the sum of theirs.
+func Group(name string, results []Result, duration time.Duration) Result {
 	stat := success
 	allSkip := true
-	var totalDuration time.Duration
 	for _, res := range results {
 		switch res.status {
 		case success:
@@ -60,12 +61,11 @@ func Group(name string, results []Result) Result {
 			allSkip = false
 		case skip:
 		}
-		totalDuration += res.Duration
 	}
 
 	if allSkip {
 		stat = skip
 	}
 
-	return Result{Name: name, status: stat, Sub: results, Duration: totalDuration}
+	return Result{Name: name, status: stat, Sub: results, Duration: duration}
 }
