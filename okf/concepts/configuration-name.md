@@ -6,7 +6,7 @@ path: /configuration/name/
 updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T15:24:26.227Z"
+  generated_at: "2026-12-07T15:33:37.871Z"
 ---
 ---
 title: "name"

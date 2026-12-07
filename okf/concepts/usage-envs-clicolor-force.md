@@ -6,7 +6,7 @@ path: /usage/envs/CLICOLOR_FORCE/
 updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T15:24:26.249Z"
+  generated_at: "2026-12-07T15:33:37.887Z"
 ---
 ---
 title: "CLICOLOR_FORCE"

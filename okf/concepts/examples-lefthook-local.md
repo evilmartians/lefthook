@@ -6,7 +6,7 @@ path: /examples/lefthook-local/
 updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T15:24:26.237Z"
+  generated_at: "2026-12-07T15:33:37.878Z"
 ---
 # lefthook-local.yml
 
