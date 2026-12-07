@@ -1,0 +1,10 @@
+#! /usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+if [[ -e .env ]]; then
+	source .env
+fi
+
+git cliff -u --bump --github-token "${GITHUB_TOKEN}"
