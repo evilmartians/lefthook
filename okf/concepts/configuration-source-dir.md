@@ -3,10 +3,10 @@ type: concept
 title: source_dir
 source: "https://lefthook.dev/configuration/source_dir/"
 path: /configuration/source_dir/
-updated: 2026-12-05
+updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-05T15:21:56.800Z"
+  generated_at: "2026-12-07T10:42:59.059Z"
 ---
 ---
 title: "source_dir"

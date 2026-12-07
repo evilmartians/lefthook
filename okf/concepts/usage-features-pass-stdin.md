@@ -3,10 +3,10 @@ type: concept
 title: "Pass stdin to a command or script"
 source: "https://lefthook.dev/usage/features/pass-stdin/"
 path: /usage/features/pass-stdin/
-updated: 2026-12-05
+updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-05T15:21:56.816Z"
+  generated_at: "2026-12-07T10:42:59.082Z"
 ---
 ---
 title: "Pass stdin to a command or script"

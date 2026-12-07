@@ -3,10 +3,10 @@ type: concept
 title: fail_text
 source: "https://lefthook.dev/configuration/fail_text/"
 path: /configuration/fail_text/
-updated: 2026-12-05
+updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-05T15:21:56.791Z"
+  generated_at: "2026-12-07T10:42:59.043Z"
 ---
 ---
 title: "fail_text"

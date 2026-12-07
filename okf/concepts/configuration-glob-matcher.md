@@ -3,10 +3,10 @@ type: concept
 title: glob_matcher
 source: "https://lefthook.dev/configuration/glob_matcher/"
 path: /configuration/glob_matcher/
-updated: 2026-12-05
+updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-05T15:21:56.793Z"
+  generated_at: "2026-12-07T10:42:59.047Z"
 ---
 ---
 title: "glob_matcher"

@@ -3,10 +3,10 @@ type: concept
 title: env
 source: "https://lefthook.dev/configuration/env/"
 path: /configuration/env/
-updated: 2026-12-05
+updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-05T15:21:56.789Z"
+  generated_at: "2026-12-07T10:42:59.041Z"
 ---
 ---
 title: "env"
