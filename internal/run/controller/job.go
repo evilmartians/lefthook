@@ -63,14 +63,18 @@ func (c *Controller) runJob(ctx context.Context, scope *scope, id string, job *c
 			return result.Failure(groupName, emptyGroupError, 0)
 		}
 
-		var results []result.Result
-		if job.Group.Parallel {
-			results = c.concurrently(ctx, extendedScope, job.Group.Jobs)
-		} else {
-			results = c.sequentially(ctx, extendedScope, job.Group.Jobs, job.Group.Piped)
+		if !job.Group.Parallel {
+			return result.Group(groupName, c.sequentially(ctx, extendedScope, job.Group.Jobs, job.Group.Piped))
 		}
 
-		return result.Group(groupName, results)
+		groupStart := time.Now()
+		res := result.Group(groupName, c.concurrently(ctx, extendedScope, job.Group.Jobs))
+		// Parallel jobs overlap, so the sum of their durations is not the time the group took.
+		if !res.Skipped() {
+			res.Duration = time.Since(groupStart)
+		}
+
+		return res
 	}
 
 	return result.Failure(job.PrintableName(id), invalidJobError, time.Since(startTime))

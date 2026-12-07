@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/spf13/afero"
@@ -42,6 +43,62 @@ func (e executor) Execute(_ctx context.Context, opts exec.Options, _in io.Reader
 	}
 
 	return err
+}
+
+type sleepExecutor struct{}
+
+func (e sleepExecutor) Execute(_ context.Context, _ exec.Options, _ io.Reader, _ io.Writer) error {
+	time.Sleep(time.Second)
+	return nil
+}
+
+func TestController_runJob_groupDuration(t *testing.T) {
+	root, err := filepath.Abs("src")
+	if err != nil {
+		t.Fatalf("filepath.Abs() error = %v", err)
+	}
+
+	for name, tt := range map[string]struct {
+		parallel bool
+		want     time.Duration
+	}{
+		"parallel-group":   {parallel: true, want: time.Second},
+		"sequential-group": {parallel: false, want: 3 * time.Second},
+	} {
+		t.Run(name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				controller := &Controller{
+					logger:       loggertest.NewExecution(),
+					filesToStage: newStageFilesList(),
+					git: gittest.NewRepositoryBuilder().
+						Root(root).
+						Cmd(cmdtest.NewSpyCmd(nil)).
+						Fs(afero.NewMemMapFs()).
+						Build(),
+					executor: sleepExecutor{},
+					cmd:      cmdtest.NewSpyCmd(nil),
+				}
+
+				group := &config.Job{
+					Name: "checks",
+					Group: &config.Group{
+						Parallel: tt.parallel,
+						Jobs: []*config.Job{
+							{Name: "test 1", Run: "success"},
+							{Name: "test 2", Run: "success"},
+							{Name: "test 3", Run: "success"},
+						},
+					},
+				}
+
+				res := controller.runJob(t.Context(), newScope(&config.Hook{Name: "pre-push"}, Options{Force: true}), "0", group)
+
+				if res.Duration != tt.want {
+					t.Errorf("Controller.runJob() duration = %v, want %v", res.Duration, tt.want)
+				}
+			})
+		})
+	}
 }
 
 func TestRunAll(t *testing.T) {
