@@ -6,7 +6,7 @@ path: /configuration/install_non_git_hooks/
 updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T10:44:18.847Z"
+  generated_at: "2026-12-07T14:17:12.094Z"
 ---
 ---
 title: "install_non_git_hooks"
