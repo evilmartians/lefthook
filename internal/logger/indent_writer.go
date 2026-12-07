@@ -5,7 +5,10 @@ import (
 	"io"
 )
 
-var doublespace []byte = []byte{' ', ' '}
+var (
+	doublespace = []byte{' ', ' '}
+	CHASeq      = []byte("\x1b[1G") // NOTE: There are much more sequences that reset cursor position
+)
 
 type IndentWriter struct {
 	writer      io.Writer
@@ -22,36 +25,59 @@ func NewIndentWriter(w io.Writer) *IndentWriter {
 }
 
 func (w *IndentWriter) Write(data []byte) (int, error) {
-	lines := bytes.SplitAfterSeq(data, []byte("\n"))
+	if len(data) == 0 {
+		return 0, nil
+	}
 
-	for line := range lines {
-		if len(line) == 0 {
-			continue
+	prevWrite := 0
+
+	if w.atLineStart {
+		if _, err := w.writer.Write(w.prefix); err != nil {
+			return 0, err
 		}
+		w.atLineStart = false
+	}
 
-		// Don't let \r break the indentation
-		if line[0] == '\r' {
-			if _, err := w.writer.Write(line[0:1]); err != nil {
+	for i, b := range data {
+		if b == '\r' && i+1 < len(data) && data[i+1] != '\n' {
+			if _, err := w.writer.Write(data[prevWrite : i+1]); err != nil {
 				return 0, err
 			}
-
-			line = line[1:]
-		}
-
-		if w.atLineStart {
 			if _, err := w.writer.Write(w.prefix); err != nil {
 				return 0, err
 			}
-			w.atLineStart = false
+			prevWrite = i + 1
+			continue
 		}
 
-		if _, err := w.writer.Write(line); err != nil {
+		// RISK: a sequence can be divided between two Write() invocations
+		if b == CHASeq[0] && i+len(CHASeq) < len(data) && bytes.Equal(data[i:i+len(CHASeq)], CHASeq) {
+			if _, err := w.writer.Write(data[prevWrite : i+len(CHASeq)]); err != nil {
+				return 0, err
+			}
+			if _, err := w.writer.Write(w.prefix); err != nil {
+				return 0, err
+			}
+			prevWrite = i + len(CHASeq)
+			continue
+		}
+
+		if b == '\n' {
+			if _, err := w.writer.Write(data[prevWrite : i+1]); err != nil {
+				return 0, err
+			}
+			if _, err := w.writer.Write(w.prefix); err != nil {
+				return 0, err
+			}
+			prevWrite = i + 1
+		}
+	}
+
+	if prevWrite < len(data) {
+		if _, err := w.writer.Write(data[prevWrite:]); err != nil {
 			return 0, err
 		}
-
-		if len(line) > 0 {
-			w.atLineStart = line[len(line)-1] == '\n'
-		}
+		w.atLineStart = data[len(data)-1] == '\n'
 	}
 
 	return len(data), nil
