@@ -268,6 +268,8 @@ func (l *Lefthook) runHook(
 	ctx, stop := signal.NotifyContext(ctx, interruptSignals(signal.Ignored(syscall.SIGHUP))...)
 	defer stop()
 
+	exLogger.Print()
+
 	startTime := time.Now()
 	results, err := run.Run(ctx, hook, repo, exLogger, opts)
 	if err != nil {

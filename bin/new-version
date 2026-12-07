@@ -79,7 +79,11 @@ echo
 if [[ "$answer" == "y" ]]; then
   git add CHANGELOG.md
 else
-  echo "Please, update CHANGELOG.md"
+  echo "Please, update CHANGELOG.md:"
+  echo
+
+  bin/changelog
+
   exit 0
 fi
 

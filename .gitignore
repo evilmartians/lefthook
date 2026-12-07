@@ -1,9 +1,10 @@
 /lefthook
 /lefthook-local.yml
 /dist/
-/book/
 /site/
 /vscode/
 /.idea/
 
 tmp/
+
+.env

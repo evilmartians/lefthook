@@ -163,7 +163,6 @@ func (el *ExecutionLogger) LogMeta(hookName string) {
 		el.Paint(ColorGray, fmt.Sprintf(" v%s", version.Version(false))),
 		el.Paint(ColorGray, " · "),
 		hookName,
-		"\n",
 	)
 }
 
