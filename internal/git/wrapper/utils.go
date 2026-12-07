@@ -19,7 +19,6 @@ func trimmed(seq iter.Seq[string]) iter.Seq[string] {
 				return
 			}
 
-			value = strings.TrimSpace(value)
 			if len(value) == 0 {
 				continue
 			}

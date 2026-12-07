@@ -500,7 +500,7 @@ func TestRunAll(t *testing.T) {
 			fail:    []result.Result{failed("fail", ""), failed("failing.js", "")},
 			gitCommands: []string{
 				"git --no-optional-locks status --short",
-				"git diff --name-only --cached --diff-filter=ACMR",
+				"git diff -z --name-only --cached --diff-filter=ACMR",
 				"git add --force -- (.*README.md.*script.sh|.*script.sh.*README.md)",
 			},
 		},
@@ -525,8 +525,8 @@ func TestRunAll(t *testing.T) {
 			success: []result.Result{succeeded("ok")},
 			gitCommands: []string{
 				"git --no-optional-locks status --short",
-				"git diff --name-only --cached --diff-filter=ACMR",
-				"git diff --name-only --cached --diff-filter=ACMRD",
+				"git diff -z --name-only --cached --diff-filter=ACMR",
+				"git diff -z --name-only --cached --diff-filter=ACMRD",
 				"git add --force -- .*README.md",
 			},
 		},
@@ -553,7 +553,7 @@ func TestRunAll(t *testing.T) {
 			fail:    []result.Result{failed("fail", "")},
 			gitCommands: []string{
 				"git --no-optional-locks status --short",
-				"git diff --name-only --cached --diff-filter=ACMR",
+				"git diff -z --name-only --cached --diff-filter=ACMR",
 				"git add --force -- .*README.md",
 			},
 		},
@@ -574,7 +574,7 @@ func TestRunAll(t *testing.T) {
 			success: []result.Result{succeeded("ok")},
 			gitCommands: []string{
 				"git --no-optional-locks status --short",
-				"git diff --name-only --cached --diff-filter=ACMR",
+				"git diff -z --name-only --cached --diff-filter=ACMR",
 				"git add --force -- .*scripts.*script.sh",
 			},
 		},
@@ -598,8 +598,8 @@ func TestRunAll(t *testing.T) {
       `),
 			success: []result.Result{succeeded("ok")},
 			gitCommands: []string{
-				"git diff --name-only HEAD @{push}",
-				"git diff --name-only HEAD @{push}",
+				"git diff -z --name-only HEAD @{push}",
+				"git diff -z --name-only HEAD @{push}",
 			},
 		},
 		"with --job matching an existing job": {
@@ -641,14 +641,14 @@ func TestRunAll(t *testing.T) {
 		fs := afero.NewMemMapFs()
 
 		cmdExecutor := cmdtest.NewSpyCmd(func(command string, root string, out io.Writer) error {
-			if command == "git diff --name-only --cached --diff-filter=ACMR" ||
-				command == "git diff --name-only --cached --diff-filter=ACMRD" ||
-				command == "git diff --name-only HEAD @{push}" {
+			if command == "git diff -z --name-only --cached --diff-filter=ACMR" ||
+				command == "git diff -z --name-only --cached --diff-filter=ACMRD" ||
+				command == "git diff -z --name-only HEAD @{push}" {
 				root, _ := filepath.Abs("src")
 				_, err := out.Write([]byte(strings.Join([]string{
 					filepath.Join(root, "scripts", "script.sh"),
 					filepath.Join(root, "README.md"),
-				}, "\n")))
+				}, "\x00")))
 				if err != nil {
 					return err
 				}

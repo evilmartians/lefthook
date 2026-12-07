@@ -88,12 +88,17 @@ func (c Cmd) batchedCmd(cmd []string, args []string) (string, error) {
 
 // cmdLines runs plain string command, returns its output split by newline.
 func (c Cmd) cmdLines(cmd []string) ([]string, error) {
-	return c.cmdLinesRelative(cmd, "") // relative to current root
+	return c.cmdListRelative(cmd, "") // relative to current root
 }
 
-// cmdLinesWithinFolder runs plain string command, returns its output split by newline.
-func (c Cmd) cmdLinesRelative(cmd []string, folder string) ([]string, error) {
-	root := filepath.Join(c.root, folder)
+// cmdList0 runs plain string command, returns its output split by newline.
+func (c Cmd) cmdList0(cmd []string) ([]string, error) {
+	return c.cmdList0Relative(cmd, "") // relative to current root
+}
+
+// cmdListRelative runs plain string command, returns its output split by newline.
+func (c Cmd) cmdListRelative(cmd []string, dir string) ([]string, error) {
+	root := filepath.Join(c.root, dir)
 	out, err := c.execute(cmd, root)
 	if err != nil {
 		return nil, err
@@ -104,6 +109,16 @@ func (c Cmd) cmdLinesRelative(cmd []string, folder string) ([]string, error) {
 	}
 
 	return strings.Split(out, "\n"), nil
+}
+
+func (c Cmd) cmdList0Relative(cmd []string, dir string) ([]string, error) {
+	root := filepath.Join(c.root, dir)
+	out, err := c.execute(cmd, root)
+	if err != nil {
+		return nil, err
+	}
+
+	return strings.Split(out, "\x00"), nil
 }
 
 func (c Cmd) execute(cmd []string, root string) (string, error) {

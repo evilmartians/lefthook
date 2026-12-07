@@ -24,20 +24,8 @@ func Test_trimmed(t *testing.T) {
 			input:  []string{},
 			output: []string(nil),
 		},
-		"without-spaces": {
-			input:  []string{"a", "b", "c"},
-			output: []string{"a", "b", "c"},
-		},
-		"with-spaces": {
-			input:  []string{"  a", "", " ", "b  ", " c "},
-			output: []string{"a", "b", "c"},
-		},
-		"with-newlines": {
-			input:  []string{"\n a", "b  \n", " \n", "\nc\n"},
-			output: []string{"a", "b", "c"},
-		},
-		"mixed": {
-			input:  []string{"\n a \t", "\tb  \n", "\n\tc\n", "\t\n   "},
+		"with-empty": {
+			input:  []string{"a", "b", "c", ""},
 			output: []string{"a", "b", "c"},
 		},
 	} {

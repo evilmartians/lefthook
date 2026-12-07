@@ -1,15 +1,15 @@
 package wrapper
 
 var cmdPushFilesBase = []string{
-	"git", "diff", "--name-only", "HEAD", "@{push}",
+	"git", "diff", "-z", "--name-only", "HEAD", "@{push}",
 }
 
 var cmdPushFilesHead = []string{
-	"git", "diff", "--name-only", // origin/main...HEAD
+	"git", "diff", "-z", "--name-only", // origin/main...HEAD
 }
 
 var cmdLsTreeFilesHead = []string{
-	"git", "ls-tree", "-r", "--name-only", "HEAD",
+	"git", "ls-tree", "-z", "-r", "--name-only", "HEAD",
 }
 
 // PushFiles returns the list of files changed between the local branch
@@ -21,7 +21,7 @@ var cmdLsTreeFilesHead = []string{
 // 3. Returning all files known to Git.
 func (w *Wrapper) PushFiles() ([]string, error) {
 	// Upstream can be unset, do not log the failure as an error
-	lines, err := w.cmd.OnlyDebugLogs().cmdLines(cmdPushFilesBase)
+	lines, err := w.cmd.OnlyDebugLogs().cmdList0(cmdPushFilesBase)
 	if err == nil { // ignoring error for best effort
 		return w.existingFilepaths(lines), nil
 	}
@@ -31,12 +31,12 @@ func (w *Wrapper) PushFiles() ([]string, error) {
 	}
 
 	if len(w.cache.headBranch) != 0 {
-		lines, err = w.cmd.OnlyDebugLogs().cmdLines(append(cmdPushFilesHead, w.cache.headBranch+"...HEAD", "--"))
+		lines, err = w.cmd.OnlyDebugLogs().cmdList0(append(cmdPushFilesHead, w.cache.headBranch+"...HEAD", "--"))
 		if err == nil { // ignoring error for best effort
 			return w.existingFilepaths(lines), nil
 		}
 	}
 
 	// Nothing has been pushed yet or upstream is not set
-	return w.Files(cmdLsTreeFilesHead)
+	return w.Files0(cmdLsTreeFilesHead)
 }

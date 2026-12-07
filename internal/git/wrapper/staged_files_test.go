@@ -26,13 +26,13 @@ func TestWrapper_StagedFiles(t *testing.T) {
 	}{
 		"selects-existing-files": {
 			out: cmdtest.Out{
-				Command: "git diff --name-only --cached --diff-filter=ACMR",
-				Output:  "a\nmissing\n",
+				Command: "git diff -z --name-only --cached --diff-filter=ACMR",
+				Output:  "a\x00missing\x00",
 			},
 			want: []string{"a"},
 		},
 		"diff-fails": {
-			out: cmdtest.Out{Command: "git diff --name-only --cached --diff-filter=ACMR", Err: errDiff},
+			out: cmdtest.Out{Command: "git diff -z --name-only --cached --diff-filter=ACMR", Err: errDiff},
 			err: errDiff,
 		},
 	} {
