@@ -1,5 +1,18 @@
 # Change log
 
+## 2.3.2 (2026-12-07)
+
+- chore: better output ([#1703](https://github.com/evilmartians/lefthook/pull/1703)) by [@mrexox](https://github.com/mrexox)
+- fix: report the time a group ran, not the sum of its jobs ([#1700](https://github.com/evilmartians/lefthook/pull/1700)) by [@ifaizk5](https://github.com/ifaizk5)
+- fix: ignore slash-only root ([#1685](https://github.com/evilmartians/lefthook/pull/1685)) by [@pcbeingused33](https://github.com/pcbeingused33)
+- fix: use zero separated files where possible ([#1702](https://github.com/evilmartians/lefthook/pull/1702)) by [@mrexox](https://github.com/mrexox)
+- ai: add PR description requirement by [@mrexox](https://github.com/mrexox)
+- fix: handle CHA sequence for indented output ([#1698](https://github.com/evilmartians/lefthook/pull/1698)) by [@mrexox](https://github.com/mrexox)
+- docs: describe --file together with --all-files correctly ([#1692](https://github.com/evilmartians/lefthook/pull/1692)) by [@PRIMITIFA](https://github.com/PRIMITIFA)
+- fix: match root directory on a path boundary ([#1695](https://github.com/evilmartians/lefthook/pull/1695)) by [@pcbeingused33](https://github.com/pcbeingused33)
+- chore: summary as table ([#1691](https://github.com/evilmartians/lefthook/pull/1691)) by [@mrexox](https://github.com/mrexox)
+- chore: print info logs distinctly ([#1690](https://github.com/evilmartians/lefthook/pull/1690)) by [@mrexox](https://github.com/mrexox)
+
 ## 2.3.0, 2.3.1
 
 - chore: improve output readability ([#1689](https://github.com/evilmartians/lefthook/pull/1689)) by [@mrexox](https://github.com/mrexox)
