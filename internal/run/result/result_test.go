@@ -45,17 +45,17 @@ func TestGroup(t *testing.T) {
 		{
 			name: "all skip results",
 			results: []Result{
-				Skip("cmd1"),
-				Skip("cmd2"),
-				Skip("cmd3"),
+				Skip("cmd1", "a"),
+				Skip("cmd2", "b"),
+				Skip("cmd3", "c"),
 			},
 			expected: Result{
 				Name:   "test-group",
 				status: skip,
 				Sub: []Result{
-					Skip("cmd1"),
-					Skip("cmd2"),
-					Skip("cmd3"),
+					Skip("cmd1", "a"),
+					Skip("cmd2", "b"),
+					Skip("cmd3", "c"),
 				},
 				Duration: 0,
 			},
@@ -80,7 +80,7 @@ func TestGroup(t *testing.T) {
 			name: "mixed success and skip",
 			results: []Result{
 				Success("cmd1", 100*time.Millisecond),
-				Skip("cmd2"),
+				Skip("cmd2", "b"),
 				Success("cmd3", 200*time.Millisecond),
 			},
 			expected: Result{
@@ -88,7 +88,7 @@ func TestGroup(t *testing.T) {
 				status: success,
 				Sub: []Result{
 					Success("cmd1", 100*time.Millisecond),
-					Skip("cmd2"),
+					Skip("cmd2", "b"),
 					Success("cmd3", 200*time.Millisecond),
 				},
 				Duration: 300 * time.Millisecond,
@@ -115,17 +115,17 @@ func TestGroup(t *testing.T) {
 		{
 			name: "mixed skip and failure",
 			results: []Result{
-				Skip("cmd1"),
+				Skip("cmd1", "a"),
 				Failure("cmd2", "failed", 100*time.Millisecond),
-				Skip("cmd3"),
+				Skip("cmd3", "c"),
 			},
 			expected: Result{
 				Name:   "test-group",
 				status: failure,
 				Sub: []Result{
-					Skip("cmd1"),
+					Skip("cmd1", "a"),
 					Failure("cmd2", "failed", 100*time.Millisecond),
-					Skip("cmd3"),
+					Skip("cmd3", "c"),
 				},
 				Duration: 100 * time.Millisecond,
 			},
@@ -134,7 +134,7 @@ func TestGroup(t *testing.T) {
 			name: "all three statuses mixed",
 			results: []Result{
 				Success("cmd1", 50*time.Millisecond),
-				Skip("cmd2"),
+				Skip("cmd2", "b"),
 				Failure("cmd3", "error", 25*time.Millisecond),
 				Success("cmd4", 125*time.Millisecond),
 			},
@@ -143,7 +143,7 @@ func TestGroup(t *testing.T) {
 				status: failure,
 				Sub: []Result{
 					Success("cmd1", 50*time.Millisecond),
-					Skip("cmd2"),
+					Skip("cmd2", "b"),
 					Failure("cmd3", "error", 25*time.Millisecond),
 					Success("cmd4", 125*time.Millisecond),
 				},
@@ -167,13 +167,13 @@ func TestGroup(t *testing.T) {
 		{
 			name: "single skip result",
 			results: []Result{
-				Skip("single-cmd"),
+				Skip("single-cmd", "reason"),
 			},
 			expected: Result{
 				Name:   "test-group",
 				status: skip,
 				Sub: []Result{
-					Skip("single-cmd"),
+					Skip("single-cmd", "reason"),
 				},
 				Duration: 0,
 			},
@@ -205,14 +205,17 @@ func TestGroup(t *testing.T) {
 			// Test the status methods
 			switch tt.expected.status {
 			case success:
-				assert.True(result.Success())
-				assert.False(result.Failure())
+				assert.True(result.Successful())
+				assert.False(result.Skipped())
+				assert.False(result.Failed())
 			case failure:
-				assert.False(result.Success())
-				assert.True(result.Failure())
+				assert.False(result.Successful())
+				assert.False(result.Skipped())
+				assert.True(result.Failed())
 			case skip:
-				assert.False(result.Success())
-				assert.False(result.Failure())
+				assert.False(result.Successful())
+				assert.False(result.Failed())
+				assert.True(result.Skipped())
 			}
 		})
 	}

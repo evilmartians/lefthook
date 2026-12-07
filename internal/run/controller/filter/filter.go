@@ -218,6 +218,7 @@ func hasDirPrefix(path, dir string) bool {
 	if !strings.HasPrefix(path, dir) || len(path) <= len(dir) {
 		return false
 	}
+
 	switch path[len(dir)] {
 	case '/', '\\':
 		return true

@@ -6,7 +6,7 @@ git commit -m 'test'
 stderr '\s*Args: lefthook.yml\s*'
 
 lefthook run pre-commit --file 'non-existent'
-stdout 'no files for inspection'
+stdout 'no matching files'
 
 -- lefthook.yml --
 output:

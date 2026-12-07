@@ -6,6 +6,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 COMMIT_HASH=$(git rev-parse HEAD)
 
 declare -a flags=()
+declare -a ldflags=()
 declare output="lefthook"
 
 while [[ $# -gt 0 ]]; do
@@ -22,6 +23,10 @@ while [[ $# -gt 0 ]]; do
     --goreleaser)
       goreleaser build --clean --skip validate -p 10
       exit 0
+      ;;
+    --no-debug)
+      ldflags+=(-w -s)
+      shift
       ;;
     *)
       echo "unknown option $1"
@@ -40,6 +45,6 @@ esac
 
 echo "dest: $output"
 go build ${flags[*]} -ldflags \
-  "-s -w -X github.com/evilmartians/lefthook/v2/internal/version.commit=${COMMIT_HASH} \
+  "${ldflags[*]} -X github.com/evilmartians/lefthook/v2/internal/version.commit=${COMMIT_HASH} \
   -X github.com/evilmartians/lefthook/v2/internal/version.dev=true" \
   -o "$output"

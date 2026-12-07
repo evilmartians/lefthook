@@ -12,6 +12,9 @@ import (
 	"syscall"
 	"time"
 
+	"charm.land/lipgloss/v2"
+	"charm.land/lipgloss/v2/table"
+
 	"github.com/evilmartians/lefthook/v2/internal/config"
 	"github.com/evilmartians/lefthook/v2/internal/git"
 	"github.com/evilmartians/lefthook/v2/internal/logger"
@@ -279,11 +282,10 @@ func (l *Lefthook) runHook(
 	}
 
 	l.logSummary(exLogger, time.Since(startTime), results)
+	logResults(exLogger, results)
 
-	for _, result := range results {
-		if result.Failure() {
-			return errors.New("") // No error should be printed
-		}
+	if hasFailedResults(results) {
+		return errors.New("") // No error should be printed
 	}
 
 	return nil
@@ -306,56 +308,158 @@ func (l *Lefthook) logSummary(
 	duration time.Duration,
 	results []result.Result,
 ) {
-	if exLogger.Enabled(logger.LogSummary) {
-		if exLogger.Enabled(logger.LogExecution) {
-			exLogger.LogSeparator()
-		}
+	if !exLogger.Enabled(logger.LogSummary) {
+		return
+	}
 
-		if len(results) == 0 {
-			if exLogger.Enabled(logger.LogEmptySummary) {
-				exLogger.Infof(
-					"%s %s %s",
-					l.logger.Paint(logger.ColorCyan, "summary:"),
-					l.logger.Paint(logger.ColorGray, "(skip)"),
-					l.logger.Paint(logger.ColorYellow, "empty"),
-				)
-			}
-			return
-		}
+	var (
+		skipped int
+		failed  int
+		passed  int
+	)
 
-		exLogger.Info(
-			l.logger.Paint(logger.ColorCyan, "summary: ") + l.logger.Paint(logger.ColorGray, fmt.Sprintf("(done in %.2f seconds)", duration.Seconds())),
+	for _, result := range results {
+		switch {
+		case result.Successful():
+			passed += 1
+		case result.Failed():
+			failed += 1
+		case result.Skipped():
+			skipped += 1
+		}
+	}
+
+	var summary strings.Builder
+
+	if failed > 0 {
+		summary.WriteString(
+			l.logger.Paint(logger.ColorRed, fmt.Sprintf("%s %d failed", logger.FailureSign, failed)),
 		)
 	}
 
-	logResults(0, exLogger, results)
+	if passed > 0 {
+		if summary.Len() > 0 {
+			summary.WriteString(" · ")
+		} else {
+			summary.WriteString(l.logger.Paint(logger.ColorGreen, logger.SuccessSign+" "))
+		}
+		summary.WriteString(
+			l.logger.Paint(logger.ColorGreen, fmt.Sprintf("%d passed", passed)),
+		)
+	}
+
+	if skipped > 0 {
+		if summary.Len() > 0 {
+			summary.WriteString(" · ")
+		} else {
+			summary.WriteString(l.logger.Paint(logger.ColorGray, logger.SkipSign+" "))
+		}
+		summary.WriteString(
+			l.logger.Paint(logger.ColorGray, fmt.Sprintf("%d skipped", skipped)),
+		)
+	}
+
+	if duration > 0 {
+		if summary.Len() > 0 {
+			summary.WriteString(" · ")
+			summary.WriteString(l.logger.Paint(logger.ColorGray, logger.PrintableDuration(duration)))
+		} else {
+			summary.WriteString(l.logger.Paint(logger.ColorGray, "no hooks"))
+		}
+	}
+
+	if summary.Len() > 0 {
+		if len(results) > 0 && exLogger.Enabled(logger.LogExecution) {
+			exLogger.LogSeparator()
+		}
+
+		exLogger.Print(summary.String())
+	}
 }
 
-func logResults(indent int, exLogger *logger.ExecutionLogger, results []result.Result) {
-	if exLogger.Enabled(logger.LogSuccess) {
+func hasFailedResults(results []result.Result) bool {
+	for _, result := range results {
+		if result.Failed() {
+			return true
+		}
+	}
+
+	return false
+}
+
+func logResults(exLogger *logger.ExecutionLogger, results []result.Result) {
+	t := table.New().
+		Border(lipgloss.HiddenBorder()).
+		BorderTop(false).
+		BorderBottom(false).
+		BorderLeft(false).
+		BorderRight(false)
+
+	appendResults(0, t, exLogger, results)
+	if t.GetData().Rows() > 0 {
+		exLogger.Print(t)
+	}
+}
+
+func appendResults(indent int, t *table.Table, exLogger *logger.ExecutionLogger, results []result.Result) {
+	if exLogger.Enabled(logger.LogSkips) {
 		for _, result := range results {
-			if !result.Success() {
+			if !result.Skipped() {
 				continue
 			}
 
-			exLogger.LogSuccess(indent, result.Name, result.Duration)
+			exLogger.AddResult(
+				t,
+				indent,
+				exLogger.Paint(logger.ColorGray, logger.SkipSign),
+				exLogger.Paint(logger.ColorGray, result.Name),
+				result.Duration,
+				exLogger.Paint(logger.ColorYellow, result.Text()),
+			)
 
 			if len(result.Sub) > 0 {
-				logResults(indent+1, exLogger, result.Sub)
+				appendResults(indent+1, t, exLogger, result.Sub)
+			}
+		}
+	}
+	if exLogger.Enabled(logger.LogSuccess) {
+		for _, result := range results {
+			if !result.Successful() {
+				continue
+			}
+
+			exLogger.AddResult(
+				t,
+				indent,
+				exLogger.Paint(logger.ColorGreen, logger.SuccessSign),
+				exLogger.Paint(logger.ColorGreen, result.Name),
+				result.Duration,
+				"",
+			)
+
+			if len(result.Sub) > 0 {
+				appendResults(indent+1, t, exLogger, result.Sub)
 			}
 		}
 	}
 
 	if exLogger.Enabled(logger.LogFailure) {
 		for _, result := range results {
-			if !result.Failure() {
+			if !result.Failed() {
 				continue
 			}
 
-			exLogger.LogFailure(indent, result.Name, result.Text(), result.Duration)
+			exLogger.AddResult(
+				t,
+				indent,
+				exLogger.Paint(logger.ColorRed, logger.FailureSign),
+				exLogger.Paint(logger.ColorRed, result.Name),
+				result.Duration,
+				exLogger.Paint(logger.ColorRed, result.Text()),
+			)
 
 			if len(result.Sub) > 0 {
-				logResults(indent+1, exLogger, result.Sub)
+				appendResults(indent+1, t, exLogger, result.Sub)
 			}
 		}
 	}

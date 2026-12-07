@@ -5,7 +5,7 @@ title: "use_stdin"
 # `use_stdin`
 
 ::: callout info Note
-With many commands or scripts having `use_stdin: true`, only one will receive the data. The others will have nothing. If you need to pass the data from stdin to every command or script, please, submit a [feature request](https://github.com/evilmartians/lefthook/issues/new?assignees=&labels=feature+request&projects=&template=feature_request.md).
+If many commands or scripts have `use_stdin: true`, each of them receives the full data from stdin.
 :::
 
 Pass the stdin from the OS to the command/script.

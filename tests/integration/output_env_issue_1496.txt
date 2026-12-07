@@ -1,17 +1,22 @@
 setup_git
 
 git add -A
+git commit -m initial
 
 env NO_COLOR=1
 env LEFTHOOK_OUTPUT=meta
 lefthook run pre-commit --no-tty --no-auto-install
-stdout 'lefthook.*hook:.*pre-commit'
+stdout 'lefthook.*pre-commit'
 ! stdout 'linting'
 ! stdout 'summary:'
 ! stderr .
 
 env LEFTHOOK_OUTPUT=false
 lefthook run pre-commit --no-tty --no-auto-install
+! stdout .
+! stderr .
+
+! lefthook run pre-push --no-tty --no-auto-install
 ! stdout .
 ! stderr .
 
@@ -23,3 +28,8 @@ pre-commit:
   commands:
     lint:
       run: echo linting
+
+pre-push:
+  commands:
+    fail:
+      run: exit 1

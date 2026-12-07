@@ -3,13 +3,13 @@ setup_git
 lefthook install
 git add -A
 lefthook run -f all
-stdout '^a.txt b.txt dir/a.txt dir/b.txt lefthook.yml\s*$'
+stdout 'a.txt b.txt dir/a.txt dir/b.txt lefthook.yml'
 lefthook run -f oneline
-stdout '^lefthook.yml\s*$'
+stdout 'lefthook.yml'
 lefthook run -f array
-stdout '^dir/a.txt dir/b.txt\s*$'
+stdout 'dir/a.txt dir/b.txt'
 lefthook run -f nested
-stdout '^lefthook.yml\s+dir/b.txt lefthook.yml\s+b.txt dir/b.txt lefthook.yml\s+b.txt dir/b.txt\s*$'
+stdout 'lefthook.yml\s+dir/b.txt lefthook.yml\s+b.txt dir/b.txt lefthook.yml\s+b.txt dir/b.txt'
 
 -- lefthook.yml --
 output:
