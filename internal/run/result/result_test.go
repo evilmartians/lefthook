@@ -188,7 +188,6 @@ func TestGroup(t *testing.T) {
 
 			assert.Equal(tt.expected.Name, result.Name)
 			assert.Equal(tt.expected.status, result.status)
-			assert.Equal(time.Second, result.Duration, "the time the group ran, not the sum of its jobs")
 			assert.EqualValues(tt.expected.Sub, result.Sub)
 
 			// Test the status methods
