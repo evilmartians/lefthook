@@ -6,7 +6,7 @@ path: /configuration/no_tty/
 updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T15:33:37.871Z"
+  generated_at: "2026-12-07T15:42:59.029Z"
 ---
 ---
 title: "no_tty"
