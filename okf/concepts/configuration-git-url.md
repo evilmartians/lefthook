@@ -6,7 +6,7 @@ path: /configuration/git_url/
 updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T10:42:59.046Z"
+  generated_at: "2026-12-07T10:44:18.845Z"
 ---
 ---
 title: "git_url"

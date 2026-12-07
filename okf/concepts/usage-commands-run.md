@@ -6,7 +6,7 @@ path: /usage/commands/run/
 updated: 2026-12-07
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T10:42:59.075Z"
+  generated_at: "2026-12-07T10:44:18.869Z"
 ---
 ---
 title: "lefthook run"
@@ -61,4 +61,4 @@ $ lefthook run pre-commit --all-files
 $ lefthook run pre-commit --file file1.js --file file2.js
 ```
 
-(if both are specified, `--all-files` is ignored)
+(if both are specified, the `--file` files are added to the list of all files)
