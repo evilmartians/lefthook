@@ -200,7 +200,7 @@ func byRoot(vs []string, matcher string) []string {
 		return vs
 	}
 
-	matcher = strings.TrimRight(matcher, "/\\")
+	matcher = strings.TrimRight(matcher, "/")
 	if matcher == "" {
 		return vs
 	}
