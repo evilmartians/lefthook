@@ -204,12 +204,24 @@ func byRoot(vs []string, matcher string) []string {
 
 	vsf := make([]string, 0)
 	for _, v := range vs {
-		// Match whole path segments only: root "app" must not select "application/..."
-		if v == matcher || strings.HasPrefix(v, matcher+"/") {
+		if v == matcher || hasDirPrefix(v, matcher) {
 			vsf = append(vsf, strings.Replace(v, matcher, ".", 1))
 		}
 	}
 	return vsf
+}
+
+func hasDirPrefix(path, dir string) bool {
+	if !strings.HasPrefix(path, dir) || len(path) <= len(dir) {
+		return false
+	}
+
+	switch path[len(dir)] {
+	case '/', '\\':
+		return true
+	default:
+		return false
+	}
 }
 
 // byType filters files by one or more file type predicates.
