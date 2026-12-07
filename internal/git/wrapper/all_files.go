@@ -1,7 +1,7 @@
 package wrapper
 
-var cmdAllFiles = []string{"git", "ls-files", "--cached"}
+var cmdAllFiles = []string{"git", "ls-files", "-z", "--cached"}
 
 func (w *Wrapper) AllFiles() ([]string, error) {
-	return w.Files(cmdAllFiles)
+	return w.Files0(cmdAllFiles)
 }

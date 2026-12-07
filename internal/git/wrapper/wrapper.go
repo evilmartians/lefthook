@@ -51,12 +51,19 @@ func New(fs afero.Fs, command system.Command, logger *logger.Logger) *Wrapper {
 	}
 }
 
-func (w *Wrapper) Files(cmd []string) ([]string, error) {
-	return w.FilesRelative(cmd, "")
+// Files0 returns NULL-separated file names by command.
+func (w *Wrapper) Files0(cmd []string) ([]string, error) {
+	lines, err := w.cmd.cmdList0Relative(cmd, "")
+	if err != nil {
+		return nil, err
+	}
+
+	return w.existingFilepaths(lines), nil
 }
 
+// FilesRelative returns \n-separated file names by command.
 func (w *Wrapper) FilesRelative(cmd []string, dir string) ([]string, error) {
-	lines, err := w.cmd.cmdLinesRelative(cmd, dir)
+	lines, err := w.cmd.cmdListRelative(cmd, dir)
 	if err != nil {
 		return nil, err
 	}

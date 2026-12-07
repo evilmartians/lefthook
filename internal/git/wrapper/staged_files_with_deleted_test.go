@@ -23,13 +23,13 @@ func TestWrapper_StagedFilesWithDeleted(t *testing.T) {
 	}{
 		"keeps-deleted-files": {
 			out: cmdtest.Out{
-				Command: "git diff --name-only --cached --diff-filter=ACMRD",
-				Output:  "a\n\"c d\"\n  \ndeleted\n",
+				Command: "git diff -z --name-only --cached --diff-filter=ACMRD",
+				Output:  "a\x00\"c d\"\x00  \x00deleted\x00",
 			},
-			want: []string{"a", "c d", "deleted"},
+			want: []string{"a", "c d", "  ", "deleted"},
 		},
 		"diff-fails": {
-			out: cmdtest.Out{Command: "git diff --name-only --cached --diff-filter=ACMRD", Err: errDiff},
+			out: cmdtest.Out{Command: "git diff -z --name-only --cached --diff-filter=ACMRD", Err: errDiff},
 			err: errDiff,
 		},
 	} {
