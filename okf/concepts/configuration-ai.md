@@ -3,10 +3,10 @@ type: concept
 title: ai
 source: "https://lefthook.dev/configuration/ai/"
 path: /configuration/ai/
-updated: 2026-12-07
+updated: 2026-12-08
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T16:46:24.036Z"
+  generated_at: "2026-12-08T08:39:39.322Z"
 ---
 ---
 title: "ai"

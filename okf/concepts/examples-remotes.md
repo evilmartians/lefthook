@@ -3,10 +3,10 @@ type: concept
 title: Remotes
 source: "https://lefthook.dev/examples/remotes/"
 path: /examples/remotes/
-updated: 2026-12-07
+updated: 2026-12-08
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T16:46:24.048Z"
+  generated_at: "2026-12-08T08:39:39.345Z"
 ---
 # Remotes
 

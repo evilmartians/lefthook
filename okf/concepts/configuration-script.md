@@ -3,10 +3,10 @@ type: concept
 title: script
 source: "https://lefthook.dev/configuration/script/"
 path: /configuration/script/
-updated: 2026-12-07
+updated: 2026-12-08
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T16:46:24.044Z"
+  generated_at: "2026-12-08T08:39:39.339Z"
 ---
 ---
 title: "script"

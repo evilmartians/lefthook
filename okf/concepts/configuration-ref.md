@@ -3,10 +3,10 @@ type: concept
 title: ref
 source: "https://lefthook.dev/configuration/ref/"
 path: /configuration/ref/
-updated: 2026-12-07
+updated: 2026-12-08
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T16:46:24.043Z"
+  generated_at: "2026-12-08T08:39:39.336Z"
 ---
 ---
 title: "ref"

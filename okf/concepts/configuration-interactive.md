@@ -3,10 +3,10 @@ type: concept
 title: interactive
 source: "https://lefthook.dev/configuration/interactive/"
 path: /configuration/interactive/
-updated: 2026-12-07
+updated: 2026-12-08
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T16:46:24.040Z"
+  generated_at: "2026-12-08T08:39:39.330Z"
 ---
 ---
 title: "interactive"

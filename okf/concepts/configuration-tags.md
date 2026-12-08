@@ -3,10 +3,10 @@ type: concept
 title: tags
 source: "https://lefthook.dev/configuration/tags/"
 path: /configuration/tags/
-updated: 2026-12-07
+updated: 2026-12-08
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T16:46:24.046Z"
+  generated_at: "2026-12-08T08:39:39.342Z"
 ---
 ---
 title: "tags"

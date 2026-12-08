@@ -3,10 +3,10 @@ type: concept
 title: "Install Lefthook"
 source: "https://lefthook.dev/install/"
 path: /install/
-updated: 2026-12-07
+updated: 2026-12-08
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-07T16:46:24.049Z"
+  generated_at: "2026-12-08T08:39:39.348Z"
 ---
 ---
 title: "Install Lefthook"
