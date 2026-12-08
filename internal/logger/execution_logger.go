@@ -107,11 +107,11 @@ func (el *ExecutionLogger) LogExecution(name string, err error, out io.Reader) {
 	var execLog string
 	var color Color
 	switch {
-	case !el.Enabled(LogExecutionInfo):
-		execLog = ""
 	case err != nil:
 		execLog = el.Paint(ColorRed, fmt.Sprintf("%s ❯ %s", name, err.Error()))
 		color = ColorRed
+	case !el.Enabled(LogExecutionInfo):
+		execLog = ""
 	default:
 		execLog = el.Paint(ColorCyan, fmt.Sprintf("%s ❯ ", name))
 		color = ColorCyan

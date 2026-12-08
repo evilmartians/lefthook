@@ -4,10 +4,12 @@ git add -A
 lefthook install
 lefthook run hook
 stdout '\s*1\s*2\s*'
+stdout '✓ 2 passed · 1 skipped ·'
 
 -- lefthook.yml --
 output:
   - execution_out
+  - summary
 hook:
   jobs:
     - run: echo 1

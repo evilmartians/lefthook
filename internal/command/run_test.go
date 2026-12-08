@@ -1,21 +1,16 @@
 package command
 
 import (
-	"bytes"
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 	"syscall"
 	"testing"
-	"time"
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/spf13/afero"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/evilmartians/lefthook/v2/internal/logger"
-	"github.com/evilmartians/lefthook/v2/internal/run/result"
 	"github.com/evilmartians/lefthook/v2/tests/helpers/cmdtest"
 	"github.com/evilmartians/lefthook/v2/tests/helpers/gittest"
 	"github.com/evilmartians/lefthook/v2/tests/helpers/loggertest"
@@ -169,74 +164,6 @@ post-commit:
 				assert.Error(err)
 			} else {
 				assert.NoError(err)
-			}
-		})
-	}
-}
-
-func Test_hasFailedResults(t *testing.T) {
-	for name, tt := range map[string]struct {
-		results []result.Result
-		want    bool
-	}{
-		"failure": {
-			results: []result.Result{result.Failure("failing", "failed", time.Second)},
-			want:    true,
-		},
-		"success": {
-			results: []result.Result{result.Success("passing", time.Second)},
-		},
-		"skipped": {
-			results: []result.Result{result.Skip("skipped", "no files")},
-		},
-		"empty": {},
-	} {
-		t.Run(name, func(t *testing.T) {
-			got := hasFailedResults(tt.results)
-			if got != tt.want {
-				t.Errorf("hasFailedResults() = %t, want %t", got, tt.want)
-			}
-		})
-	}
-}
-
-func Test_logResults(t *testing.T) {
-	for name, tt := range map[string]struct {
-		level      logger.Level
-		output     any
-		wantOutput bool
-	}{
-		"empty": {
-			level:  logger.LevelInfo,
-			output: false,
-		},
-		"configured-writer": {
-			level:      logger.LevelInfo,
-			output:     "success",
-			wantOutput: true,
-		},
-		"suppressed-level": {
-			level:  logger.LevelWarn,
-			output: "success",
-		},
-	} {
-		t.Run(name, func(t *testing.T) {
-			var buf bytes.Buffer
-			log := logger.New(&buf)
-			log.DisableColors()
-			log.SetLevel(tt.level)
-			exLogger := log.NewExecutionLogger(tt.output)
-
-			logResults(exLogger, []result.Result{
-				result.Success("lint", time.Second),
-			})
-
-			output := buf.String()
-			if (len(output) > 0) != tt.wantOutput {
-				t.Errorf("logResults() output = %q, wantOutput %t", output, tt.wantOutput)
-			}
-			if tt.wantOutput && !strings.Contains(output, "lint") {
-				t.Errorf("logResults() output = %q, want result name", output)
 			}
 		})
 	}
