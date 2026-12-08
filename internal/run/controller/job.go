@@ -81,7 +81,7 @@ func (c *Controller) runSingleJob(ctx context.Context, scope *scope, id string, 
 
 	name := job.PrintableName(id)
 	scope = scope.extend(job)
-	logName := strings.Join(slices.Concat(scope.names, []string{name}), " ❯ ")
+	logName := strings.Join(slices.Concat(scope.names, []string{name}), " › ")
 
 	if reason := c.skipReason(scope, job, name); len(reason) > 0 {
 		return result.Skip(name, reason)

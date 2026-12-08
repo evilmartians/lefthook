@@ -29,7 +29,7 @@ output:
   - failure        # Print failed jobs and groups
   - execution      # Print any execution logs
   - execution_out  # Print execution output
-  - execution_info # Print job execution logging (`lint ❯ ...`)
+  - execution_info # Print job execution logging (`lint › ...`)
   - skips          # Print "skip" (i.e. no files matched)
 ```
 
