@@ -54,13 +54,13 @@ func (c *Controller) runJob(ctx context.Context, scope *scope, id string, job *c
 		groupName := utils.FirstNonBlank(job.Name, "group #"+id)
 
 		if reason := c.skipReason(extendedScope, job, groupName); len(reason) > 0 {
-			return result.Skip(groupName, reason)
+			return result.Skip(groupName, reason).WithJobs(nil)
 		}
 
 		extendedScope.names = slices.Concat(extendedScope.names, []string{groupName})
 
 		if len(job.Group.Jobs) == 0 {
-			return result.Failure(groupName, emptyGroupError, 0)
+			return result.Failure(groupName, emptyGroupError, 0).WithJobs(nil)
 		}
 
 		var results []result.Result
@@ -81,7 +81,7 @@ func (c *Controller) runSingleJob(ctx context.Context, scope *scope, id string, 
 
 	name := job.PrintableName(id)
 	scope = scope.extend(job)
-	logName := strings.Join(slices.Concat(scope.names, []string{name}), " ❯ ")
+	logName := strings.Join(slices.Concat(scope.names, []string{name}), " › ")
 
 	if reason := c.skipReason(scope, job, name); len(reason) > 0 {
 		return result.Skip(name, reason)

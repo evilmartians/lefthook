@@ -71,7 +71,7 @@ func (c *Controller) RunHook(ctx context.Context, opts Options, hook *config.Hoo
 
 	if c.skipChecker.Check(c.git.State, hook.Skip, hook.Only) {
 		// Not a good UI here, need to reconsider logging the skipping of the whole hook
-		results = append(results, result.Skip(hook.Name, "hook setting"))
+		results = append(results, result.Skip(hook.Name, "hook setting").WithJobs(nil))
 		return results, nil
 	}
 
@@ -164,7 +164,11 @@ func (c *Controller) sequentially(ctx context.Context, scope *scope, jobs []*con
 		id := strconv.Itoa(i)
 
 		if piped && failPipe {
-			results = append(results, result.Skip(job.PrintableName(id), "broken pipe"))
+			skipped := result.Skip(job.PrintableName(id), "broken pipe")
+			if job.Group != nil && job.Run == "" && job.Script == "" {
+				skipped = skipped.WithJobs(nil)
+			}
+			results = append(results, skipped)
 			continue
 		}
 

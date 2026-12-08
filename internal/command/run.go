@@ -12,9 +12,6 @@ import (
 	"syscall"
 	"time"
 
-	"charm.land/lipgloss/v2"
-	"charm.land/lipgloss/v2/table"
-
 	"github.com/evilmartians/lefthook/v2/internal/config"
 	"github.com/evilmartians/lefthook/v2/internal/git"
 	"github.com/evilmartians/lefthook/v2/internal/logger"
@@ -268,7 +265,9 @@ func (l *Lefthook) runHook(
 	ctx, stop := signal.NotifyContext(ctx, interruptSignals(signal.Ignored(syscall.SIGHUP))...)
 	defer stop()
 
-	exLogger.Print()
+	if exLogger.Enabled(logger.LogMeta | logger.LogExecution) {
+		exLogger.Print()
+	}
 
 	startTime := time.Now()
 	results, err := run.Run(ctx, hook, repo, exLogger, opts)
@@ -283,10 +282,15 @@ func (l *Lefthook) runHook(
 		return errors.New("Interrupted")
 	}
 
-	l.logSummary(exLogger, time.Since(startTime), results)
-	logResults(exLogger, results)
+	duration := time.Since(startTime)
+	report := collectResults(exLogger, results)
+	resultsTable := report.rows.buildTable(exLogger)
+	l.logSummary(exLogger, duration, report.jobCounts, len(results) > 0)
+	if resultsTable != nil {
+		exLogger.Print(resultsTable)
+	}
 
-	if hasFailedResults(results) {
+	if report.failed {
 		return errors.New("") // No error should be printed
 	}
 
@@ -308,28 +312,14 @@ func interruptSignals(hupIgnored bool) []os.Signal {
 func (l *Lefthook) logSummary(
 	exLogger *logger.ExecutionLogger,
 	duration time.Duration,
-	results []result.Result,
+	jobCounts [resultStatusCount]int,
+	hasResults bool,
 ) {
 	if !exLogger.Enabled(logger.LogSummary) {
 		return
 	}
 
-	var (
-		skipped int
-		failed  int
-		passed  int
-	)
-
-	for _, result := range results {
-		switch {
-		case result.Successful():
-			passed += 1
-		case result.Failed():
-			failed += 1
-		case result.Skipped():
-			skipped += 1
-		}
-	}
+	skipped, passed, failed := jobCounts[skippedResult], jobCounts[passedResult], jobCounts[failedResult]
 
 	var summary strings.Builder
 
@@ -371,7 +361,7 @@ func (l *Lefthook) logSummary(
 	}
 
 	if summary.Len() > 0 {
-		if len(results) > 0 && exLogger.Enabled(logger.LogExecution) {
+		if hasResults && exLogger.Enabled(logger.LogExecution) {
 			exLogger.LogSeparator()
 		}
 
@@ -379,92 +369,16 @@ func (l *Lefthook) logSummary(
 	}
 }
 
-func hasFailedResults(results []result.Result) bool {
-	for _, result := range results {
-		if result.Failed() {
-			return true
-		}
+func collectResults(exLogger *logger.ExecutionLogger, results []result.Result) resultReport {
+	visible := [resultStatusCount]bool{
+		skippedResult: exLogger.Enabled(logger.LogSkips),
+		passedResult:  exLogger.Enabled(logger.LogSuccess),
+		failedResult:  exLogger.Enabled(logger.LogFailure),
 	}
+	var report resultReport
+	report.collect(results, &report.rows, visible)
 
-	return false
-}
-
-func logResults(exLogger *logger.ExecutionLogger, results []result.Result) {
-	t := table.New().
-		Border(lipgloss.HiddenBorder()).
-		BorderTop(false).
-		BorderBottom(false).
-		BorderLeft(false).
-		BorderRight(false)
-
-	appendResults(0, t, exLogger, results)
-	if t.GetData().Rows() > 0 {
-		exLogger.Print(t)
-	}
-}
-
-func appendResults(indent int, t *table.Table, exLogger *logger.ExecutionLogger, results []result.Result) {
-	if exLogger.Enabled(logger.LogSkips) {
-		for _, result := range results {
-			if !result.Skipped() {
-				continue
-			}
-
-			exLogger.AddResult(
-				t,
-				indent,
-				exLogger.Paint(logger.ColorGray, logger.SkipSign),
-				exLogger.Paint(logger.ColorGray, result.Name),
-				result.Duration,
-				exLogger.Paint(logger.ColorYellow, result.Text()),
-			)
-
-			if len(result.Sub) > 0 {
-				appendResults(indent+1, t, exLogger, result.Sub)
-			}
-		}
-	}
-	if exLogger.Enabled(logger.LogSuccess) {
-		for _, result := range results {
-			if !result.Successful() {
-				continue
-			}
-
-			exLogger.AddResult(
-				t,
-				indent,
-				exLogger.Paint(logger.ColorGreen, logger.SuccessSign),
-				exLogger.Paint(logger.ColorGreen, result.Name),
-				result.Duration,
-				"",
-			)
-
-			if len(result.Sub) > 0 {
-				appendResults(indent+1, t, exLogger, result.Sub)
-			}
-		}
-	}
-
-	if exLogger.Enabled(logger.LogFailure) {
-		for _, result := range results {
-			if !result.Failed() {
-				continue
-			}
-
-			exLogger.AddResult(
-				t,
-				indent,
-				exLogger.Paint(logger.ColorRed, logger.FailureSign),
-				exLogger.Paint(logger.ColorRed, result.Name),
-				result.Duration,
-				exLogger.Paint(logger.ColorRed, result.Text()),
-			)
-
-			if len(result.Sub) > 0 {
-				appendResults(indent+1, t, exLogger, result.Sub)
-			}
-		}
-	}
+	return report
 }
 
 // parseFilesFromString splits NUL-separated paths. A trailing NUL, as written by git -z, is ignored.

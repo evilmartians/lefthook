@@ -45,7 +45,7 @@ func nameToSetting(name string) (ExecutionSetting, error) {
 	case "failure":
 		setting = LogFailure
 	case "summary":
-		setting = LogSummary | LogSuccess | LogFailure
+		setting = LogSummary
 	case "empty_summary":
 		setting = LogEmptySummary
 	case "skips":

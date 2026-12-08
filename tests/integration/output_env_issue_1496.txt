@@ -11,12 +11,44 @@ stdout 'lefthook.*pre-commit'
 ! stdout 'summary:'
 ! stderr .
 
-env LEFTHOOK_OUTPUT=false
-lefthook run pre-commit --no-tty --no-auto-install
-! stdout .
+env LEFTHOOK_OUTPUT=summary
+! lefthook run report --no-tty --no-auto-install
+stdout '^✗ 1 failed · 1 passed · 1 skipped · '
+stdout 'fail-job'
+stdout 'failed command output'
+! stdout 'pass-job|skip-job|passed command output'
 ! stderr .
 
-! lefthook run pre-push --no-tty --no-auto-install
+env LEFTHOOK_OUTPUT=success
+! lefthook run report --no-tty --no-auto-install
+stdout '^  ✗ test-group'
+stdout '^    ✓ pass-job'
+stdout 'failed command output'
+! stdout 'skip-job|passed command output|1 passed'
+! stderr .
+
+env LEFTHOOK_OUTPUT=skips
+! lefthook run report --no-tty --no-auto-install
+stdout 'fail-job'
+stdout 'failed command output'
+! stdout 'pass-job|passed command output'
+! stderr .
+
+env LEFTHOOK_OUTPUT=failure
+! lefthook run report --no-tty --no-auto-install
+stdout 'fail-job'
+stdout 'failed command output'
+stdout '^  ✗ test-group'
+stdout '^    ✗ fail-job'
+! stdout 'pass-job|skip-job|passed command output|1 failed'
+! stderr .
+
+! lefthook run malformed --no-tty --no-auto-install
+stdout '✗ invalid-group +· group must have'
+! stderr .
+
+env LEFTHOOK_OUTPUT=false
+lefthook run pre-commit --no-tty --no-auto-install
 ! stdout .
 ! stderr .
 
@@ -29,7 +61,21 @@ pre-commit:
     lint:
       run: echo linting
 
-pre-push:
-  commands:
-    fail:
-      run: exit 1
+report:
+  jobs:
+    - name: test-group
+      group:
+        jobs:
+          - name: pass-job
+            run: echo passed command output
+          - name: skip-job
+            skip: true
+            run: exit 1
+          - name: fail-job
+            run: echo failed command output; exit 1
+
+malformed:
+  jobs:
+    - name: invalid-group
+      group:
+        jobs: []

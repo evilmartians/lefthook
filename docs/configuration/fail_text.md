@@ -22,7 +22,7 @@ pre-commit:
 $ git commit -m 'fix: Some bug'
 
 › lefthook v2.2.4 · pre-commit
-│ lint ❯ exit status 1
+│ lint › exit status 1
 ────────────────────────────────────
 ✗ 1 failed · 10ms
   ✗ lint · 10ms · Add node executable to $PATH

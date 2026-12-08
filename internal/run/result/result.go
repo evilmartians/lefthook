@@ -10,9 +10,9 @@ const (
 	skip
 )
 
-// Result contains name of a command/script, an optional fail string, and execution duration.
+// Result describes the outcome of a job, group, or hook.
 type Result struct {
-	Sub      []Result
+	Sub      []Result // Nil for jobs; non-nil for groups and hooks.
 	Name     string
 	text     string
 	status   status
@@ -47,6 +47,15 @@ func Failure(name, text string, duration time.Duration) Result {
 	return Result{Name: name, status: failure, text: text, Duration: duration}
 }
 
+// WithJobs marks a result as a group or hook and attaches its job results.
+func (r Result) WithJobs(results []Result) Result {
+	if results == nil {
+		results = []Result{}
+	}
+	r.Sub = results
+	return r
+}
+
 // Group combines the results of a group's jobs. duration is the time the group
 // ran, which for parallel jobs is less than the sum of theirs.
 func Group(name string, results []Result, duration time.Duration) Result {
@@ -67,5 +76,5 @@ func Group(name string, results []Result, duration time.Duration) Result {
 		stat = skip
 	}
 
-	return Result{Name: name, status: stat, Sub: results, Duration: duration}
+	return Result{Name: name, status: stat, Duration: duration}.WithJobs(results)
 }

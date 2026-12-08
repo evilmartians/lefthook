@@ -11,5 +11,4 @@ Use `LEFTHOOK_OUTPUT={list of output values}` to specify what to print in your o
 ```bash
 $ LEFTHOOK_OUTPUT=summary lefthook run pre-commit
 ✓ 1 passed · 520ms
-  ✓ lint · 520ms
 ```

@@ -107,13 +107,13 @@ func (el *ExecutionLogger) LogExecution(name string, err error, out io.Reader) {
 	var execLog string
 	var color Color
 	switch {
+	case err != nil:
+		execLog = el.Paint(ColorRed, fmt.Sprintf("%s › %s", name, err.Error()))
+		color = ColorRed
 	case !el.Enabled(LogExecutionInfo):
 		execLog = ""
-	case err != nil:
-		execLog = el.Paint(ColorRed, fmt.Sprintf("%s ❯ %s", name, err.Error()))
-		color = ColorRed
 	default:
-		execLog = el.Paint(ColorCyan, fmt.Sprintf("%s ❯ ", name))
+		execLog = el.Paint(ColorCyan, name)
 		color = ColorCyan
 	}
 
@@ -150,7 +150,7 @@ func (el *ExecutionLogger) LogSetup(r io.Reader) {
 				BorderLeft(true).
 				BorderForeground(el.Logger.colors.get(ColorYellow)).
 				PaddingLeft(padding).
-				Render(el.Paint(ColorYellow, "setup ❯ ")),
+				Render(el.Paint(ColorYellow, "setup › ")),
 		)
 
 		_, _ = io.Copy(os.Stdout, r)

@@ -6,7 +6,7 @@ git add -A
 git commit -m 'test'
 cd subdir
 lefthook run pre-commit
-stdout '.*echo ❯\s+lefthook.yml subdir/file.txt\s*'
+stdout '.*echo\s+lefthook.yml subdir/file.txt\s*'
 
 -- lefthook.yml --
 output:
