@@ -6,7 +6,7 @@ path: /usage/envs/CI/
 updated: 2026-12-08
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-08T08:39:39.360Z"
+  generated_at: "2026-12-08T10:37:21.076Z"
 ---
 ---
 title: "CI"

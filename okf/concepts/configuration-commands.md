@@ -6,7 +6,7 @@ path: /configuration/Commands/
 updated: 2026-12-08
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-08T08:39:39.317Z"
+  generated_at: "2026-12-08T10:37:21.037Z"
 ---
 ---
 title: "commands"

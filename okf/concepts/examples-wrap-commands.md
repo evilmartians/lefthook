@@ -6,7 +6,7 @@ path: /examples/wrap-commands/
 updated: 2026-12-08
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-08T08:39:39.347Z"
+  generated_at: "2026-12-08T10:37:21.064Z"
 ---
 # Wrap commands in local config
 

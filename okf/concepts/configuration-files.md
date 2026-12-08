@@ -6,7 +6,7 @@ path: /configuration/files/
 updated: 2026-12-08
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-08T08:39:39.327Z"
+  generated_at: "2026-12-08T10:37:21.046Z"
 ---
 ---
 title: "files (job-level)"

@@ -6,7 +6,7 @@ path: /installation/ruby/
 updated: 2026-12-08
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-08T08:39:39.354Z"
+  generated_at: "2026-12-08T10:37:21.069Z"
 ---
 # Ruby
 

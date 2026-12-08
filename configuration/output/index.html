@@ -104,11 +104,11 @@
     
     
 
-    <link id="site-favicon" rel="icon" href="../../assets/favicon.svg?v=mxeg7igd">
-    <link rel="stylesheet" href="../../assets/css/docmd-main.css?v=mxeg7igd">
+    <link id="site-favicon" rel="icon" href="../../assets/favicon.svg?v=mxekevbx">
+    <link rel="stylesheet" href="../../assets/css/docmd-main.css?v=mxekevbx">
     
-    <link rel="stylesheet" href="../../assets/css/docmd-highlight-light.css?v=mxeg7igd" id="hljs-light" >
-    <link rel="stylesheet" href="../../assets/css/docmd-highlight-dark.css?v=mxeg7igd" id="hljs-dark" disabled>
+    <link rel="stylesheet" href="../../assets/css/docmd-highlight-light.css?v=mxekevbx" id="hljs-light" >
+    <link rel="stylesheet" href="../../assets/css/docmd-highlight-dark.css?v=mxekevbx" id="hljs-dark" disabled>
     
     
 <meta name="description" content="Lefthook documentation.">
@@ -125,11 +125,11 @@
 
 
 
-<link rel="stylesheet" href="../../assets/css/docmd-git.css?v=mxeg7igd" >
-<link rel="stylesheet" href="../../assets/css/docmd-openapi.css?v=mxeg7igd" >
+<link rel="stylesheet" href="../../assets/css/docmd-git.css?v=mxekevbx" >
+<link rel="stylesheet" href="../../assets/css/docmd-openapi.css?v=mxekevbx" >
 
     
-      <link rel="stylesheet" href="../../assets/css/lefthook.css?v=mxeg7igd">
+      <link rel="stylesheet" href="../../assets/css/lefthook.css?v=mxekevbx">
     
     
   </head>
@@ -2959,7 +2959,7 @@
             <div class="content-layout">
               <div class="main-content">
                 <div class="docmd-breadcrumbs-row">
-                  <div id="docmd-raw-markdown" data-content="---%0Atitle%3A%20%22output%22%0A---%0A%0A%23%20%60output%60%0A%0AYou%20can%20manage%20verbosity%20using%20the%20%60output%60%20config.%20You%20can%20specify%20what%20to%20print%20in%20your%20output%20by%20setting%20these%20values%2C%20which%20you%20need%20to%20have%0A%0APossible%20values%20are%20%60meta%2Csummary%2Csuccess%2Cfailure%2Cexecution%2Cexecution_out%2Cexecution_info%2Cskips%60.%0ABy%20default%2C%20all%20output%20values%20are%20enabled%0A%0AYou%20can%20also%20disable%20all%20output%20with%20setting%20%60output%3A%20false%60.%20In%20this%20case%20only%20errors%20will%20be%20printed.%0A%0A%23%23%23%23%20Example%0A%0A%60%60%60yml%0A%23%20lefthook.yml%0A%0Aoutput%3A%0A%20%20-%20meta%20%20%20%20%20%20%20%20%20%20%20%23%20Print%20lefthook%20version%0A%20%20-%20summary%20%20%20%20%20%20%20%20%23%20Print%20summary%20block%20(successful%20and%20failed%20steps)%0A%20%20-%20empty_summary%20%20%23%20Print%20summary%20heading%20when%20there%20are%20no%20steps%20to%20run%0A%20%20-%20success%20%20%20%20%20%20%20%20%23%20Print%20successful%20steps%0A%20%20-%20failure%20%20%20%20%20%20%20%20%23%20Print%20failed%20steps%20printing%0A%20%20-%20execution%20%20%20%20%20%20%23%20Print%20any%20execution%20logs%0A%20%20-%20execution_out%20%20%23%20Print%20execution%20output%0A%20%20-%20execution_info%20%23%20Print%20job%20execution%20logging%20(%60lint%20%E2%9D%AF%20...%60)%0A%20%20-%20skips%20%20%20%20%20%20%20%20%20%20%23%20Print%20%22skip%22%20(i.e.%20no%20files%20matched)%0A%60%60%60%0A%0AYou%20can%20also%20override%20this%20list%20with%20the%20environment%20variable%20%60LEFTHOOK_OUTPUT%60%3A%0A%0A%60%60%60bash%0ALEFTHOOK_OUTPUT%3D%22meta%2Csuccess%2Csummary%22%20lefthook%20run%20pre-commit%0A%60%60%60%0A" style="display: none;"></div>
+                  <div id="docmd-raw-markdown" data-content="---%0Atitle%3A%20%22output%22%0A---%0A%0A%23%20%60output%60%0A%0AYou%20can%20manage%20verbosity%20using%20the%20%60output%60%20config.%20You%20can%20specify%20what%20to%20print%20in%20your%20output%20by%20setting%20these%20values%2C%20which%20you%20need%20to%20have%0A%0APossible%20values%20are%20%60meta%2Csummary%2Csuccess%2Cfailure%2Cexecution%2Cexecution_out%2Cexecution_info%2Cskips%60.%0ABy%20default%2C%20all%20output%20values%20are%20enabled%0A%0AYou%20can%20also%20disable%20all%20output%20with%20setting%20%60output%3A%20false%60.%20In%20this%20case%20only%20errors%20will%20be%20printed.%0A%0A%60summary%60%20prints%20passed%2C%20failed%2C%20and%20skipped%20job%20totals%20and%20elapsed%20time.%20The%20totals%20count%20jobs%20at%20every%20nesting%20level%20and%20exclude%20groups%20and%20jobs%20that%20have%20no%20result%2C%20such%20as%20jobs%20inside%20a%20skipped%20group.%0A%0A%60success%60%20alone%20lists%20only%20passed%20jobs%20and%20the%20groups%20that%20contain%20them.%0A%60failure%60%20lists%20failed%20jobs%20and%20groups.%20Failed%20command%20output%20is%20always%20printed.%20Add%20%60execution_out%60%20to%20also%20see%20successful%20command%20output.%0A%0A%23%23%23%23%20Example%0A%0A%60%60%60yml%0A%23%20lefthook.yml%0A%0Aoutput%3A%0A%20%20-%20meta%20%20%20%20%20%20%20%20%20%20%20%23%20Print%20lefthook%20version%0A%20%20-%20summary%20%20%20%20%20%20%20%20%23%20Print%20job%20totals%20and%20elapsed%20time%0A%20%20-%20empty_summary%20%20%23%20Print%20summary%20heading%20when%20there%20are%20no%20steps%20to%20run%0A%20%20-%20success%20%20%20%20%20%20%20%20%23%20Print%20passed%20jobs%20and%20their%20groups%0A%20%20-%20failure%20%20%20%20%20%20%20%20%23%20Print%20failed%20jobs%20and%20groups%0A%20%20-%20execution%20%20%20%20%20%20%23%20Print%20any%20execution%20logs%0A%20%20-%20execution_out%20%20%23%20Print%20execution%20output%0A%20%20-%20execution_info%20%23%20Print%20job%20execution%20logging%20(%60lint%20%E2%80%BA%20...%60)%0A%20%20-%20skips%20%20%20%20%20%20%20%20%20%20%23%20Print%20%22skip%22%20(i.e.%20no%20files%20matched)%0A%60%60%60%0A%0AYou%20can%20also%20override%20this%20list%20with%20the%20environment%20variable%20%60LEFTHOOK_OUTPUT%60%3A%0A%0A%60%60%60bash%0ALEFTHOOK_OUTPUT%3D%22meta%2Csuccess%2Csummary%22%20lefthook%20run%20pre-commit%0A%60%60%60%0A" style="display: none;"></div>
                   
                     <nav aria-label="breadcrumb" class="docmd-breadcrumbs">
                       <ol>
@@ -3053,18 +3053,21 @@
 <p>Possible values are <code>meta,summary,success,failure,execution,execution_out,execution_info,skips</code>.<br>
 By default, all output values are enabled</p>
 <p>You can also disable all output with setting <code>output: false</code>. In this case only errors will be printed.</p>
+<p><code>summary</code> prints passed, failed, and skipped job totals and elapsed time. The totals count jobs at every nesting level and exclude groups and jobs that have no result, such as jobs inside a skipped group.</p>
+<p><code>success</code> alone lists only passed jobs and the groups that contain them.<br>
+<code>failure</code> lists failed jobs and groups. Failed command output is always printed. Add <code>execution_out</code> to also see successful command output.</p>
 <h4 id="output-example" class="docmd-heading"><a href="#output-example" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Example</h4>
 <pre class="hljs"><code class="language-yml"><span class="hljs-comment"># lefthook.yml</span>
 
 output<span class="hljs-punctuation">:</span>
   <span class="hljs-punctuation">-</span> meta           <span class="hljs-comment"># Print lefthook version</span>
-  <span class="hljs-punctuation">-</span> summary        <span class="hljs-comment"># Print summary block (successful and failed steps)</span>
+  <span class="hljs-punctuation">-</span> summary        <span class="hljs-comment"># Print job totals and elapsed time</span>
   <span class="hljs-punctuation">-</span> empty_summary  <span class="hljs-comment"># Print summary heading when there are no steps to run</span>
-  <span class="hljs-punctuation">-</span> success        <span class="hljs-comment"># Print successful steps</span>
-  <span class="hljs-punctuation">-</span> failure        <span class="hljs-comment"># Print failed steps printing</span>
+  <span class="hljs-punctuation">-</span> success        <span class="hljs-comment"># Print passed jobs and their groups</span>
+  <span class="hljs-punctuation">-</span> failure        <span class="hljs-comment"># Print failed jobs and groups</span>
   <span class="hljs-punctuation">-</span> execution      <span class="hljs-comment"># Print any execution logs</span>
   <span class="hljs-punctuation">-</span> execution_out  <span class="hljs-comment"># Print execution output</span>
-  <span class="hljs-punctuation">-</span> execution_info <span class="hljs-comment"># Print job execution logging (`lint ❯ ...`)</span>
+  <span class="hljs-punctuation">-</span> execution_info <span class="hljs-comment"># Print job execution logging (`lint › ...`)</span>
   <span class="hljs-punctuation">-</span> skips          <span class="hljs-comment"># Print &quot;skip&quot; (i.e. no files matched)</span>
 </code></pre>
 <p>You can also override this list with the environment variable <code>LEFTHOOK_OUTPUT</code>:</p>
@@ -3114,29 +3117,29 @@ output<span class="hljs-punctuation">:</span>
             <div class="page-footer-actions">
               
               
-                <span class="git-last-updated" data-timestamp="1796719159000">
+                <span class="git-last-updated" data-timestamp="1796726219000">
                   <svg class="git-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <polyline points="12 6 12 12 16 14"></polyline>
                   </svg>
                   <span class="git-label">Last updated:</span>
-                  <span class="git-time" data-timestamp="1796719159000"></span>
+                  <span class="git-time" data-timestamp="1796726219000"></span>
                   
                   <div class="git-commit-tooltip" role="tooltip">
                     <div class="git-tooltip-title">Recent commits</div>
                     <ul class="git-commit-list">
                       
                         <li class="git-commit-item">
-                          <div class="git-commit-avatar" title="Alex Castillo González">
+                          <div class="git-commit-avatar" title="Valentin Kiselev">
                             
-                              <img src="https://www.gravatar.com/avatar/9309266afc80e790c26e1a871dbc2ea0?d=mp&amp;s=64" alt="Alex Castillo González">
+                              <img src="https://www.gravatar.com/avatar/fce8c6aadd661388bd7629fef7f88f1c?d=mp&amp;s=64" alt="Valentin Kiselev">
                             
                           </div>
                           <div class="git-commit-details">
-                            <div class="git-commit-message" title="fix: don&#039;t drop files when splitting a command with several templates (#1704)">fix: don&#039;t drop files when splitting ...</div>
+                            <div class="git-commit-message" title="fix: count all jobs recursively in summary (#1705)">fix: count all jobs recursively in su...</div>
                             <div class="git-commit-meta">
-                              <span class="git-commit-author">Alex Castillo González</span>
-                              <span class="git-commit-date" data-timestamp="1796719159000"></span>
+                              <span class="git-commit-author">Valentin Kiselev</span>
+                              <span class="git-commit-date" data-timestamp="1796726219000"></span>
                             </div>
                           </div>
                         </li>
@@ -3188,13 +3191,13 @@ output<span class="hljs-punctuation">:</span>
         </div>
       </div>
       
-      <script src="../../assets/js/docmd-main.js?v=mxeg7igd"></script>
+      <script src="../../assets/js/docmd-main.js?v=mxekevbx"></script>
       
-      <script src="../../assets/js/docmd-git.js?v=mxeg7igd"></script>
-      <script src="../../assets/js/docmd-image-lightbox.js?v=mxeg7igd" ></script>
-<script src="../../assets/js/vendor/minisearch.js?v=mxeg7igd" ></script>
-<script src="../../assets/js/docmd-search.js?v=mxeg7igd" ></script>
-<script src="../../assets/js/docmd-git.js?v=mxeg7igd" type="module"></script>
+      <script src="../../assets/js/docmd-git.js?v=mxekevbx"></script>
+      <script src="../../assets/js/docmd-image-lightbox.js?v=mxekevbx" ></script>
+<script src="../../assets/js/vendor/minisearch.js?v=mxekevbx" ></script>
+<script src="../../assets/js/docmd-search.js?v=mxekevbx" ></script>
+<script src="../../assets/js/docmd-git.js?v=mxekevbx" type="module"></script>
 
   <!-- Search Modal (Injected by @docmd/plugin-search) -->
   <div id="docmd-search-modal" class="docmd-search-modal" style="display: none;" data-show-confidence="false" data-show-filters="true"
