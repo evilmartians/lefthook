@@ -49,6 +49,8 @@ Integration tests: follow [.agents/rules/integration_tests.md](.agents/rules/int
 
 ## PR checklist
 
+Before opening a PR make sure:
+
 - [ ] `bin/lint` passes
 - [ ] `bin/test` passes
 - [ ] Docs updated if behavior changed or new config option added
