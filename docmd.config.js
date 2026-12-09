@@ -234,6 +234,10 @@ module.exports = {
           path: "/configuration/skip_lfs"
         },
         {
+          title: "telemetry",
+          path: "/configuration/telemetry"
+        },
+        {
           title: "templates",
           path: "/configuration/templates"
         },
@@ -575,6 +579,10 @@ module.exports = {
             {
               title: "LEFTHOOK_NO_AUTO_INSTALL",
               path: "/usage/envs/LEFTHOOK_NO_AUTO_INSTALL"
+            },
+            {
+              title: "LEFTHOOK_OTEL_METRICS",
+              path: "/usage/envs/LEFTHOOK_OTEL_METRICS"
             },
             {
               title: "CLICOLOR_FORCE",

@@ -60,6 +60,8 @@ type Config struct {
 
 	AI *AI `json:"ai,omitempty" jsonschema:"description=LLM agent hook integration. Generates provider-specific settings files during lefthook install." mapstructure:"ai,omitempty" toml:"ai,omitempty" yaml:"ai,omitempty"`
 
+	Telemetry *Telemetry `json:"telemetry,omitempty" jsonschema:"description=Opt-in OpenTelemetry export of hook and job run metrics. Disabled by default." mapstructure:"telemetry,omitempty" toml:"telemetry,omitempty" yaml:"telemetry,omitempty"`
+
 	Hooks map[string]*Hook `jsonschema:"-" mapstructure:"-"`
 }
 
