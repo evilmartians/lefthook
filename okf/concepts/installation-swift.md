@@ -6,7 +6,7 @@ path: /installation/swift/
 updated: 2026-12-09
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-09T11:56:44.602Z"
+  generated_at: "2026-12-09T12:01:50.619Z"
 ---
 # Swift
 
