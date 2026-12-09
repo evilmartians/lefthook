@@ -51,8 +51,6 @@ The `-local` config can be used without a main config file. This is useful when 
 - [`source_dir`](./source_dir.md)
 - [`source_dir_local`](./source_dir_local.md)
 - [`skip_lfs`](./skip_lfs.md)
-- [`telemetry`](./telemetry.md)
-  - [`metrics`](./telemetry.md#metrics)
 - [`templates`](./templates.md)
 - [{Git hook name}](./Hook.md) (e.g. `pre-commit`)
   - [`files` (global)](./files-global.md)

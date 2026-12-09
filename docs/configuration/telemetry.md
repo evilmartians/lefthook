@@ -4,6 +4,10 @@ title: "telemetry"
 
 # `telemetry`
 
+::: callout warning Experimental
+This feature is experimental. Its configuration, metric names and attributes may change or be removed in any release.
+:::
+
 Export [OpenTelemetry](https://opentelemetry.io/) metrics for every `lefthook run`: how long hooks and jobs take, and how jobs finish. Use it to find slow or flaky hooks across a team.
 
 Telemetry is **opt-in**. With `metrics` unset or `false`, lefthook makes no network calls. Setting `OTEL_*` environment variables alone never turns it on.

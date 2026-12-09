@@ -239,8 +239,8 @@ func TestRecorder_RecordHook(t *testing.T) {
 					result.Success("a", time.Second),
 					result.Group("inner", []result.Result{
 						result.Failure("b", "boom", 2*time.Second),
-					}),
-				}),
+					}, 2*time.Second),
+				}, 3*time.Second),
 			},
 			want: []point{hook("failure"), job("group/a", "success", "1", 1), job("group/inner/b", "failure", "1", 2)},
 		},

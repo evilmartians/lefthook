@@ -171,10 +171,10 @@ func Test_metricResults(t *testing.T) {
 		"unnamed-in-group": {
 			jobs: []*config.Job{{Group: &config.Group{Jobs: []*config.Job{{Run: "TOKEN=abc ./check"}}}}},
 			results: []result.Result{
-				result.Group("group (0)", []result.Result{result.Success("TOKEN=abc ./check", time.Second)}),
+				result.Group("group (0)", []result.Result{result.Success("TOKEN=abc ./check", time.Second)}, time.Second),
 			},
 			want: []result.Result{
-				result.Group("group (0)", []result.Result{result.Success("[0]", time.Second)}),
+				result.Group("group (0)", []result.Result{result.Success("[0]", time.Second)}, time.Second),
 			},
 		},
 	} {
@@ -206,7 +206,7 @@ func Test_hookOutcome(t *testing.T) {
 			want:    telemetry.OutcomeFailure,
 		},
 		"nested-failure": {
-			results: []result.Result{result.Group("g", []result.Result{result.Failure("a", "", 0)})},
+			results: []result.Result{result.Group("g", []result.Result{result.Failure("a", "", 0)}, 0)},
 			want:    telemetry.OutcomeFailure,
 		},
 		"all-skipped": {
