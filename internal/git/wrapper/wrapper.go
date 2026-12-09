@@ -68,11 +68,14 @@ func (w *Wrapper) FilesRelative(cmd []string, dir string) ([]string, error) {
 		return nil, err
 	}
 
-	return w.existingFilepaths(lines), nil
+	// Without -z git quotes names with special characters.
+	return slices.Collect(w.selectFiles(unquoted(trimmed(slices.Values(lines))))), nil
 }
 
+// existingFilepaths keeps the files among NULL-separated names. Git prints
+// such names as they are, so quotes in them are part of the name.
 func (w *Wrapper) existingFilepaths(lines []string) []string {
-	return slices.Collect(w.selectFiles(unquoted(trimmed(slices.Values(lines)))))
+	return slices.Collect(w.selectFiles(trimmed(slices.Values(lines))))
 }
 
 // resolveHeadBranch determines the upstream head branch.
