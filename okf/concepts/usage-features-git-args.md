@@ -6,7 +6,7 @@ path: /usage/features/git-args/
 updated: 2026-12-09
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-09T12:27:50.651Z"
+  generated_at: "2026-12-09T12:32:59.001Z"
 ---
 ---
 title: "Capture ARGS from git in the script"

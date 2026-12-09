@@ -6,7 +6,7 @@ path: /usage/features/pass-stdin/
 updated: 2026-12-09
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-09T12:27:50.652Z"
+  generated_at: "2026-12-09T12:32:59.002Z"
 ---
 ---
 title: "Pass stdin to a command or script"
