@@ -12,5 +12,5 @@ func (w *Wrapper) StagedFilesWithDeleted() ([]string, error) {
 		return nil, err
 	}
 
-	return slices.Collect(unquoted(trimmed(slices.Values(lines)))), nil
+	return slices.Collect(trimmed(slices.Values(lines))), nil
 }

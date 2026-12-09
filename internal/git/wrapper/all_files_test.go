@@ -14,7 +14,7 @@ import (
 
 func TestWrapper_AllFiles(t *testing.T) {
 	fs := afero.NewMemMapFs()
-	for _, file := range []string{"a", "c d", "  "} {
+	for _, file := range []string{"a", "c d", "  ", "\"b\"", "b"} {
 		if err := afero.WriteFile(fs, file, []byte("content"), 0o644); err != nil {
 			t.Fatalf("unexpected error: %s", err)
 		}
@@ -32,9 +32,9 @@ func TestWrapper_AllFiles(t *testing.T) {
 		"selects-existing-files": {
 			out: cmdtest.Out{
 				Command: "git ls-files -z --cached",
-				Output:  "a\x00\"c d\"\x00  \x00dir\x00missing\x00",
+				Output:  "a\x00\"b\"\x00c d\x00  \x00dir\x00missing\x00",
 			},
-			want: []string{"a", "c d", "  "},
+			want: []string{"a", "\"b\"", "c d", "  "},
 		},
 		"ls-files-fails": {
 			out: cmdtest.Out{Command: "git ls-files -z --cached", Err: errFiles},

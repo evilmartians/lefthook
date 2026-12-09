@@ -21,12 +21,12 @@ func TestWrapper_StagedFilesWithDeleted(t *testing.T) {
 		want []string
 		err  error
 	}{
-		"keeps-deleted-files": {
+		"keeps-deleted-files-and-quotes": {
 			out: cmdtest.Out{
 				Command: "git diff -z --name-only --cached --diff-filter=ACMRD",
 				Output:  "a\x00\"c d\"\x00  \x00deleted\x00",
 			},
-			want: []string{"a", "c d", "  ", "deleted"},
+			want: []string{"a", "\"c d\"", "  ", "deleted"},
 		},
 		"diff-fails": {
 			out: cmdtest.Out{Command: "git diff -z --name-only --cached --diff-filter=ACMRD", Err: errDiff},
