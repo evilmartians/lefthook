@@ -6,7 +6,7 @@ path: /installation/go/
 updated: 2026-12-09
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-09T12:32:58.990Z"
+  generated_at: "2026-12-09T12:34:53.243Z"
 ---
 # Go
 

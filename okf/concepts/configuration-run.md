@@ -6,7 +6,7 @@ path: /configuration/run/
 updated: 2026-12-09
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-09T12:32:58.980Z"
+  generated_at: "2026-12-09T12:34:53.234Z"
 ---
 ---
 title: "run"
@@ -25,6 +25,7 @@ You can use files templates that will be substituted with the appropriate files 
 - `{cmd}` - shorthand for the command from `lefthook.yml`.
 - `{0}` - shorthand for the single space-joint string of git hook arguments.
 - `{1}` - shorthand for the 1-st git hook argument (and so on for `{2}`, `{3}`, etc.)
+  Git arguments are shell-escaped, so an argument with spaces stays a single argument. You don't need to quote these shorthands: surrounding quotes (`"{1}"`, `'{1}'`) are dropped, same as for files.
 - `{lefthook_job_name}` - current job/command/script name
 
 ::: callout info Note

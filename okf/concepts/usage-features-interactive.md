@@ -6,7 +6,7 @@ path: /usage/features/interactive/
 updated: 2026-12-09
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-09T12:32:59.001Z"
+  generated_at: "2026-12-09T12:34:53.256Z"
 ---
 ---
 title: "Interactive commands"
