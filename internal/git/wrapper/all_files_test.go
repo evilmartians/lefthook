@@ -24,7 +24,7 @@ func TestWrapper_AllFiles(t *testing.T) {
 	}
 	errFiles := errors.New("ls-files failed")
 
-	for name, tt := range map[string]struct {
+	for name, tt := range map[string]struct { //nolint:dupl
 		out  cmdtest.Out
 		want []string
 		err  error

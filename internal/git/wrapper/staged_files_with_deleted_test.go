@@ -16,7 +16,7 @@ func TestWrapper_StagedFilesWithDeleted(t *testing.T) {
 	fs := afero.NewMemMapFs()
 	errDiff := errors.New("diff failed")
 
-	for name, tt := range map[string]struct {
+	for name, tt := range map[string]struct { //nolint:dupl
 		out  cmdtest.Out
 		want []string
 		err  error
