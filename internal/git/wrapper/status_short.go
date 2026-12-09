@@ -1,7 +1,6 @@
 package wrapper
 
 import (
-	"slices"
 	"strings"
 )
 
@@ -33,22 +32,21 @@ func (w *Wrapper) StatusShort() ([]FileStatus, error) {
 			continue
 		}
 
-		rs := []rune(item)
-		if len(rs) < 4 || rs[2] != ' ' { // two status characters, space, and a filename
+		// Status characters are ASCII, but the name can be any bytes:
+		// keep them as they are, not decoded as UTF-8.
+		if len(item) < 4 || item[2] != ' ' { // two status characters, space, and a filename
 			continue
 		}
 
-		if slices.ContainsFunc(rs[0:2], func(r rune) bool {
-			return r == 'C' || r == 'R'
-		}) {
+		if strings.ContainsAny(item[0:2], "CR") {
 			// Next item after a Copy or Rename one is expected to be the old name, which we ignore
 			skip = true
 		}
 
 		results = append(results, FileStatus{
-			Path:     string(rs[3:]),
-			Index:    rs[0],
-			Worktree: rs[1],
+			Path:     item[3:],
+			Index:    rune(item[0]),
+			Worktree: rune(item[1]),
 		})
 	}
 

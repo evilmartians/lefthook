@@ -26,7 +26,8 @@ func TestWrapper_StatusShort(t *testing.T) {
 				"A  foo -> bar\x00" +
 				"MM back\\slashes\x00" +
 				"R  this is the new filename\x00R  this is really the old name, does it throw off the parser\x00" +
-				"??  leading-space\x00",
+				"??  leading-space\x00" +
+				"MM caf\xe9.txt\x00",
 		},
 	})
 
@@ -48,6 +49,7 @@ func TestWrapper_StatusShort(t *testing.T) {
 		{Path: "back\\slashes", Index: 'M', Worktree: 'M'},
 		{Path: "this is the new filename", Index: 'R', Worktree: ' '},
 		{Path: " leading-space", Index: '?', Worktree: '?'},
+		{Path: "caf\xe9.txt", Index: 'M', Worktree: 'M'},
 	}
 	if !cmp.Equal(result, want) {
 		t.Errorf("wrapper.StatusShort = %v, want %v", result, want)
