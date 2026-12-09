@@ -69,10 +69,14 @@ func (r Replacer) AddGitArgs(args []string) Replacer {
 		r.templates = make(map[string]string)
 	}
 
-	r.templates["{0}"] = strings.Join(args, " ")
+	// Escape the args to pass them as-is, even if they contain spaces or shell
+	// special characters.
+	escaped := make([]string, len(args))
 	for i, arg := range args {
-		r.templates["{"+strconv.Itoa(i+1)+"}"] = arg
+		escaped[i] = shellescape.Quote(arg)
+		r.templates["{"+strconv.Itoa(i+1)+"}"] = escaped[i]
 	}
+	r.templates["{0}"] = strings.Join(escaped, " ")
 
 	return r
 }
