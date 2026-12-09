@@ -3,10 +3,10 @@ type: concept
 title: skip_lfs
 source: "https://lefthook.dev/configuration/skip_lfs/"
 path: /configuration/skip_lfs/
-updated: 2026-12-08
+updated: 2026-12-09
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-08T10:37:21.058Z"
+  generated_at: "2026-12-09T11:56:44.591Z"
 ---
 ---
 title: "skip_lfs"

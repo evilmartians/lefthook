@@ -3,10 +3,10 @@ type: concept
 title: output
 source: "https://lefthook.dev/configuration/output/"
 path: /configuration/output/
-updated: 2026-12-08
+updated: 2026-12-09
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-08T10:37:21.052Z"
+  generated_at: "2026-12-09T11:56:44.586Z"
 ---
 ---
 title: "output"

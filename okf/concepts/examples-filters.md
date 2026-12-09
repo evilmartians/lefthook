@@ -3,10 +3,10 @@ type: concept
 title: Filters
 source: "https://lefthook.dev/examples/filters/"
 path: /examples/filters/
-updated: 2026-12-08
+updated: 2026-12-09
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-08T10:37:21.061Z"
+  generated_at: "2026-12-09T11:56:44.594Z"
 ---
 # Filters
 

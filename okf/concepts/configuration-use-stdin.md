@@ -3,10 +3,10 @@ type: concept
 title: use_stdin
 source: "https://lefthook.dev/configuration/use_stdin/"
 path: /configuration/use_stdin/
-updated: 2026-12-08
+updated: 2026-12-09
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-08T10:37:21.060Z"
+  generated_at: "2026-12-09T11:56:44.593Z"
 ---
 ---
 title: "use_stdin"

@@ -3,10 +3,10 @@ type: concept
 title: args
 source: "https://lefthook.dev/configuration/args/"
 path: /configuration/args/
-updated: 2026-12-08
+updated: 2026-12-09
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-08T10:37:21.040Z"
+  generated_at: "2026-12-09T11:56:44.575Z"
 ---
 ---
 title: "args"

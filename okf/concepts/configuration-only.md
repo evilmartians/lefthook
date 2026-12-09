@@ -3,10 +3,10 @@ type: concept
 title: only
 source: "https://lefthook.dev/configuration/only/"
 path: /configuration/only/
-updated: 2026-12-08
+updated: 2026-12-09
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-08T10:37:21.051Z"
+  generated_at: "2026-12-09T11:56:44.585Z"
 ---
 ---
 title: "only"

@@ -3,10 +3,10 @@ type: concept
 title: priority
 source: "https://lefthook.dev/configuration/priority/"
 path: /configuration/priority/
-updated: 2026-12-08
+updated: 2026-12-09
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-08T10:37:21.053Z"
+  generated_at: "2026-12-09T11:56:44.587Z"
 ---
 ---
 title: "priority"

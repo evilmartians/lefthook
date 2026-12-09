@@ -3,10 +3,10 @@ type: concept
 title: colors
 source: "https://lefthook.dev/configuration/colors/"
 path: /configuration/colors/
-updated: 2026-12-08
+updated: 2026-12-09
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-08T10:37:21.041Z"
+  generated_at: "2026-12-09T11:56:44.576Z"
 ---
 ---
 title: "colors"
