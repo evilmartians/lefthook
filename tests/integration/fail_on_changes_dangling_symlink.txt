@@ -1,3 +1,5 @@
+[windows] skip
+
 setup_git
 
 git add lefthook.yml file.txt
