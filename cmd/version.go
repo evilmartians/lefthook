@@ -30,7 +30,7 @@ func version() *cli.Command {
 			},
 		},
 		Action: func(_ctx context.Context, cmd *cli.Command) error {
-			logger.New(os.Stdout).Info(ver.Version(verbose))
+			logger.New(os.Stdout).Print(ver.Version(verbose))
 
 			return nil
 		},
