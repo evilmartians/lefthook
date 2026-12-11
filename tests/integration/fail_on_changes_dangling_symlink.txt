@@ -1,0 +1,29 @@
+[windows] skip
+
+setup_git
+
+git add lefthook.yml file.txt
+git commit -m "firstcommit"
+exec ln -s missing dangling
+
+# A dangling symlink can't be hashed and must not break the changeset
+lefthook run pre-commit
+! stderr 'changeset calculation failed'
+
+# Retargeting a symlink is a change made by the hook
+! lefthook run retarget
+stderr 'Error: files were modified by a hook, and fail_on_changes is enabled'
+
+-- lefthook.yml --
+pre-commit:
+  fail_on_changes: always
+  jobs:
+    - run: "true"
+
+retarget:
+  fail_on_changes: always
+  jobs:
+    - run: ln -sfn file.txt dangling
+
+-- file.txt --
+1
