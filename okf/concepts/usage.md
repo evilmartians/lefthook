@@ -6,7 +6,7 @@ path: /usage/
 updated: 2026-12-11
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-11T12:12:45.820Z"
+  generated_at: "2026-12-11T12:14:27.602Z"
 ---
 # Usage
 

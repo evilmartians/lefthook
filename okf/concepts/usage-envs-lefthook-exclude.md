@@ -6,7 +6,7 @@ path: /usage/envs/LEFTHOOK_EXCLUDE/
 updated: 2026-12-11
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-11T12:12:45.817Z"
+  generated_at: "2026-12-11T12:14:27.600Z"
 ---
 ---
 title: "LEFTHOOK_EXCLUDE"
