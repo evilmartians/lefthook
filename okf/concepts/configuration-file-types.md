@@ -3,10 +3,10 @@ type: concept
 title: file_types
 source: "https://lefthook.dev/configuration/file_types/"
 path: /configuration/file_types/
-updated: 2026-12-09
+updated: 2026-12-11
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-09T12:34:53.224Z"
+  generated_at: "2026-12-11T12:12:45.797Z"
 ---
 ---
 title: "file_types"

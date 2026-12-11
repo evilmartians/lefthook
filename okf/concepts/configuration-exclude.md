@@ -3,10 +3,10 @@ type: concept
 title: exclude
 source: "https://lefthook.dev/configuration/exclude/"
 path: /configuration/exclude/
-updated: 2026-12-09
+updated: 2026-12-11
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-09T12:34:53.222Z"
+  generated_at: "2026-12-11T12:12:45.795Z"
 ---
 ---
 title: "exclude"
