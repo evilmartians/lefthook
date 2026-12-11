@@ -85,7 +85,7 @@ func (e CommandExecutor) execute(ctx context.Context, cmdstr string, args *execu
 	// so that sh receives it verbatim, the same way it does on other platforms.
 	command := exec.CommandContext(ctx, sh, "-c", cmdstr)
 	command.Dir = args.root
-	command.Env = append(os.Environ(), args.envs...)
+	command.Env = withLefthookEnv(append(os.Environ(), args.envs...), e.logger)
 
 	command.Stdout = args.out
 	command.Stdin = args.in
