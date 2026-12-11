@@ -349,6 +349,11 @@ func (f *Filter) checkIsText(filepath string) bool {
 		f.logger.Error("Couldn't open file for content detecting: ", err)
 		return false
 	}
+	defer func() {
+		if err := file.Close(); err != nil {
+			f.logger.Errorf("Couldn't close file %s after checking its type: %s", filepath, err)
+		}
+	}()
 
 	buf := make([]byte, detectBufSize)
 	n, err := io.ReadFull(file, buf)
