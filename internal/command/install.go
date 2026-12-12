@@ -274,14 +274,18 @@ func (l *Lefthook) findAvailableRemoteRef(url string) (string, error) {
 	repoName := git.RemoteDirectoryName(url, "")
 	g := glob.MustCompile(repoName + "*")
 	for _, info := range slices.Backward(entries) {
-		if g.Match(info.Name()) {
-			if info.Name() == repoName {
-				return "", nil
-			}
-
-			oldRef := strings.Replace(info.Name(), repoName, "", 1)
-			return oldRef[1:], nil
+		if !info.IsDir() || !g.Match(info.Name()) {
+			continue
 		}
+		if !hasRemoteGitRepo(l.fs, filepath.Join(l.repo.RemotesFolder(), info.Name())) {
+			continue
+		}
+		if info.Name() == repoName {
+			return "", nil
+		}
+
+		oldRef := strings.Replace(info.Name(), repoName, "", 1)
+		return oldRef[1:], nil
 	}
 	return "", errors.New("not found")
 }
@@ -632,14 +636,24 @@ func (l *Lefthook) syncRemote(url, ref string, force bool) error {
 		if err != nil {
 			return err
 		}
-	} else {
-		_, err = l.repo.Fs.Stat(remotePath)
-		if err == nil {
+	} else if _, statErr := l.repo.Fs.Stat(remotePath); statErr == nil {
+		if hasRemoteGitRepo(l.repo.Fs, remotePath) {
 			l.logger.Debugf("Updating remote config repository: %s", remotePath)
 			return l.repo.UpdateRemote(remotePath, ref)
+		}
+		// An interrupted clone/removal leaves remotePath without .git; remove
+		// it so git fetch does not walk up and target the parent repository.
+		l.logger.Warnf("Removing incomplete remote config repository: %s", remotePath)
+		if rmErr := l.repo.Fs.RemoveAll(remotePath); rmErr != nil {
+			return rmErr
 		}
 	}
 
 	l.logger.Debugf("Cloning remote config repository: %v/%v", remotePath, directoryName)
 	return l.repo.CloneRemote(remotesPath, directoryName, url, ref)
+}
+
+func hasRemoteGitRepo(fs afero.Fs, remotePath string) bool {
+	_, err := fs.Stat(filepath.Join(remotePath, ".git"))
+	return err == nil
 }
