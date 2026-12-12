@@ -280,7 +280,7 @@ func (l *Lefthook) findAvailableRemoteRef(url string) (string, error) {
 			}
 
 			oldRef := strings.Replace(info.Name(), repoName, "", 1)
-			return oldRef[1:], nil
+			return git.RemoteRefFromDirectoryName(oldRef[1:]), nil
 		}
 	}
 	return "", errors.New("not found")

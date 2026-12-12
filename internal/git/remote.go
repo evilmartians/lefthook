@@ -81,3 +81,9 @@ func RemoteDirectoryName(url, ref string) string {
 
 	return name
 }
+
+// RemoteRefFromDirectoryName returns the ref that RemoteDirectoryName encoded
+// into the suffix of a remote's directory name, the part after "<name>-".
+func RemoteRefFromDirectoryName(suffix string) string {
+	return strings.NewReplacer("--", "-", "-", "/").Replace(suffix)
+}

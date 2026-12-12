@@ -83,3 +83,21 @@ func TestRemoteDirectoryName_distinctRefsDoNotCollide(t *testing.T) {
 		seen[result] = ref
 	}
 }
+
+func TestRemoteRefFromDirectoryName(t *testing.T) {
+	const url = "https://github.com/scop/lefthook-test.git"
+	for _, ref := range []string{
+		"v1.0.0",
+		"v1.0.0-beta",
+		"release/v2",
+		"feat/a-b",
+		"release/2.0/rc1",
+	} {
+		t.Run(ref, func(t *testing.T) {
+			suffix := strings.TrimPrefix(git.RemoteDirectoryName(url, ref), "lefthook-test-")
+			if result := git.RemoteRefFromDirectoryName(suffix); result != ref {
+				t.Errorf("RemoteRefFromDirectoryName(%v) = %v, want %v", suffix, result, ref)
+			}
+		})
+	}
+}
