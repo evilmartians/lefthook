@@ -381,6 +381,37 @@ func TestUninstallAIHooks(t *testing.T) {
 		assert.False(exists, "%s should be removed", copilotPath)
 	})
 
+	t.Run("leaves files without lefthook entries untouched", func(t *testing.T) {
+		fs := afero.NewMemMapFs()
+		repo := gittest.NewRepositoryBuilder().Root(root).Fs(fs).Build()
+		l := &Lefthook{
+			logger: loggertest.New(),
+			fs:     fs,
+			repo:   repo,
+		}
+
+		files := map[string]string{
+			claudePath: `{
+  "permissions": {"allow": ["Bash(ls:*)"]},
+  "env": {"B": "1", "A": "2"}
+}
+`,
+			cursorPath: `{"hooks":{}}`,
+		}
+		for path, content := range files {
+			assert.NoError(t, fs.MkdirAll(filepath.Dir(path), hooksDirMode))
+			assert.NoError(t, afero.WriteFile(fs, path, []byte(content), checksumFileMode))
+		}
+
+		assert.NoError(t, l.uninstallAIHooks())
+
+		for path, content := range files {
+			data, readErr := afero.ReadFile(fs, path)
+			assert.NoError(t, readErr)
+			assert.Equal(t, content, string(data))
+		}
+	})
+
 	t.Run("ignores missing files", func(t *testing.T) {
 		fs := afero.NewMemMapFs()
 		repo := gittest.NewRepositoryBuilder().Root(root).Fs(fs).Build()
