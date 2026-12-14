@@ -1,5 +1,5 @@
 #! /usr/bin/env bash
-set -euo pipefail
+set -eo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -26,6 +26,14 @@ while [[ $# -gt 0 ]]; do
       ;;
     --no-debug)
       ldflags+=(-w -s)
+      shift
+      ;;
+    --no-telemetry)
+      flags+=(-tags=no_telemetry)
+      shift
+      ;;
+    --no-self-update)
+      flags+=(-tags=no_self_update)
       shift
       ;;
     *)
