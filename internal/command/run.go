@@ -17,6 +17,7 @@ import (
 	"github.com/evilmartians/lefthook/v2/internal/logger"
 	"github.com/evilmartians/lefthook/v2/internal/run"
 	"github.com/evilmartians/lefthook/v2/internal/run/result"
+	"github.com/evilmartians/lefthook/v2/internal/telemetry"
 	"github.com/evilmartians/lefthook/v2/internal/version"
 )
 
@@ -143,7 +144,10 @@ func (l *Lefthook) Run(ctx context.Context, args RunArgs) error {
 
 	waitCacheWarmUp()
 
-	return l.runHook(ctx, hook, l.repo, exLogger, run.Options{
+	recorder := l.newRecorder(ctx, cfg)
+	defer l.shutdownRecorder(ctx, recorder)
+
+	return l.runHook(ctx, hook, l.repo, exLogger, recorder, run.Options{
 		DisableTTY:        cfg.NoTTY || args.NoTTY,
 		SkipLFS:           cfg.SkipLFS || args.SkipLFS,
 		Templates:         cfg.Templates,
@@ -260,6 +264,7 @@ func (l *Lefthook) runHook(
 	hook *config.Hook,
 	repo *git.Repo,
 	exLogger *logger.ExecutionLogger,
+	recorder *telemetry.Recorder,
 	opts run.Options,
 ) error {
 	ctx, stop := signal.NotifyContext(ctx, interruptSignals(signal.Ignored(syscall.SIGHUP))...)
@@ -271,6 +276,9 @@ func (l *Lefthook) runHook(
 
 	startTime := time.Now()
 	results, err := run.Run(ctx, hook, repo, exLogger, opts)
+	duration := time.Since(startTime)
+	recorder.RecordHook(hook.Name, duration, hookOutcome(ctx.Err() != nil, err, results), metricResults(hook.Jobs, results))
+
 	if err != nil {
 		if _, ok := errors.AsType[*run.FailOnChangesError](err); ok {
 			return err
@@ -282,7 +290,6 @@ func (l *Lefthook) runHook(
 		return errors.New("Interrupted")
 	}
 
-	duration := time.Since(startTime)
 	report := collectResults(exLogger, results)
 	resultsTable := report.rows.buildTable(exLogger)
 	l.logSummary(exLogger, duration, report.jobCounts, len(results) > 0)
