@@ -6,7 +6,7 @@ path: /configuration/files-global/
 updated: 2026-12-14
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-14T07:00:24.883Z"
+  generated_at: "2026-12-14T07:10:31.408Z"
 ---
 ---
 title: "files (hook-level)"

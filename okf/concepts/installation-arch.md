@@ -6,7 +6,7 @@ path: /installation/arch/
 updated: 2026-12-14
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-14T07:00:24.893Z"
+  generated_at: "2026-12-14T07:10:31.421Z"
 ---
 ---
 title: "Arch Linux"

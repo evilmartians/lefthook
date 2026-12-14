@@ -7,7 +7,7 @@ path: /
 updated: 2026-12-14
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-14T07:00:24.892Z"
+  generated_at: "2026-12-14T07:10:31.420Z"
 ---
 ---
 title: "What is Lefthook?"

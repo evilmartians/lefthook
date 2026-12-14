@@ -6,7 +6,7 @@ path: /configuration/only/
 updated: 2026-12-14
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-14T07:00:24.886Z"
+  generated_at: "2026-12-14T07:10:31.412Z"
 ---
 ---
 title: "only"
