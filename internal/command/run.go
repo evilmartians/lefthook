@@ -17,7 +17,6 @@ import (
 	"github.com/evilmartians/lefthook/v2/internal/logger"
 	"github.com/evilmartians/lefthook/v2/internal/run"
 	"github.com/evilmartians/lefthook/v2/internal/run/result"
-	"github.com/evilmartians/lefthook/v2/internal/telemetry"
 	"github.com/evilmartians/lefthook/v2/internal/version"
 )
 
@@ -28,6 +27,11 @@ const (
 )
 
 var errPipedAndParallelSet = errors.New("conflicting options 'piped' and 'parallel' are set to 'true', remove one of this option from hook group")
+
+type hookRecorder interface {
+	shutdown(context.Context, *Lefthook)
+	record(context.Context, *config.Hook, time.Duration, error, []result.Result)
+}
 
 type RunArgs struct {
 	NoTTY             bool
@@ -144,10 +148,10 @@ func (l *Lefthook) Run(ctx context.Context, args RunArgs) error {
 
 	waitCacheWarmUp()
 
-	recorder := l.newRecorder(ctx, cfg)
-	defer l.shutdownRecorder(ctx, recorder)
+	recorderInstance := l.newRecorder(ctx, cfg)
+	defer recorderInstance.shutdown(ctx, l)
 
-	return l.runHook(ctx, hook, l.repo, exLogger, recorder, run.Options{
+	return l.runHook(ctx, hook, l.repo, exLogger, recorderInstance, run.Options{
 		DisableTTY:        cfg.NoTTY || args.NoTTY,
 		SkipLFS:           cfg.SkipLFS || args.SkipLFS,
 		Templates:         cfg.Templates,
@@ -264,7 +268,7 @@ func (l *Lefthook) runHook(
 	hook *config.Hook,
 	repo *git.Repo,
 	exLogger *logger.ExecutionLogger,
-	recorder *telemetry.Recorder,
+	recorder hookRecorder,
 	opts run.Options,
 ) error {
 	ctx, stop := signal.NotifyContext(ctx, interruptSignals(signal.Ignored(syscall.SIGHUP))...)
@@ -277,7 +281,7 @@ func (l *Lefthook) runHook(
 	startTime := time.Now()
 	results, err := run.Run(ctx, hook, repo, exLogger, opts)
 	duration := time.Since(startTime)
-	recorder.RecordHook(hook.Name, duration, hookOutcome(ctx.Err() != nil, err, results), metricResults(hook.Jobs, results))
+	recorder.record(ctx, hook, duration, err, results)
 
 	if err != nil {
 		if _, ok := errors.AsType[*run.FailOnChangesError](err); ok {

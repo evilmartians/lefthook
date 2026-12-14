@@ -1,5 +1,19 @@
 # Change log
 
+## 2.3.3 (2026-12-14)
+
+- fix: gate telemetry under the build tag ([#1716](https://github.com/evilmartians/lefthook/pull/1716)) by [@mrexox](https://github.com/mrexox)
+- feat: opt-in OpenTelemetry metrics export (no SDK) ([#1688](https://github.com/evilmartians/lefthook/pull/1688)) by [@jasonwbarnett](https://github.com/jasonwbarnett)
+- fix: close the file after checking its type for file_types ([#1709](https://github.com/evilmartians/lefthook/pull/1709)) by [@Branson404](https://github.com/Branson404)
+- fix: print plain version in lefthook version ([#1710](https://github.com/evilmartians/lefthook/pull/1710)) by [@Bineroflux](https://github.com/Bineroflux)
+- fix: shell-escape git hook arguments in {0}/{N} templates ([#1620](https://github.com/evilmartians/lefthook/pull/1620)) by [@atmaxmoj](https://github.com/atmaxmoj)
+- chore: ignore duplicate constructions in tests by [@mrexox](https://github.com/mrexox)
+- fix: keep quotes in zero-separated file names ([#1706](https://github.com/evilmartians/lefthook/pull/1706)) by [@Ybucaille](https://github.com/Ybucaille)
+- ai: clarify rules before opening a PR by [@mrexox](https://github.com/mrexox)
+- fix: keep non-UTF-8 names from git status as they are ([#1707](https://github.com/evilmartians/lefthook/pull/1707)) by [@Ybucaille](https://github.com/Ybucaille)
+- fix: count all jobs recursively in summary ([#1705](https://github.com/evilmartians/lefthook/pull/1705)) by [@mrexox](https://github.com/mrexox)
+- fix: don't drop files when splitting a command with several templates ([#1704](https://github.com/evilmartians/lefthook/pull/1704)) by [@pcbeingused33](https://github.com/pcbeingused33)
+
 ## 2.3.2 (2026-12-07)
 
 - chore: better output ([#1703](https://github.com/evilmartians/lefthook/pull/1703)) by [@mrexox](https://github.com/mrexox)

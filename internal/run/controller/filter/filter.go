@@ -350,8 +350,8 @@ func (f *Filter) checkIsText(filepath string) bool {
 		return false
 	}
 	defer func() {
-		if closeErr := file.Close(); closeErr != nil {
-			f.logger.Errorf("Couldn't close file %s after checking its type: %s", filepath, closeErr)
+		if cErr := file.Close(); cErr != nil {
+			f.logger.Errorf("Couldn't close file %s after checking its type: %s", filepath, cErr)
 		}
 	}()
 
