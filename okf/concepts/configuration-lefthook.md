@@ -6,7 +6,7 @@ path: /configuration/lefthook/
 updated: 2026-12-14
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-14T06:19:55.372Z"
+  generated_at: "2026-12-14T07:00:24.885Z"
 ---
 ---
 title: "lefthook"
