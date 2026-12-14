@@ -384,7 +384,7 @@ func TestNewRecorder(t *testing.T) {
 		"disabled-ignores-env": {enabled: false, endpoint: "ftp://bad"},
 		"enabled":              {enabled: true, endpoint: "http://localhost:4318"},
 		"bad-scheme":           {enabled: true, endpoint: "ftp://collector", wantErr: true},
-		"unparseable-host":     {enabled: true, endpoint: "http://[::1", wantErr: true},
+		"unparsable-host":      {enabled: true, endpoint: "http://[::1", wantErr: true},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Setenv("OTEL_EXPORTER_OTLP_METRICS_ENDPOINT", "")

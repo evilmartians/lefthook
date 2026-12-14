@@ -1,99 +1,19 @@
+//go:build !no_telemetry
+
 package command
 
 import (
-	"bytes"
 	"errors"
-	"io"
-	"net/http"
 	"net/http/httptest"
-	"path/filepath"
-	"sync"
 	"testing"
 	"time"
 
 	"github.com/google/go-cmp/cmp"
-	"github.com/spf13/afero"
 
 	"github.com/evilmartians/lefthook/v2/internal/config"
 	"github.com/evilmartians/lefthook/v2/internal/run/result"
 	"github.com/evilmartians/lefthook/v2/internal/telemetry"
-	"github.com/evilmartians/lefthook/v2/tests/helpers/cmdtest"
-	"github.com/evilmartians/lefthook/v2/tests/helpers/gittest"
-	"github.com/evilmartians/lefthook/v2/tests/helpers/loggertest"
 )
-
-// A custom hook, because pre-commit skips every job when nothing is staged.
-const telemetryHook = `
-manual:
-  jobs:
-    - name: lint
-      run: echo lint
-`
-
-type otlpCollector struct {
-	mu     sync.Mutex
-	bodies [][]byte
-}
-
-func (c *otlpCollector) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	body, _ := io.ReadAll(r.Body)
-
-	c.mu.Lock()
-	if r.URL.Path == "/v1/metrics" {
-		c.bodies = append(c.bodies, body)
-	}
-	c.mu.Unlock()
-
-	w.WriteHeader(http.StatusOK)
-}
-
-func (c *otlpCollector) exported() bool {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-
-	for _, body := range c.bodies {
-		if bytes.Contains(body, []byte(`"lefthook.job.name","value":{"stringValue":"lint"}`)) {
-			return true
-		}
-	}
-
-	return false
-}
-
-func runTelemetryHook(t *testing.T, config, endpoint string, envs map[string]string) error {
-	t.Helper()
-
-	// The job really runs, so its working directory must exist on disk.
-	root := t.TempDir()
-
-	fs := afero.NewMemMapFs()
-	lefthook := &Lefthook{
-		logger: loggertest.New(),
-		fs:     fs,
-		repo:   gittest.NewRepositoryBuilder().Cmd(cmdtest.NewStubCmd()).Fs(fs).Root(root).Build(),
-	}
-	lefthook.repo.Cache.Reset()
-
-	if err := afero.WriteFile(fs, filepath.Join(root, "lefthook.yml"), []byte(config), 0o644); err != nil {
-		t.Fatalf("unexpected error: %s", err)
-	}
-
-	// Clear the ambient OpenTelemetry settings so only the case's own apply.
-	for _, env := range []string{
-		"LEFTHOOK_OTEL_METRICS",
-		"OTEL_SDK_DISABLED",
-		"OTEL_EXPORTER_OTLP_METRICS_ENDPOINT",
-		"OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE",
-	} {
-		t.Setenv(env, "")
-	}
-	t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", endpoint)
-	for env, value := range envs {
-		t.Setenv(env, value)
-	}
-
-	return lefthook.Run(t.Context(), RunArgs{Hook: "manual"})
-}
 
 func TestLefthook_Run_telemetry(t *testing.T) {
 	for name, tt := range map[string]struct {
@@ -133,6 +53,9 @@ func TestLefthook_Run_telemetry(t *testing.T) {
 
 			if got := collector.exported(); got != tt.want {
 				t.Errorf("metrics exported = %v, want %v", got, tt.want)
+			}
+			if got := collector.requestCount() > 0; got != tt.want {
+				t.Errorf("metrics sent = %v, want %v", got, tt.want)
 			}
 		})
 	}

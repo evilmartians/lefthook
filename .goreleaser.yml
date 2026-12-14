@@ -5,9 +5,10 @@ before:
     - go generate ./...
 builds:
   # Builds the binaries without `lefthook upgrade`
-  - id: no_self_update
+  - id: for_packaging
     tags:
       - no_self_update
+      - no_telemetry
     env:
       - CGO_ENABLED=0
     goos:
@@ -169,7 +170,7 @@ snapcrafts:
     publish: true
     license: MIT
     ids:
-      - no_self_update
+      - for_packaging
 
 nfpms:
   - file_name_template: '{{ .ProjectName }}_{{ .Version }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}'
@@ -179,7 +180,7 @@ nfpms:
     license: MIT
     vendor: Evil Martians
     ids:
-      - no_self_update
+      - for_packaging
     formats:
       - apk
       - deb

@@ -1,8 +1,11 @@
+//go:build !no_telemetry
+
 package command
 
 import (
 	"context"
 	"strconv"
+	"time"
 
 	"github.com/evilmartians/lefthook/v2/internal/config"
 	"github.com/evilmartians/lefthook/v2/internal/run/controller/utils"
@@ -12,7 +15,7 @@ import (
 )
 
 // newRecorder never fails the run: telemetry problems only reach the debug log.
-func (l *Lefthook) newRecorder(ctx context.Context, cfg *config.Config) *telemetry.Recorder {
+func (l *Lefthook) newRecorder(ctx context.Context, cfg *config.Config) hookRecorder {
 	recorder, err := telemetry.NewRecorder(ctx, telemetry.Options{
 		Enabled:        telemetry.MetricsEnabled(cfg.Telemetry != nil && cfg.Telemetry.Metrics),
 		ServiceVersion: version.Version(false),
@@ -22,13 +25,21 @@ func (l *Lefthook) newRecorder(ctx context.Context, cfg *config.Config) *telemet
 		l.logger.Debugf("[lefthook] telemetry: %s", err)
 	}
 
-	return recorder
+	return otelHookRecorder{recorder: recorder}
 }
 
-func (l *Lefthook) shutdownRecorder(ctx context.Context, recorder *telemetry.Recorder) {
-	if err := recorder.Shutdown(ctx); err != nil {
+type otelHookRecorder struct {
+	recorder *telemetry.Recorder
+}
+
+func (r otelHookRecorder) shutdown(ctx context.Context, l *Lefthook) {
+	if err := r.recorder.Shutdown(ctx); err != nil {
 		l.logger.Debugf("[lefthook] telemetry: %s", err)
 	}
+}
+
+func (r otelHookRecorder) record(ctx context.Context, hook *config.Hook, duration time.Duration, err error, results []result.Result) {
+	r.recorder.RecordHook(hook.Name, duration, hookOutcome(ctx.Err() != nil, err, results), metricResults(hook.Jobs, results))
 }
 
 // metricResults renames the results of unnamed jobs, which lefthook names
