@@ -5,7 +5,7 @@ before:
     - go generate ./...
 builds:
   # Builds the binaries without `lefthook upgrade`
-  - id: packaged
+  - id: for_packaging
     tags:
       - no_self_update
       - no_telemetry
@@ -170,7 +170,7 @@ snapcrafts:
     publish: true
     license: MIT
     ids:
-      - packaged
+      - for_packaging
 
 nfpms:
   - file_name_template: '{{ .ProjectName }}_{{ .Version }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}'
@@ -180,7 +180,7 @@ nfpms:
     license: MIT
     vendor: Evil Martians
     ids:
-      - packaged
+      - for_packaging
     formats:
       - apk
       - deb
