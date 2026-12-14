@@ -6,13 +6,13 @@
     "description": "",
     "url": "https://lefthook.dev",
     "generated_by": "@docmd/plugin-okf",
-    "generated_at": "2026-12-11T12:14:27.602Z",
+    "generated_at": "2026-12-14T06:19:55.387Z",
     "default_type": "concept"
   },
   "stats": {
-    "concepts": 109,
+    "concepts": 111,
     "by_type": {
-      "concept": 109
+      "concept": 111
     },
     "locales": [],
     "versions": []
@@ -549,6 +549,16 @@
       "tags": []
     },
     {
+      "id": "configuration-telemetry",
+      "type": "concept",
+      "title": "telemetry",
+      "path": "/configuration/telemetry/",
+      "file": "concepts/configuration-telemetry.md",
+      "locale": "",
+      "version": "",
+      "tags": []
+    },
+    {
       "id": "configuration-templates",
       "type": "concept",
       "title": "templates",
@@ -1014,6 +1024,16 @@
       "title": "LEFTHOOK_NO_AUTO_INSTALL",
       "path": "/usage/envs/LEFTHOOK_NO_AUTO_INSTALL/",
       "file": "concepts/usage-envs-lefthook-no-auto-install.md",
+      "locale": "",
+      "version": "",
+      "tags": []
+    },
+    {
+      "id": "usage-envs-lefthook-otel-metrics",
+      "type": "concept",
+      "title": "LEFTHOOK_OTEL_METRICS",
+      "path": "/usage/envs/LEFTHOOK_OTEL_METRICS/",
+      "file": "concepts/usage-envs-lefthook-otel-metrics.md",
       "locale": "",
       "version": "",
       "tags": []

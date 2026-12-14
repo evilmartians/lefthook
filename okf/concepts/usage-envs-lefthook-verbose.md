@@ -3,10 +3,10 @@ type: concept
 title: LEFTHOOK_VERBOSE
 source: "https://lefthook.dev/usage/envs/LEFTHOOK_VERBOSE/"
 path: /usage/envs/LEFTHOOK_VERBOSE/
-updated: 2026-12-11
+updated: 2026-12-14
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-11T12:14:27.600Z"
+  generated_at: "2026-12-14T06:19:55.386Z"
 ---
 ---
 title: "LEFTHOOK_VERBOSE"

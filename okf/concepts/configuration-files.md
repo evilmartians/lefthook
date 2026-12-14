@@ -3,10 +3,10 @@ type: concept
 title: "files (job-level)"
 source: "https://lefthook.dev/configuration/files/"
 path: /configuration/files/
-updated: 2026-12-11
+updated: 2026-12-14
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-11T12:14:27.579Z"
+  generated_at: "2026-12-14T06:19:55.369Z"
 ---
 ---
 title: "files (job-level)"

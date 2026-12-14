@@ -3,10 +3,10 @@ type: concept
 title: skip
 source: "https://lefthook.dev/configuration/skip/"
 path: /configuration/skip/
-updated: 2026-12-11
+updated: 2026-12-14
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-11T12:14:27.586Z"
+  generated_at: "2026-12-14T06:19:55.377Z"
 ---
 ---
 title: "skip"

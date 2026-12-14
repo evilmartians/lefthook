@@ -266,6 +266,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://lefthook.dev/configuration/telemetry/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://lefthook.dev/configuration/templates/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -497,6 +502,11 @@
   </url>
   <url>
     <loc>https://lefthook.dev/usage/envs/LEFTHOOK_NO_AUTO_INSTALL/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://lefthook.dev/usage/envs/LEFTHOOK_OTEL_METRICS/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

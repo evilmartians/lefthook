@@ -327,6 +327,12 @@
       "priority": "medium"
     },
     {
+      "title": "telemetry",
+      "url": "https://lefthook.dev/configuration/telemetry/",
+      "description": "",
+      "priority": "medium"
+    },
+    {
       "title": "templates",
       "url": "https://lefthook.dev/configuration/templates/",
       "description": "",
@@ -593,6 +599,12 @@
     {
       "title": "LEFTHOOK_NO_AUTO_INSTALL",
       "url": "https://lefthook.dev/usage/envs/LEFTHOOK_NO_AUTO_INSTALL/",
+      "description": "",
+      "priority": "medium"
+    },
+    {
+      "title": "LEFTHOOK_OTEL_METRICS",
+      "url": "https://lefthook.dev/usage/envs/LEFTHOOK_OTEL_METRICS/",
       "description": "",
       "priority": "medium"
     },
