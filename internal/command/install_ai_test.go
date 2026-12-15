@@ -42,7 +42,7 @@ func TestInstallAIHooks(t *testing.T) {
 						"Stop": []any{
 							map[string]any{
 								"hooks": []any{
-									map[string]any{"type": "command", "command": "lefthook run validate"},
+									map[string]any{"type": "command", "command": "lefthook run validate >&2 || exit 2"},
 								},
 							},
 						},
@@ -53,7 +53,7 @@ func TestInstallAIHooks(t *testing.T) {
 						"PreToolUse": []any{
 							map[string]any{
 								"hooks": []any{
-									map[string]any{"type": "command", "command": "lefthook run security-check"},
+									map[string]any{"type": "command", "command": "lefthook run security-check >&2 || exit 2"},
 								},
 							},
 						},
@@ -101,7 +101,7 @@ func TestInstallAIHooks(t *testing.T) {
 							},
 							map[string]any{
 								"hooks": []any{
-									map[string]any{"type": "command", "command": "lefthook run validate"},
+									map[string]any{"type": "command", "command": "lefthook run validate >&2 || exit 2"},
 								},
 							},
 						},
@@ -112,7 +112,7 @@ func TestInstallAIHooks(t *testing.T) {
 					"hooks": map[string]any{
 						"stop": []any{
 							map[string]any{"command": "./custom.sh"},
-							map[string]any{"command": "lefthook run validate"},
+							map[string]any{"command": "lefthook run validate >&2 || exit 2"},
 						},
 					},
 				},
@@ -142,7 +142,7 @@ func TestInstallAIHooks(t *testing.T) {
 						"Stop": []any{
 							map[string]any{
 								"hooks": []any{
-									map[string]any{"type": "command", "command": "lefthook run validate"},
+									map[string]any{"type": "command", "command": "lefthook run validate >&2 || exit 2"},
 								},
 							},
 						},
@@ -163,7 +163,7 @@ func TestInstallAIHooks(t *testing.T) {
 					"version": float64(copilotHooksVersion),
 					"hooks": map[string]any{
 						"postToolUse": []any{
-							map[string]any{"command": "lefthook run validate"},
+							map[string]any{"command": "lefthook run validate >&2 || exit 2"},
 						},
 					},
 				},
@@ -222,11 +222,18 @@ func TestResolveLefthookBin(t *testing.T) {
 func TestLefthookRunCommand(t *testing.T) {
 	assert.Equal(t, "lefthook run lint", lefthookRunCommand("lefthook", "lint"))
 	assert.Equal(t, "pnpm exec lefthook run lint", lefthookRunCommand("pnpm exec lefthook", "lint"))
+
+	// Generated agent hook commands translate a failed run into the harness
+	// blocking signal (exit 2, output on stderr). Plain `lefthook run` stays
+	// untouched and keeps exiting 1.
+	assert.Equal(t, "lefthook run lint >&2 || exit 2", lefthookAgentCommand("lefthook", "lint"))
+	assert.Equal(t, "pnpm exec lefthook run lint >&2 || exit 2", lefthookAgentCommand("pnpm exec lefthook", "lint"))
 }
 
 func TestLefthookDetection(t *testing.T) {
 	t.Run("flat hook detects lefthook only", func(t *testing.T) {
 		assert.True(t, isFlatLefthookEntry(map[string]any{"command": "lefthook run lint"}))
+		assert.True(t, isFlatLefthookEntry(map[string]any{"command": "lefthook run lint >&2 || exit 2"}))
 		assert.True(t, isFlatLefthookEntry(map[string]any{"command": "/tmp/bin/lefthook run lint"}))
 		assert.False(t, isFlatLefthookEntry(map[string]any{"command": "npm run lint"}))
 	})
