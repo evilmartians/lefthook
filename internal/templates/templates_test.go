@@ -39,26 +39,36 @@ func TestShellescape(t *testing.T) {
 	}
 }
 
-func TestHook_OmitsInstallTimeExecutablePath(t *testing.T) {
+func TestHookSharedShimResolution(t *testing.T) {
 	exe, err := os.Executable()
-	if err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, err)
 
 	out := string(Hook("pre-commit", Args{}))
-	if strings.Contains(out, filepath.ToSlash(exe)) {
-		t.Fatalf("hook shim must not bake install-time executable path %q into shared .git/hooks", exe)
-	}
-}
 
-func TestHook_KeepsWorktreeRelativeNodeModulesFallback(t *testing.T) {
-	out := string(Hook("pre-commit", Args{}))
-
-	if !strings.Contains(out, `dir="$(git rev-parse --show-toplevel)"`) {
-		t.Fatal("expected worktree-relative node_modules fallback")
-	}
-	if !strings.Contains(out, `node_modules/lefthook-${osArch}-${cpuArch}/bin/lefthook`) {
-		t.Fatal("expected per-worktree lefthook npm binary fallback")
+	for name, tt := range map[string]struct {
+		assert func(assert *assert.Assertions)
+	}{
+		"does not bake install-time executable path into shared hooks": {
+			assert: func(assert *assert.Assertions) {
+				assert.NotContains(out, filepath.ToSlash(exe))
+			},
+		},
+		"keeps worktree-relative node_modules fallback": {
+			assert: func(assert *assert.Assertions) {
+				assert.Contains(out, `dir="$(git rev-parse --show-toplevel)"`)
+				assert.Contains(out, `node_modules/lefthook-${osArch}-${cpuArch}/bin/lefthook`)
+			},
+		},
+		"keeps standalone well-known location fallback": {
+			assert: func(assert *assert.Assertions) {
+				assert.Contains(out, `test -x "$HOME/.local/bin/lefthook`)
+				assert.Contains(out, `test -x "/opt/homebrew/bin/lefthook`)
+			},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			tt.assert(assert.New(t))
+		})
 	}
 }
 
