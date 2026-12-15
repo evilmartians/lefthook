@@ -85,35 +85,49 @@ func (l *Loader) loadConfig(k *koanf.Koanf, path string) error {
 	return nil
 }
 
-// loadFirst loads the first existing config from given names and supported extensions.
-func (l *Loader) loadFirst(k *koanf.Koanf, root string, names []string) error {
+// FindConfig returns the first existing config file for the given base names
+// under root. Extensions take precedence over names: every name is tried with
+// the first extension before moving to the next extension. This is the same
+// order the loader uses, so callers outside the loader (e.g. install) track
+// the file that is actually loaded. Filesystem errors are returned instead of
+// being reported as a missing config.
+func FindConfig(filesystem afero.Fs, root string, names []string) (string, bool, error) {
 	for _, extension := range Extensions {
 		for _, name := range names {
 			configPath := filepath.Join(root, name+extension)
-			if ok, _ := afero.Exists(l.repo.Fs, configPath); !ok {
-				continue
+			ok, err := afero.Exists(filesystem, configPath)
+			if err != nil {
+				return "", false, err
 			}
-
-			return l.loadConfig(k, configPath)
+			if ok {
+				return configPath, true, nil
+			}
 		}
 	}
 
-	return ConfigNotFoundError{fmt.Sprintf("No config files with names %q have been found in \"%s\"", names, root)}
+	return "", false, nil
+}
+
+// loadFirst loads the first existing config from given names and supported extensions.
+func (l *Loader) loadFirst(k *koanf.Koanf, root string, names []string) error {
+	configPath, found, err := FindConfig(l.repo.Fs, root, names)
+	if err != nil {
+		return err
+	}
+	if !found {
+		return ConfigNotFoundError{fmt.Sprintf("No config files with names %q have been found in \"%s\"", names, root)}
+	}
+
+	return l.loadConfig(k, configPath)
 }
 
 // loadFirstMain loads the main config (e.g. lefthook.yml) or fallbacks to local config (e.g. lefthook-local.yml).
 func (l *Loader) loadFirstMain(k *koanf.Koanf, root string) error {
 	err := l.loadFirst(k, root, MainConfigNames)
 	if ok := errors.As(err, &ConfigNotFoundError{}); ok {
-		var hasLocalConfig bool
-	OUT:
-		for _, extension := range Extensions {
-			for _, name := range LocalConfigNames {
-				if ok, _ := afero.Exists(l.repo.Fs, filepath.Join(root, name+extension)); ok {
-					hasLocalConfig = true
-					break OUT
-				}
-			}
+		_, hasLocalConfig, localErr := FindConfig(l.repo.Fs, root, LocalConfigNames)
+		if localErr != nil {
+			return localErr
 		}
 		if !hasLocalConfig {
 			return err

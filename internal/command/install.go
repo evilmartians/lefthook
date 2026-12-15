@@ -120,24 +120,30 @@ func (l *Lefthook) configExists(path string) bool {
 }
 
 func (l *Lefthook) findConfig(path string) (string, error) {
-	if configPath, err := l.findMainConfig(path); err == nil {
+	configPath, err := l.findMainConfig(path)
+	if err == nil {
 		return configPath, nil
+	}
+	if !errors.Is(err, errNoConfig) {
+		return "", err
 	}
 
 	return l.findLocalConfig(path)
 }
 
 func (l *Lefthook) findLocalConfig(path string) (string, error) {
-	for _, name := range config.LocalConfigNames {
-		for _, extension := range config.Extensions {
-			configPath := filepath.Join(path, name+extension)
-			if ok, _ := afero.Exists(l.fs, configPath); ok {
-				return configPath, nil
-			}
-		}
+	// Use the loader's own search order (extension first) so install tracks
+	// the same file the loader will load; propagate filesystem errors instead
+	// of reporting them as a missing config.
+	configPath, found, err := config.FindConfig(l.fs, path, config.LocalConfigNames)
+	if err != nil {
+		return "", err
+	}
+	if !found {
+		return "", errNoConfig
 	}
 
-	return "", errNoConfig
+	return configPath, nil
 }
 
 func (l *Lefthook) findMainConfig(path string) (string, error) {
@@ -146,22 +152,25 @@ func (l *Lefthook) findMainConfig(path string) (string, error) {
 		if !filepath.IsAbs(configOverride) {
 			configOverride = filepath.Join(path, configOverride)
 		}
-		if ok, _ := afero.Exists(l.fs, configOverride); !ok {
+		ok, err := afero.Exists(l.fs, configOverride)
+		if err != nil {
+			return "", err
+		}
+		if !ok {
 			return "", fmt.Errorf("couldn't find config from LEFTHOOK_CONFIG: %s", configOverride)
 		}
 		return configOverride, nil
 	}
 
-	for _, name := range config.MainConfigNames {
-		for _, extension := range config.Extensions {
-			configPath := filepath.Join(path, name+extension)
-			if ok, _ := afero.Exists(l.fs, configPath); ok {
-				return configPath, nil
-			}
-		}
+	configPath, found, err := config.FindConfig(l.fs, path, config.MainConfigNames)
+	if err != nil {
+		return "", err
+	}
+	if !found {
+		return "", errNoConfig
 	}
 
-	return "", errNoConfig
+	return configPath, nil
 }
 
 func (l *Lefthook) createConfig(path string) error {
@@ -481,17 +490,37 @@ func (l *Lefthook) checkHooksSynchronized(cfg *config.Config) (bool, []string) {
 }
 
 func (l *Lefthook) configLastUpdateTimestamp() (int64, error) {
-	configPath, err := l.findConfig(l.repo.Paths.Root)
-	if err != nil {
-		return 0, err
+	// The loader merges the main and local configs, so the sync timestamp
+	// must track the newest of the files it actually found. Tracking only
+	// the preferred file would leave hooks marked synchronized after the
+	// other file is edited.
+	var paths []string
+	for _, find := range []func(string) (string, error){l.findMainConfig, l.findLocalConfig} {
+		configPath, err := find(l.repo.Paths.Root)
+		if err == nil {
+			paths = append(paths, configPath)
+			continue
+		}
+		if !errors.Is(err, errNoConfig) {
+			return 0, err
+		}
+	}
+	if len(paths) == 0 {
+		return 0, errNoConfig
 	}
 
-	config, err := l.fs.Stat(configPath)
-	if err != nil {
-		return 0, err
+	var timestamp int64
+	for _, configPath := range paths {
+		info, err := l.fs.Stat(configPath)
+		if err != nil {
+			return 0, err
+		}
+		if modTime := info.ModTime().Unix(); modTime > timestamp {
+			timestamp = modTime
+		}
 	}
 
-	return config.ModTime().Unix(), nil
+	return timestamp, nil
 }
 
 func (l *Lefthook) addChecksumFile(checksum string, hooks []string) error {

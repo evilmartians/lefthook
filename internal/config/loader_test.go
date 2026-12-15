@@ -1286,3 +1286,46 @@ pre-commit:
 		})
 	}
 }
+
+func TestFindConfig(t *testing.T) {
+	for name, tt := range map[string]struct {
+		files []string
+		names []string
+		want  string
+	}{
+		"extension takes precedence over name": {
+			files: []string{"lefthook-local.yaml", ".lefthook-local.yml"},
+			names: LocalConfigNames,
+			want:  ".lefthook-local.yml",
+		},
+		"first name wins within the same extension": {
+			files: []string{".lefthook-local.yml", "lefthook-local.yml"},
+			names: LocalConfigNames,
+			want:  "lefthook-local.yml",
+		},
+		"no matching file": {
+			files: []string{"lefthook.yml"},
+			names: LocalConfigNames,
+			want:  "",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			assert := assert.New(t)
+			fs := afero.NewMemMapFs()
+
+			for _, file := range tt.files {
+				assert.NoError(afero.WriteFile(fs, filepath.Join("root", file), []byte(""), 0o644))
+			}
+
+			got, found, err := FindConfig(fs, "root", tt.names)
+			assert.NoError(err)
+			if tt.want == "" {
+				assert.False(found)
+				assert.Empty(got)
+			} else {
+				assert.True(found)
+				assert.Equal(filepath.Join("root", tt.want), got)
+			}
+		})
+	}
+}
