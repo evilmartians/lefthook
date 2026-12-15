@@ -76,6 +76,12 @@ func (b *Builder) buildScript(params *JobParams) ([]string, []string, error) {
 		var args []string
 		if len(params.Runner) > 0 {
 			args = append(args, params.Runner)
+			if isBarePowerShell(params.Runner) && strings.EqualFold(filepath.Ext(scriptPath), ".ps1") {
+				// powershell.exe runs a bare argument as a command, which splits a
+				// script path with spaces into words. -File runs it as a script.
+				// pwsh already treats a bare argument as -File.
+				args = append(args, "-File")
+			}
 		}
 
 		args = append(args, shellescape.Quote(scriptPath))
@@ -99,4 +105,13 @@ func (b *Builder) buildScript(params *JobParams) ([]string, []string, error) {
 	}
 
 	return execs, nil, nil
+}
+
+// isBarePowerShell reports whether runner is Windows PowerShell given without
+// any arguments of its own.
+func isBarePowerShell(runner string) bool {
+	name := strings.TrimSpace(runner)
+	name = name[strings.LastIndexAny(name, `/\`)+1:]
+
+	return strings.EqualFold(name, "powershell") || strings.EqualFold(name, "powershell.exe")
 }
