@@ -1,8 +1,11 @@
 package command
 
 import (
+	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -1150,6 +1153,61 @@ func TestConfigLastUpdateTimestamp(t *testing.T) {
 				assert.NoError(err)
 				assert.Equal(tt.want, got)
 			}
+		})
+	}
+}
+
+// statErrorFs fails Stat for paths containing marker, simulating a
+// filesystem error distinct from "file does not exist".
+type statErrorFs struct {
+	afero.Fs
+	marker string
+}
+
+func (fs statErrorFs) Stat(name string) (os.FileInfo, error) {
+	if strings.Contains(name, fs.marker) {
+		return nil, errors.New("boom")
+	}
+	return fs.Fs.Stat(name)
+}
+
+func TestFindConfigPropagatesErrors(t *testing.T) {
+	root, err := filepath.Abs("src-find-error")
+	assert.NoError(t, err)
+
+	for name, tt := range map[string]struct {
+		marker      string
+		override    string
+		find        func(l *Lefthook) (string, error)
+		wantErrText string
+	}{
+		"findConfig propagates main lookup errors": {
+			marker: "lefthook",
+			find: func(l *Lefthook) (string, error) {
+				return l.findConfig(root)
+			},
+			wantErrText: "boom",
+		},
+		"findMainConfig propagates LEFTHOOK_CONFIG lookup errors": {
+			marker:   "custom",
+			override: "/nonexistent/custom.yml",
+			find: func(l *Lefthook) (string, error) {
+				return l.findMainConfig(root)
+			},
+			wantErrText: "boom",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			assert := assert.New(t)
+			t.Setenv("LEFTHOOK_CONFIG", tt.override)
+
+			fs := statErrorFs{Fs: afero.NewMemMapFs(), marker: tt.marker}
+			repo := gittest.NewRepositoryBuilder().Root(root).Fs(fs).Build()
+			l := &Lefthook{logger: loggertest.New(), fs: fs, repo: repo}
+
+			_, err := tt.find(l)
+			assert.ErrorContains(err, tt.wantErrText)
+			assert.NotErrorIs(err, errNoConfig)
 		})
 	}
 }

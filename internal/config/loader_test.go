@@ -1360,3 +1360,26 @@ func TestFindConfigPropagatesFsErrors(t *testing.T) {
 	_, loadErr := NewLoader(repo, loggertest.New()).Load()
 	assert.ErrorContains(loadErr, "boom")
 }
+
+// statLocalErrorFs fails Stat only for local config paths, so the main
+// lookup reports "not found" while the local lookup errors.
+type statLocalErrorFs struct {
+	afero.Fs
+}
+
+func (fs statLocalErrorFs) Stat(name string) (os.FileInfo, error) {
+	if strings.Contains(name, "local") {
+		return nil, errors.New("boom")
+	}
+	return fs.Fs.Stat(name)
+}
+
+func TestLoaderPropagatesLocalLookupErrors(t *testing.T) {
+	assert := assert.New(t)
+	root, err := filepath.Abs("")
+	assert.NoError(err)
+
+	repo := gittest.NewRepositoryBuilder().Root(root).Fs(statLocalErrorFs{Fs: afero.NewMemMapFs()}).Build()
+	_, loadErr := NewLoader(repo, loggertest.New()).Load()
+	assert.ErrorContains(loadErr, "boom")
+}
