@@ -1,7 +1,9 @@
 package config
 
 import (
+	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -1328,4 +1330,33 @@ func TestFindConfig(t *testing.T) {
 			}
 		})
 	}
+}
+
+// statErrorFs fails Stat for lefthook config paths, simulating a filesystem
+// error (permission, I/O) distinct from "file does not exist".
+type statErrorFs struct {
+	afero.Fs
+}
+
+func (fs statErrorFs) Stat(name string) (os.FileInfo, error) {
+	if strings.Contains(name, "lefthook") {
+		return nil, errors.New("boom")
+	}
+	return fs.Fs.Stat(name)
+}
+
+func TestFindConfigPropagatesFsErrors(t *testing.T) {
+	assert := assert.New(t)
+	fs := statErrorFs{Fs: afero.NewMemMapFs()}
+
+	_, found, err := FindConfig(fs, "root", LocalConfigNames)
+	assert.False(found)
+	assert.ErrorContains(err, "boom")
+
+	// The loader surfaces the same error instead of ConfigNotFoundError.
+	root, err := filepath.Abs("")
+	assert.NoError(err)
+	repo := gittest.NewRepositoryBuilder().Root(root).Fs(fs).Build()
+	_, loadErr := NewLoader(repo, loggertest.New()).Load()
+	assert.ErrorContains(loadErr, "boom")
 }

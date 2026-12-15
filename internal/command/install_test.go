@@ -1094,3 +1094,62 @@ pre-commit:
 		})
 	}
 }
+
+func TestConfigLastUpdateTimestamp(t *testing.T) {
+	t.Setenv("LEFTHOOK_CONFIG", "")
+
+	root, err := filepath.Abs("src-timestamp")
+	assert.NoError(t, err)
+
+	older := time.Date(2026, 1, 1, 10, 0, 0, 0, time.UTC)
+	newer := time.Date(2026, 1, 2, 10, 0, 0, 0, time.UTC)
+
+	for name, tt := range map[string]struct {
+		files   map[string]time.Time
+		want    int64
+		wantErr bool
+	}{
+		"only main config": {
+			files: map[string]time.Time{"lefthook.yml": older},
+			want:  older.Unix(),
+		},
+		"only local config": {
+			files: map[string]time.Time{"lefthook-local.yml": newer},
+			want:  newer.Unix(),
+		},
+		"both configs, local newer": {
+			files: map[string]time.Time{"lefthook.yml": older, "lefthook-local.yml": newer},
+			want:  newer.Unix(),
+		},
+		"both configs, main newer": {
+			files: map[string]time.Time{"lefthook.yml": newer, "lefthook-local.yml": older},
+			want:  newer.Unix(),
+		},
+		"no config": {
+			files:   map[string]time.Time{},
+			wantErr: true,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			assert := assert.New(t)
+			fs := afero.NewMemMapFs()
+			repo := gittest.NewRepositoryBuilder().Root(root).Fs(fs).Build()
+			l := &Lefthook{logger: loggertest.New(), fs: fs, repo: repo}
+
+			for file, modTime := range tt.files {
+				path := filepath.Join(root, file)
+				assert.NoError(fs.MkdirAll(filepath.Dir(path), 0o775))
+				assert.NoError(afero.WriteFile(fs, path, []byte(""), 0o644))
+				assert.NoError(fs.Chtimes(path, modTime, modTime))
+			}
+
+			got, err := l.configLastUpdateTimestamp()
+			if tt.wantErr {
+				assert.ErrorIs(err, errNoConfig)
+			} else {
+				assert.NoError(err)
+				assert.Equal(tt.want, got)
+			}
+		})
+	}
+}
