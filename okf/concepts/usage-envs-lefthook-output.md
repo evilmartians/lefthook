@@ -3,10 +3,10 @@ type: concept
 title: LEFTHOOK_OUTPUT
 source: "https://lefthook.dev/usage/envs/LEFTHOOK_OUTPUT/"
 path: /usage/envs/LEFTHOOK_OUTPUT/
-updated: 2026-12-14
+updated: 2026-12-15
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-14T07:10:31.430Z"
+  generated_at: "2026-12-15T10:31:04.446Z"
 ---
 ---
 title: "LEFTHOOK_OUTPUT"

@@ -3,10 +3,10 @@ type: concept
 title: "lefthook self-update"
 source: "https://lefthook.dev/usage/commands/self-update/"
 path: /usage/commands/self-update/
-updated: 2026-12-14
+updated: 2026-12-15
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-14T07:10:31.427Z"
+  generated_at: "2026-12-15T10:31:04.442Z"
 ---
 ---
 title: "lefthook self-update"

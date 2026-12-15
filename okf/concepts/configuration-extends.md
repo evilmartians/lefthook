@@ -3,10 +3,10 @@ type: concept
 title: extends
 source: "https://lefthook.dev/configuration/extends/"
 path: /configuration/extends/
-updated: 2026-12-14
+updated: 2026-12-15
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-14T07:10:31.407Z"
+  generated_at: "2026-12-15T10:31:04.417Z"
 ---
 ---
 title: "extends"

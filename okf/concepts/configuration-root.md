@@ -3,10 +3,10 @@ type: concept
 title: root
 source: "https://lefthook.dev/configuration/root/"
 path: /configuration/root/
-updated: 2026-12-14
+updated: 2026-12-15
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-14T07:10:31.415Z"
+  generated_at: "2026-12-15T10:31:04.427Z"
 ---
 ---
 title: "root"

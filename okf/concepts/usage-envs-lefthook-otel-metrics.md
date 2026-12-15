@@ -3,10 +3,10 @@ type: concept
 title: LEFTHOOK_OTEL_METRICS
 source: "https://lefthook.dev/usage/envs/LEFTHOOK_OTEL_METRICS/"
 path: /usage/envs/LEFTHOOK_OTEL_METRICS/
-updated: 2026-12-14
+updated: 2026-12-15
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-14T07:10:31.430Z"
+  generated_at: "2026-12-15T10:31:04.445Z"
 ---
 ---
 title: "LEFTHOOK_OTEL_METRICS"
