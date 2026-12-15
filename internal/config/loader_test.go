@@ -935,6 +935,63 @@ post-commit:
 				},
 			},
 		},
+		"with primary-only settings in local config": {
+			files: map[string]string{
+				"lefthook-local.yml": `
+lefthook: custom-lefthook
+source_dir: custom-scripts
+pre-commit:
+  commands:
+    tests:
+      run: yarn test
+`,
+			},
+			result: &Config{
+				Lefthook:       "custom-lefthook",
+				SourceDir:      "custom-scripts",
+				SourceDirLocal: DefaultSourceDirLocal,
+				Hooks: map[string]*Hook{
+					"pre-commit": {
+						Name:     "pre-commit",
+						Parallel: false,
+						Commands: map[string]*Command{
+							"tests": {
+								Run: "yarn test",
+							},
+						},
+					},
+				},
+			},
+		},
+		"with extends in local config": {
+			files: map[string]string{
+				"lefthook-local.yml": `
+extends:
+  - extend.yml
+`,
+				"extend.yml": `
+pre-commit:
+  commands:
+    tests:
+      run: yarn test
+`,
+			},
+			result: &Config{
+				Extends:        []string{"extend.yml"},
+				SourceDir:      DefaultSourceDir,
+				SourceDirLocal: DefaultSourceDirLocal,
+				Hooks: map[string]*Hook{
+					"pre-commit": {
+						Name: "pre-commit",
+						Commands: map[string]*Command{
+							"tests": {
+								Run: "yarn test",
+							},
+						},
+					},
+				},
+			},
+		},
 		"with .lefthook-local.yml only": {
 			files: map[string]string{
 				".lefthook-local.yml": `
@@ -1257,6 +1314,49 @@ pre-commit:
 				},
 			},
 		},
+		"with remotes in local config": {
+			files: map[string]string{
+				"lefthook-local.yml": `
+remotes:
+  - git_url: https://github.com/evilmartians/lefthook
+    ref: v1.0.0
+    configs:
+      - ping.yml
+`,
+			},
+			remotes: []remote{
+				{
+					RemoteConfigPath: filepath.Join(root, ".git", "info", "lefthook-remotes", "lefthook-v1.0.0", "ping.yml"),
+					Content: `
+pre-commit:
+  commands:
+    ping:
+      run: echo pong
+`,
+				},
+			},
+			result: &Config{
+				SourceDir:      DefaultSourceDir,
+				SourceDirLocal: DefaultSourceDirLocal,
+				Remotes: []*Remote{
+					{
+						GitURL:  "https://github.com/evilmartians/lefthook",
+						Ref:     "v1.0.0",
+						Configs: []string{"ping.yml"},
+					},
+				},
+				Hooks: map[string]*Hook{
+					"pre-commit": {
+						Name: "pre-commit",
+						Commands: map[string]*Command{
+							"ping": {
+								Run: "echo pong",
+							},
+						},
+					},
+				},
+			},
+		},
 	} {
 		fs := afero.Afero{Fs: afero.NewMemMapFs()}
 		repo := gittest.NewRepositoryBuilder().Root(root).Fs(fs).Build()
@@ -1283,6 +1383,84 @@ pre-commit:
 			result, err := NewLoader(repo, loggertest.New()).Load()
 			assert.NoError(err)
 			assert.Equal(result, tt.result)
+		})
+	}
+}
+
+func TestLoader_Load(t *testing.T) {
+	root, err := filepath.Abs("src")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	const localConfig = `
+pre-commit:
+  setup:
+    - run: one
+  commands:
+    test:
+      run: only-once
+`
+
+	for name, tt := range map[string]struct {
+		files      map[string]string
+		override   string
+		wantRun    string
+		wantSetups int
+	}{
+		"distinct-file": {
+			files: map[string]string{
+				".config/lefthook-local.yml": "pre-commit:\n  commands:\n    test:\n      run: primary\n",
+				"lefthook-local.yml":         "pre-commit:\n  commands:\n    test:\n      run: secondary\n",
+			},
+			override: ".config/lefthook-local.yml",
+			wantRun:  "secondary",
+		},
+		"same-file": {
+			files:      map[string]string{"lefthook-local.yml": localConfig},
+			override:   "lefthook-local.yml",
+			wantRun:    "only-once",
+			wantSetups: 1,
+		},
+		"same-absolute-file": {
+			files:      map[string]string{".config/lefthook-local.yml": localConfig},
+			override:   filepath.Join(root, ".config", "lefthook-local.yml"),
+			wantRun:    "only-once",
+			wantSetups: 1,
+		},
+		"unclean-absolute-file": {
+			files:      map[string]string{"lefthook-local.yml": localConfig},
+			override:   root + "/./lefthook-local.yml",
+			wantRun:    "only-once",
+			wantSetups: 1,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			fs := afero.NewMemMapFs()
+			repo := gittest.NewRepositoryBuilder().Fs(fs).Root(root).Build()
+			for name, content := range tt.files {
+				path := filepath.Join(root, name)
+				if err := fs.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := afero.WriteFile(fs, path, []byte(content), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			t.Setenv("LEFTHOOK_CONFIG", tt.override)
+			got, err := NewLoader(repo, loggertest.New()).Load()
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			hook := got.Hooks["pre-commit"]
+			if hook.Commands["test"].Run != tt.wantRun {
+				t.Errorf("command run = %q, want %q", hook.Commands["test"].Run, tt.wantRun)
+			}
+			if len(hook.Setup) != tt.wantSetups {
+				t.Errorf("setup instructions = %d, want %d", len(hook.Setup), tt.wantSetups)
+			}
 		})
 	}
 }

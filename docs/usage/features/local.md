@@ -6,7 +6,7 @@ title: "Local config"
 
 You can extend and override options of your main configuration with `lefthook-local.yml`. Don't forget to add the file to `.gitignore`.
 
-You can also use `lefthook-local.yml` without a main config file. This is useful when you want to use lefthook locally without imposing it on your teammates.
+You can also use `lefthook-local.yml` without a main config file. This is useful when you want to use lefthook locally without imposing it on your teammates. In this case Lefthook uses the local config as the main one: its `extends` and `remotes` work as they do in `lefthook.yml`, and settings like `lefthook` and `source_dir` are applied. If `LEFTHOOK_CONFIG` points to a local config, it is loaded once.
 
 ```yml
 # lefthook.yml (committed into your repo)
