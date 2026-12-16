@@ -3,6 +3,7 @@ package git
 import (
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -308,6 +309,7 @@ func (r *Repo) AddFiles(files []string) error {
 // Changeset returns a map of files and their hashes that are different from the index.
 // The hash for a deleted file is "deleted", and "directory" for a directory
 // (including submodules and symlinks to directories, which git can't hash).
+// Other symlinks are compared by their target.
 func (r *Repo) Changeset() (map[string]string, error) {
 	changeset := make(map[string]string)
 	pathsToHash := make([]string, 0)
@@ -326,8 +328,13 @@ func (r *Repo) Changeset() (map[string]string, error) {
 			changeset[status.Path] = "directory"
 			continue
 		}
-		if isDir, _ := afero.IsDir(r.Fs, filepath.Join(r.Paths.Root, status.Path)); isDir {
+		path := filepath.Join(r.Paths.Root, status.Path)
+		if isDir, _ := afero.IsDir(r.Fs, path); isDir {
 			changeset[status.Path] = "directory"
+			continue
+		}
+		if target, ok := r.symlinkTarget(path); ok {
+			changeset[status.Path] = "symlink:" + target
 			continue
 		}
 
@@ -348,6 +355,31 @@ func (r *Repo) Changeset() (map[string]string, error) {
 	}
 
 	return changeset, nil
+}
+
+// symlinkTarget returns the target of a symlink. Git stores a symlink as its
+// target, and git hash-object fails on a dangling one.
+func (r *Repo) symlinkTarget(path string) (string, bool) {
+	lstater, ok := r.Fs.(afero.Lstater)
+	if !ok {
+		return "", false
+	}
+	reader, ok := r.Fs.(afero.LinkReader)
+	if !ok {
+		return "", false
+	}
+
+	info, lstatCalled, err := lstater.LstatIfPossible(path)
+	if err != nil || !lstatCalled || info.Mode()&os.ModeSymlink == 0 {
+		return "", false
+	}
+
+	target, err := reader.ReadlinkIfPossible(path)
+	if err != nil {
+		return "", false
+	}
+
+	return target, true
 }
 
 func (r *Repo) LocalHooksPath() string {
