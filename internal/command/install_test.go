@@ -549,13 +549,17 @@ func TestLefthook_addChecksumFile(t *testing.T) {
 		want     int64
 	}{
 		"main": {
-			files: map[string]int64{"lefthook.yml": 100, "lefthook-local.yml": 200}, want: 100,
+			files: map[string]int64{"lefthook.yml": 100, "lefthook-local.yml": 200},
+			want:  100,
 		},
 		"local-only": {
-			files: map[string]int64{"lefthook-local.yml": 200}, want: 200,
+			files: map[string]int64{"lefthook-local.yml": 200},
+			want:  200,
 		},
 		"override": {
-			files: map[string]int64{"lefthook.yml": 100, "custom.yml": 300}, override: "custom.yml", want: 300,
+			files:    map[string]int64{"lefthook.yml": 100, "custom.yml": 300},
+			override: "custom.yml",
+			want:     300,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -564,26 +568,32 @@ func TestLefthook_addChecksumFile(t *testing.T) {
 			fs := afero.NewMemMapFs()
 			repo := gittest.NewRepositoryBuilder().Root(root).Fs(fs).Build()
 			lefthook := &Lefthook{logger: loggertest.New(), fs: fs, repo: repo}
+
 			for name, timestamp := range tt.files {
 				path := filepath.Join(root, name)
 				if err := afero.WriteFile(fs, path, nil, 0o644); err != nil {
 					t.Fatal(err)
 				}
+
 				stamp := time.Unix(timestamp, 0)
 				if err := fs.Chtimes(path, stamp, stamp); err != nil {
 					t.Fatal(err)
 				}
 			}
+
 			if err := fs.MkdirAll(repo.Paths.Info, 0o755); err != nil {
 				t.Fatal(err)
 			}
+
 			if err := lefthook.addChecksumFile("abc", []string{"pre-commit"}); err != nil {
 				t.Fatal(err)
 			}
+
 			got, err := afero.ReadFile(fs, lefthook.checksumFilePath())
 			if err != nil {
 				t.Fatal(err)
 			}
+
 			want := fmt.Sprintf("abc %d pre-commit\n", tt.want)
 			if string(got) != want {
 				t.Errorf("checksum file = %q, want %q", got, want)
