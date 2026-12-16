@@ -1,0 +1,14 @@
+setup_git
+
+env LEFTHOOK_CONFIG=missing.yml
+! lefthook install
+cmp lefthook.yml original.yml
+
+-- lefthook.yml --
+pre-commit:
+  jobs:
+    - run: echo original
+-- original.yml --
+pre-commit:
+  jobs:
+    - run: echo original

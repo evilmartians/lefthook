@@ -29,7 +29,11 @@ func (l *Lefthook) CheckInstall(_ctx context.Context) error {
 }
 
 func (l *Lefthook) checkInstall() (installationStatus, error) {
-	if !l.configExists(l.repo.Paths.Root) {
+	exists, err := l.configExists(l.repo.Paths.Root)
+	if err != nil {
+		return notInstalled, err
+	}
+	if !exists {
 		return notInstalled, nil
 	}
 

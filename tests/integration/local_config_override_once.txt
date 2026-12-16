@@ -1,0 +1,12 @@
+setup_git
+
+env LEFTHOOK_CONFIG=lefthook-local.yml
+lefthook run pre-commit --force
+cmp count expected
+
+-- lefthook-local.yml --
+pre-commit:
+  jobs:
+    - run: echo once >> count
+-- expected --
+once

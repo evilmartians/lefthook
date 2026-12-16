@@ -1,7 +1,9 @@
 package command
 
 import (
+	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -537,6 +539,108 @@ func TestLefthook_configLastUpdateTimestamp(t *testing.T) {
 	}
 	if timestamp != selectedTime.Unix() {
 		t.Errorf("configLastUpdateTimestamp() = %d, want %d", timestamp, selectedTime.Unix())
+	}
+}
+
+func TestLefthook_addChecksumFile(t *testing.T) {
+	for name, tt := range map[string]struct {
+		files    map[string]int64
+		override string
+		want     int64
+	}{
+		"main": {
+			files: map[string]int64{"lefthook.yml": 100, "lefthook-local.yml": 200}, want: 100,
+		},
+		"local-only": {
+			files: map[string]int64{"lefthook-local.yml": 200}, want: 200,
+		},
+		"override": {
+			files: map[string]int64{"lefthook.yml": 100, "custom.yml": 300}, override: "custom.yml", want: 300,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("LEFTHOOK_CONFIG", tt.override)
+			root := t.TempDir()
+			fs := afero.NewMemMapFs()
+			repo := gittest.NewRepositoryBuilder().Root(root).Fs(fs).Build()
+			lefthook := &Lefthook{logger: loggertest.New(), fs: fs, repo: repo}
+			for name, timestamp := range tt.files {
+				path := filepath.Join(root, name)
+				if err := afero.WriteFile(fs, path, nil, 0o644); err != nil {
+					t.Fatal(err)
+				}
+				stamp := time.Unix(timestamp, 0)
+				if err := fs.Chtimes(path, stamp, stamp); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := fs.MkdirAll(repo.Paths.Info, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := lefthook.addChecksumFile("abc", []string{"pre-commit"}); err != nil {
+				t.Fatal(err)
+			}
+			got, err := afero.ReadFile(fs, lefthook.checksumFilePath())
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := fmt.Sprintf("abc %d pre-commit\n", tt.want)
+			if string(got) != want {
+				t.Errorf("checksum file = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+type configLookupErrorFS struct {
+	afero.Fs
+}
+
+func (fs configLookupErrorFS) Stat(_ string) (os.FileInfo, error) {
+	return nil, os.ErrPermission
+}
+
+func TestLefthook_readOrCreateConfigLookupError(t *testing.T) {
+	t.Setenv("LEFTHOOK_CONFIG", "")
+	root := t.TempDir()
+	memory := afero.NewMemMapFs()
+	path := filepath.Join(root, "lefthook.yml")
+	if err := afero.WriteFile(memory, path, []byte("original"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	fs := configLookupErrorFS{Fs: memory}
+	repo := gittest.NewRepositoryBuilder().Root(root).Fs(fs).Build()
+	lefthook := &Lefthook{logger: loggertest.New(), fs: fs, repo: repo}
+
+	if _, err := lefthook.readOrCreateConfig(); !errors.Is(err, os.ErrPermission) {
+		t.Errorf("readOrCreateConfig() error = %v, want %v", err, os.ErrPermission)
+	}
+	content, err := afero.ReadFile(memory, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(content) != "original" {
+		t.Errorf("config = %q, want original", content)
+	}
+}
+
+func TestLefthook_createConfigExisting(t *testing.T) {
+	root := t.TempDir()
+	fs := afero.NewMemMapFs()
+	path := filepath.Join(root, "lefthook.yml")
+	if err := afero.WriteFile(fs, path, []byte("original"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lefthook := &Lefthook{logger: loggertest.New(), fs: fs}
+	if err := lefthook.createConfig(root); !errors.Is(err, os.ErrExist) {
+		t.Errorf("createConfig() error = %v, want %v", err, os.ErrExist)
+	}
+	content, err := afero.ReadFile(fs, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(content) != "original" {
+		t.Errorf("config = %q, want original", content)
 	}
 }
 

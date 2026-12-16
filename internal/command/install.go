@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -101,9 +102,13 @@ func (l *Lefthook) installHooks(cfg *config.Config, hooks []string, args Install
 func (l *Lefthook) readOrCreateConfig() (*config.Config, error) {
 	l.logger.Debug("config dir: ", l.repo.Paths.Root)
 
-	if !l.configExists(l.repo.Paths.Root) {
+	exists, err := l.configExists(l.repo.Paths.Root)
+	if err != nil {
+		return nil, err
+	}
+	if !exists {
 		l.logger.Info("config not found, creating...")
-		if err := l.createConfig(l.repo.Paths.Root); err != nil {
+		if err = l.createConfig(l.repo.Paths.Root); err != nil {
 			return nil, err
 		}
 	}
@@ -111,20 +116,34 @@ func (l *Lefthook) readOrCreateConfig() (*config.Config, error) {
 	return l.LoadConfig()
 }
 
-func (l *Lefthook) configExists(path string) bool {
+func (l *Lefthook) configExists(path string) (bool, error) {
 	_, err := config.FindPrimary(l.fs, path)
-	return err == nil
+	if err == nil {
+		return true, nil
+	}
+	var notFound config.ConfigNotFoundError
+	if os.Getenv("LEFTHOOK_CONFIG") == "" && errors.As(err, &notFound) {
+		return false, nil
+	}
+	return false, err
 }
 
 func (l *Lefthook) createConfig(path string) error {
-	file := filepath.Join(path, config.DefaultConfigName)
-
-	err := afero.WriteFile(l.fs, file, templates.Config(), configFileMode)
+	path = filepath.Join(path, config.DefaultConfigName)
+	file, err := l.fs.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, configFileMode)
 	if err != nil {
-		return err
+		return fmt.Errorf("create config %s: %w", path, err)
+	}
+	content := templates.Config()
+	n, writeErr := file.Write(content)
+	if writeErr == nil && n < len(content) {
+		writeErr = io.ErrShortWrite
+	}
+	if err = errors.Join(writeErr, file.Close()); err != nil {
+		return fmt.Errorf("write config %s: %w", path, err)
 	}
 
-	l.logger.Info("added config: ", file)
+	l.logger.Info("added config: ", path)
 
 	return nil
 }
