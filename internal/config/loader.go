@@ -110,8 +110,7 @@ func FindPrimary(filesystem afero.Fs, root string) (string, error) {
 			return "", ConfigNotFoundError{fmt.Sprintf("Config file \"%s\" not found!", override)}
 		}
 
-		// Cleaned so findSecondaryLocal can compare paths.
-		return filepath.Clean(override), nil
+		return override, nil
 	}
 
 	if path, ok := findFirst(filesystem, root, MainConfigNames); ok {
