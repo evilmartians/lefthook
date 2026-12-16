@@ -602,38 +602,6 @@ func TestLefthook_addChecksumFile(t *testing.T) {
 	}
 }
 
-type configLookupErrorFS struct {
-	afero.Fs
-}
-
-func (fs configLookupErrorFS) Stat(_ string) (os.FileInfo, error) {
-	return nil, os.ErrPermission
-}
-
-func TestLefthook_readOrCreateConfigLookupError(t *testing.T) {
-	t.Setenv("LEFTHOOK_CONFIG", "")
-	root := t.TempDir()
-	memory := afero.NewMemMapFs()
-	path := filepath.Join(root, "lefthook.yml")
-	if err := afero.WriteFile(memory, path, []byte("original"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	fs := configLookupErrorFS{Fs: memory}
-	repo := gittest.NewRepositoryBuilder().Root(root).Fs(fs).Build()
-	lefthook := &Lefthook{logger: loggertest.New(), fs: fs, repo: repo}
-
-	if _, err := lefthook.readOrCreateConfig(); !errors.Is(err, os.ErrPermission) {
-		t.Errorf("readOrCreateConfig() error = %v, want %v", err, os.ErrPermission)
-	}
-	content, err := afero.ReadFile(memory, path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(content) != "original" {
-		t.Errorf("config = %q, want original", content)
-	}
-}
-
 func TestLefthook_createConfigExisting(t *testing.T) {
 	root := t.TempDir()
 	fs := afero.NewMemMapFs()

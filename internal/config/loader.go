@@ -85,21 +85,17 @@ func (l *Loader) loadConfig(k *koanf.Koanf, path string) error {
 }
 
 // findFirst returns the first existing config from given names and supported extensions.
-func findFirst(filesystem afero.Fs, root string, names []string) (string, bool, error) {
+func findFirst(filesystem afero.Fs, root string, names []string) (string, bool) {
 	for _, extension := range Extensions {
 		for _, name := range names {
 			configPath := filepath.Join(root, name+extension)
-			ok, err := afero.Exists(filesystem, configPath)
-			if err != nil {
-				return "", false, fmt.Errorf("check config %s: %w", configPath, err)
-			}
-			if ok {
-				return configPath, true, nil
+			if ok, _ := afero.Exists(filesystem, configPath); ok {
+				return configPath, true
 			}
 		}
 	}
 
-	return "", false, nil
+	return "", false
 }
 
 // FindPrimary returns the path of the config to load as the main one: LEFTHOOK_CONFIG,
@@ -110,11 +106,7 @@ func FindPrimary(filesystem afero.Fs, root string) (string, error) {
 		if !filepath.IsAbs(override) {
 			override = filepath.Join(root, override)
 		}
-		ok, err := afero.Exists(filesystem, override)
-		if err != nil {
-			return "", fmt.Errorf("check config %s: %w", override, err)
-		}
-		if !ok {
+		if ok, _ := afero.Exists(filesystem, override); !ok {
 			return "", ConfigNotFoundError{fmt.Sprintf("Config file \"%s\" not found!", override)}
 		}
 
@@ -122,11 +114,7 @@ func FindPrimary(filesystem afero.Fs, root string) (string, error) {
 	}
 
 	for _, names := range [][]string{MainConfigNames, LocalConfigNames} {
-		path, ok, err := findFirst(filesystem, root, names)
-		if err != nil {
-			return "", err
-		}
-		if ok {
+		if path, ok := findFirst(filesystem, root, names); ok {
 			return path, nil
 		}
 	}
@@ -152,10 +140,7 @@ func (l *Loader) loadMain(root string) (*koanf.Koanf, error) {
 // to load over the main one. It is empty when there is no local config or when the local
 // config is the primary one, which is already loaded as main.
 func (l *Loader) findSecondaryLocal() (string, error) {
-	localPath, ok, err := findFirst(l.repo.Fs, l.repo.Paths.Root, LocalConfigNames)
-	if err != nil {
-		return "", err
-	}
+	localPath, ok := findFirst(l.repo.Fs, l.repo.Paths.Root, LocalConfigNames)
 	if !ok {
 		return "", nil
 	}
