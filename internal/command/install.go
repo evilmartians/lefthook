@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -31,10 +32,7 @@ const (
 	remotesFolderMode = 0o755
 )
 
-var (
-	lefthookChecksumRegexp = regexp.MustCompile(`(\w+)\s+(\d+)(?:\s+([\w,-]+))?`)
-	errNoConfig            = errors.New("no lefthook config found")
-)
+var lefthookChecksumRegexp = regexp.MustCompile(`(\w+)\s+(\d+)(?:\s+([\w,-]+))?`)
 
 type InstallArgs struct {
 	Force          bool
@@ -104,9 +102,13 @@ func (l *Lefthook) installHooks(cfg *config.Config, hooks []string, args Install
 func (l *Lefthook) readOrCreateConfig() (*config.Config, error) {
 	l.logger.Debug("config dir: ", l.repo.Paths.Root)
 
-	if !l.configExists(l.repo.Paths.Root) {
+	exists, err := l.configExists(l.repo.Paths.Root)
+	if err != nil {
+		return nil, err
+	}
+	if !exists {
 		l.logger.Info("config not found, creating...")
-		if err := l.createConfig(l.repo.Paths.Root); err != nil {
+		if err = l.createConfig(l.repo.Paths.Root); err != nil {
 			return nil, err
 		}
 	}
@@ -114,44 +116,34 @@ func (l *Lefthook) readOrCreateConfig() (*config.Config, error) {
 	return l.LoadConfig()
 }
 
-func (l *Lefthook) configExists(path string) bool {
-	configPath, _ := l.findMainConfig(path)
-	return configPath != ""
-}
-
-func (l *Lefthook) findMainConfig(path string) (string, error) {
-	configOverride := os.Getenv("LEFTHOOK_CONFIG")
-	if len(configOverride) != 0 {
-		if !filepath.IsAbs(configOverride) {
-			configOverride = filepath.Join(path, configOverride)
-		}
-		if ok, _ := afero.Exists(l.fs, configOverride); !ok {
-			return "", fmt.Errorf("couldn't find config from LEFTHOOK_CONFIG: %s", configOverride)
-		}
-		return configOverride, nil
+func (l *Lefthook) configExists(path string) (bool, error) {
+	_, err := config.FindPrimary(l.fs, path)
+	if err == nil {
+		return true, nil
 	}
-
-	for _, name := range config.MainConfigNames {
-		for _, extension := range config.Extensions {
-			configPath := filepath.Join(path, name+extension)
-			if ok, _ := afero.Exists(l.fs, configPath); ok {
-				return configPath, nil
-			}
-		}
+	var notFound config.ConfigNotFoundError
+	if os.Getenv("LEFTHOOK_CONFIG") == "" && errors.As(err, &notFound) {
+		return false, nil
 	}
-
-	return "", errNoConfig
+	return false, err
 }
 
 func (l *Lefthook) createConfig(path string) error {
-	file := filepath.Join(path, config.DefaultConfigName)
-
-	err := afero.WriteFile(l.fs, file, templates.Config(), configFileMode)
+	path = filepath.Join(path, config.DefaultConfigName)
+	file, err := l.fs.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, configFileMode)
 	if err != nil {
-		return err
+		return fmt.Errorf("create config %s: %w", path, err)
+	}
+	content := templates.Config()
+	n, writeErr := file.Write(content)
+	if writeErr == nil && n < len(content) {
+		writeErr = io.ErrShortWrite
+	}
+	if err = errors.Join(writeErr, file.Close()); err != nil {
+		return fmt.Errorf("write config %s: %w", path, err)
 	}
 
-	l.logger.Info("added config: ", file)
+	l.logger.Info("added config: ", path)
 
 	return nil
 }
@@ -460,7 +452,7 @@ func (l *Lefthook) checkHooksSynchronized(cfg *config.Config) (bool, []string) {
 }
 
 func (l *Lefthook) configLastUpdateTimestamp() (int64, error) {
-	configPath, err := l.findMainConfig(l.repo.Paths.Root)
+	configPath, err := config.FindPrimary(l.fs, l.repo.Paths.Root)
 	if err != nil {
 		return 0, err
 	}

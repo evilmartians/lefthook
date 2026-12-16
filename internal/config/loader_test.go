@@ -935,6 +935,63 @@ post-commit:
 				},
 			},
 		},
+		"with primary-only settings in local config": {
+			files: map[string]string{
+				"lefthook-local.yml": `
+lefthook: custom-lefthook
+source_dir: custom-scripts
+pre-commit:
+  commands:
+    tests:
+      run: yarn test
+`,
+			},
+			result: &Config{
+				Lefthook:       "custom-lefthook",
+				SourceDir:      "custom-scripts",
+				SourceDirLocal: DefaultSourceDirLocal,
+				Hooks: map[string]*Hook{
+					"pre-commit": {
+						Name:     "pre-commit",
+						Parallel: false,
+						Commands: map[string]*Command{
+							"tests": {
+								Run: "yarn test",
+							},
+						},
+					},
+				},
+			},
+		},
+		"with extends in local config": {
+			files: map[string]string{
+				"lefthook-local.yml": `
+extends:
+  - extend.yml
+`,
+				"extend.yml": `
+pre-commit:
+  commands:
+    tests:
+      run: yarn test
+`,
+			},
+			result: &Config{
+				Extends:        []string{"extend.yml"},
+				SourceDir:      DefaultSourceDir,
+				SourceDirLocal: DefaultSourceDirLocal,
+				Hooks: map[string]*Hook{
+					"pre-commit": {
+						Name: "pre-commit",
+						Commands: map[string]*Command{
+							"tests": {
+								Run: "yarn test",
+							},
+						},
+					},
+				},
+			},
+		},
 		"with .lefthook-local.yml only": {
 			files: map[string]string{
 				".lefthook-local.yml": `
@@ -1251,6 +1308,49 @@ pre-commit:
 							"test.sh": {
 								Runner: "bash",
 								Skip:   []any{"merge"},
+							},
+						},
+					},
+				},
+			},
+		},
+		"with remotes in local config": {
+			files: map[string]string{
+				"lefthook-local.yml": `
+remotes:
+  - git_url: https://github.com/evilmartians/lefthook
+    ref: v1.0.0
+    configs:
+      - ping.yml
+`,
+			},
+			remotes: []remote{
+				{
+					RemoteConfigPath: filepath.Join(root, ".git", "info", "lefthook-remotes", "lefthook-v1.0.0", "ping.yml"),
+					Content: `
+pre-commit:
+  commands:
+    ping:
+      run: echo pong
+`,
+				},
+			},
+			result: &Config{
+				SourceDir:      DefaultSourceDir,
+				SourceDirLocal: DefaultSourceDirLocal,
+				Remotes: []*Remote{
+					{
+						GitURL:  "https://github.com/evilmartians/lefthook",
+						Ref:     "v1.0.0",
+						Configs: []string{"ping.yml"},
+					},
+				},
+				Hooks: map[string]*Hook{
+					"pre-commit": {
+						Name: "pre-commit",
+						Commands: map[string]*Command{
+							"ping": {
+								Run: "echo pong",
 							},
 						},
 					},

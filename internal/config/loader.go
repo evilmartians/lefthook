@@ -1,7 +1,6 @@
 package config
 
 import (
-	"errors"
 	"fmt"
 	"image/color"
 	"io/fs"
@@ -85,80 +84,89 @@ func (l *Loader) loadConfig(k *koanf.Koanf, path string) error {
 	return nil
 }
 
-// loadFirst loads the first existing config from given names and supported extensions.
-func (l *Loader) loadFirst(k *koanf.Koanf, root string, names []string) error {
+// findFirst returns the first existing config from given names and supported extensions.
+func findFirst(filesystem afero.Fs, root string, names []string) (string, bool) {
 	for _, extension := range Extensions {
 		for _, name := range names {
 			configPath := filepath.Join(root, name+extension)
-			if ok, _ := afero.Exists(l.repo.Fs, configPath); !ok {
-				continue
+			if ok, _ := afero.Exists(filesystem, configPath); ok {
+				return configPath, true
 			}
-
-			return l.loadConfig(k, configPath)
 		}
 	}
 
-	return ConfigNotFoundError{fmt.Sprintf("No config files with names %q have been found in \"%s\"", names, root)}
+	return "", false
 }
 
-// loadFirstMain loads the main config (e.g. lefthook.yml) or fallbacks to local config (e.g. lefthook-local.yml).
-func (l *Loader) loadFirstMain(k *koanf.Koanf, root string) error {
-	err := l.loadFirst(k, root, MainConfigNames)
-	if ok := errors.As(err, &ConfigNotFoundError{}); ok {
-		var hasLocalConfig bool
-	OUT:
-		for _, extension := range Extensions {
-			for _, name := range LocalConfigNames {
-				if ok, _ := afero.Exists(l.repo.Fs, filepath.Join(root, name+extension)); ok {
-					hasLocalConfig = true
-					break OUT
-				}
-			}
+// FindPrimary returns the primary config path:
+// - LEFTHOOK_CONFIG env value if specified
+// - main config (e.g. lefthook.yml)
+// - local config (e.g. lefthook-local.yml) if main is missing.
+func FindPrimary(filesystem afero.Fs, root string) (string, error) {
+	if override := os.Getenv("LEFTHOOK_CONFIG"); len(override) != 0 {
+		if !filepath.IsAbs(override) {
+			override = filepath.Join(root, override)
 		}
-		if !hasLocalConfig {
-			return err
+		if ok, _ := afero.Exists(filesystem, override); !ok {
+			return "", ConfigNotFoundError{fmt.Sprintf("Config file \"%s\" not found!", override)}
 		}
-	} else if err != nil {
-		return err
+
+		return override, nil
 	}
 
-	return nil
+	for _, names := range [][]string{MainConfigNames, LocalConfigNames} {
+		if path, ok := findFirst(filesystem, root, names); ok {
+			return path, nil
+		}
+	}
+
+	return "", ConfigNotFoundError{fmt.Sprintf("No config files with names %q have been found in \"%s\"", MainConfigNames, root)}
 }
 
 func (l *Loader) loadMain(root string) (*koanf.Koanf, error) {
+	path, err := FindPrimary(l.repo.Fs, root)
+	if err != nil {
+		return nil, err
+	}
+
 	main := koanf.New(".")
-
-	configOverridePath := os.Getenv("LEFTHOOK_CONFIG")
-	if len(configOverridePath) == 0 {
-		if err := l.loadFirstMain(main, root); err != nil {
-			return nil, err
-		}
-
-		return main, nil
-	}
-
-	if !filepath.IsAbs(configOverridePath) {
-		configOverridePath = filepath.Join(root, configOverridePath)
-	}
-	if ok, _ := afero.Exists(l.repo.Fs, configOverridePath); !ok {
-		return nil, ConfigNotFoundError{fmt.Sprintf("Config file \"%s\" not found!", configOverridePath)}
-	}
-
-	if err := l.loadConfig(main, configOverridePath); err != nil {
+	if err := l.loadConfig(main, path); err != nil {
 		return nil, err
 	}
 
 	return main, nil
 }
 
+// findSecondaryLocal returns the path of the optional local config (e.g. lefthook-local.yml)
+// to load over the main one. It is empty when there is no local config or when the local
+// config is the primary one, which is already loaded as main.
+func (l *Loader) findSecondaryLocal() (string, error) {
+	localPath, ok := findFirst(l.repo.Fs, l.repo.Paths.Root, LocalConfigNames)
+	if !ok {
+		return "", nil
+	}
+
+	primaryPath, err := FindPrimary(l.repo.Fs, l.repo.Paths.Root)
+	if err != nil {
+		return "", err
+	}
+	if localPath == primaryPath {
+		return "", nil
+	}
+
+	return localPath, nil
+}
+
 func (l *Loader) LoadSecondary(main *koanf.Koanf) (*koanf.Koanf, error) {
-	// Save `extends` and `remotes`
-	extends := main.Strings("extends")
 	var remotes []*Remote
 	if err := main.Unmarshal("remotes", &remotes); err != nil {
 		return nil, err
 	}
+	return l.loadSecondary(main, remotes)
+}
 
+func (l *Loader) loadSecondary(main *koanf.Koanf, remotes []*Remote) (*koanf.Koanf, error) {
+	extends := main.Strings("extends")
 	secondary := koanf.New(".")
 
 	// Load main `extends`
@@ -181,18 +189,22 @@ func (l *Loader) LoadSecondary(main *koanf.Koanf) (*koanf.Koanf, error) {
 	secondary.Delete("lefthook")
 
 	// Load optional local config (e.g. lefthook-local.yml)
-	var noLocal bool
-	if err := l.loadFirst(secondary, l.repo.Paths.Root, LocalConfigNames); err != nil {
-		if ok := errors.As(err, &ConfigNotFoundError{}); !ok {
-			return nil, err
-		}
-		noLocal = true
+	localPath, err := l.findSecondaryLocal()
+	if err != nil {
+		return nil, err
+	}
+	if localPath == "" {
+		return secondary, nil
+	}
+
+	if err = l.loadConfig(secondary, localPath); err != nil {
+		return nil, err
 	}
 
 	// Load local `extends`
 	localExtends := secondary.Strings("extends")
-	if !noLocal && !slices.Equal(extends, localExtends) {
-		if err := extend(secondary, l.repo.Fs, l.repo.Paths.Root, localExtends); err != nil {
+	if !slices.Equal(extends, localExtends) {
+		if err = extend(secondary, l.repo.Fs, l.repo.Paths.Root, localExtends); err != nil {
 			return nil, err
 		}
 	}
@@ -201,7 +213,7 @@ func (l *Loader) LoadSecondary(main *koanf.Koanf) (*koanf.Koanf, error) {
 }
 
 func (l *Loader) LoadKoanf() (*koanf.Koanf, *koanf.Koanf, error) {
-	// Load main lefthook.yml
+	// Load the primary config
 	main, err := l.loadMain(l.repo.Paths.Root)
 	if err != nil {
 		return nil, nil, err
@@ -214,6 +226,24 @@ func (l *Loader) LoadKoanf() (*koanf.Koanf, *koanf.Koanf, error) {
 	}
 
 	return main, secondary, nil
+}
+
+// Reload loads configs again using the resolved remote refs.
+func (l *Loader) Reload(remotes []*Remote) (*Config, error) {
+	main, err := l.loadMain(l.repo.Paths.Root)
+	if err != nil {
+		return nil, err
+	}
+	secondary, err := l.loadSecondary(main, remotes)
+	if err != nil {
+		return nil, err
+	}
+	cfg, err := l.Unmarshal(main, secondary)
+	if err != nil {
+		return nil, err
+	}
+	cfg.Remotes = remotes
+	return cfg, nil
 }
 
 // Load loads configs from the given directory with extensions.
