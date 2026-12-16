@@ -3,10 +3,10 @@ type: concept
 title: git_url
 source: "https://lefthook.dev/configuration/git_url/"
 path: /configuration/git_url/
-updated: 2026-12-15
+updated: 2026-12-16
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-15T10:31:04.420Z"
+  generated_at: "2026-12-16T15:32:32.345Z"
 ---
 ---
 title: "git_url"

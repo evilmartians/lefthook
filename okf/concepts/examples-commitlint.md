@@ -3,10 +3,10 @@ type: concept
 title: "Commitlint and commitzen"
 source: "https://lefthook.dev/examples/commitlint/"
 path: /examples/commitlint/
-updated: 2026-12-15
+updated: 2026-12-16
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-15T10:31:04.432Z"
+  generated_at: "2026-12-16T15:32:32.358Z"
 ---
 # Commitlint and commitzen
 

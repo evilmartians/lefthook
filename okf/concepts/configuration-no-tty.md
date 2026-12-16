@@ -3,10 +3,10 @@ type: concept
 title: no_tty
 source: "https://lefthook.dev/configuration/no_tty/"
 path: /configuration/no_tty/
-updated: 2026-12-15
+updated: 2026-12-16
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-15T10:31:04.423Z"
+  generated_at: "2026-12-16T15:32:32.349Z"
 ---
 ---
 title: "no_tty"

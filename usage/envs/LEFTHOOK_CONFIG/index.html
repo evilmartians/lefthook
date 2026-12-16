@@ -104,11 +104,11 @@
     
     
 
-    <link id="site-favicon" rel="icon" href="../../../assets/favicon.svg?v=mxok9rjo">
-    <link rel="stylesheet" href="../../../assets/css/docmd-main.css?v=mxok9rjo">
+    <link id="site-favicon" rel="icon" href="../../../assets/favicon.svg?v=mxqahawq">
+    <link rel="stylesheet" href="../../../assets/css/docmd-main.css?v=mxqahawq">
     
-    <link rel="stylesheet" href="../../../assets/css/docmd-highlight-light.css?v=mxok9rjo" id="hljs-light" >
-    <link rel="stylesheet" href="../../../assets/css/docmd-highlight-dark.css?v=mxok9rjo" id="hljs-dark" disabled>
+    <link rel="stylesheet" href="../../../assets/css/docmd-highlight-light.css?v=mxqahawq" id="hljs-light" >
+    <link rel="stylesheet" href="../../../assets/css/docmd-highlight-dark.css?v=mxqahawq" id="hljs-dark" disabled>
     
     
 <meta name="description" content="Lefthook documentation.">
@@ -125,11 +125,11 @@
 
 
 
-<link rel="stylesheet" href="../../../assets/css/docmd-git.css?v=mxok9rjo" >
-<link rel="stylesheet" href="../../../assets/css/docmd-openapi.css?v=mxok9rjo" >
+<link rel="stylesheet" href="../../../assets/css/docmd-git.css?v=mxqahawq" >
+<link rel="stylesheet" href="../../../assets/css/docmd-openapi.css?v=mxqahawq" >
 
     
-      <link rel="stylesheet" href="../../../assets/css/lefthook.css?v=mxok9rjo">
+      <link rel="stylesheet" href="../../../assets/css/lefthook.css?v=mxqahawq">
     
     
   </head>
@@ -2959,7 +2959,7 @@
             <div class="content-layout">
               <div class="main-content">
                 <div class="docmd-breadcrumbs-row">
-                  <div id="docmd-raw-markdown" data-content="---%0Atitle%3A%20%22LEFTHOOK_CONFIG%22%0A---%0A%0A%23%23%20%60LEFTHOOK_CONFIG%60%0A%0AOverride%20the%20main%20lefthook%20config%20with%20%60LEFTHOOK_CONFIG%3D~%2Fglobal_lefthook.yml%60.%20Note%3A%20local%20config%2C%20specified%20extends%2C%20and%20remotes%20will%20still%20be%20loaded.%0A" style="display: none;"></div>
+                  <div id="docmd-raw-markdown" data-content="---%0Atitle%3A%20%22LEFTHOOK_CONFIG%22%0A---%0A%0A%23%23%20%60LEFTHOOK_CONFIG%60%0A%0AOverride%20the%20main%20lefthook%20config%20with%20%60LEFTHOOK_CONFIG%3D~%2Fglobal_lefthook.yml%60.%20Local%20config%2C%20specified%20extends%2C%20and%20remotes%20will%20still%20be%20loaded.%20If%20the%20specified%20config%20does%20not%20exist%2C%20%60lefthook%20install%60%20returns%20an%20error%20and%20does%20not%20create%20a%20config.%0A" style="display: none;"></div>
                   
                     <nav aria-label="breadcrumb" class="docmd-breadcrumbs">
                       <ol>
@@ -3073,7 +3073,7 @@
                 </div>
                 
                 <h2 id="lefthookconfig" class="docmd-heading"><a href="#lefthookconfig" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a><code>LEFTHOOK_CONFIG</code></h2>
-<p>Override the main lefthook config with <code>LEFTHOOK_CONFIG=~/global_lefthook.yml</code>. Note: local config, specified extends, and remotes will still be loaded.</p>
+<p>Override the main lefthook config with <code>LEFTHOOK_CONFIG=~/global_lefthook.yml</code>. Local config, specified extends, and remotes will still be loaded. If the specified config does not exist, <code>lefthook install</code> returns an error and does not create a config.</p>
 
                 
               </div>
@@ -3088,29 +3088,29 @@
             <div class="page-footer-actions">
               
               
-                <span class="git-last-updated" data-timestamp="1797330646000">
+                <span class="git-last-updated" data-timestamp="1797435133000">
                   <svg class="git-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <polyline points="12 6 12 12 16 14"></polyline>
                   </svg>
                   <span class="git-label">Last updated:</span>
-                  <span class="git-time" data-timestamp="1797330646000"></span>
+                  <span class="git-time" data-timestamp="1797435133000"></span>
                   
                   <div class="git-commit-tooltip" role="tooltip">
                     <div class="git-tooltip-title">Recent commits</div>
                     <ul class="git-commit-list">
                       
                         <li class="git-commit-item">
-                          <div class="git-commit-avatar" title="Ville Skyttä">
+                          <div class="git-commit-avatar" title="Valentin Kiselev">
                             
-                              <img src="https://www.gravatar.com/avatar/408c72fcc8d8cbdad230ca3277c74bf2?d=mp&amp;s=64" alt="Ville Skyttä">
+                              <img src="https://www.gravatar.com/avatar/fce8c6aadd661388bd7629fef7f88f1c?d=mp&amp;s=64" alt="Valentin Kiselev">
                             
                           </div>
                           <div class="git-commit-details">
-                            <div class="git-commit-message" title="chore(golangci-lint): upgrade to 2.16.0 (#1717)">chore(golangci-lint): upgrade to 2.16...</div>
+                            <div class="git-commit-message" title="feat: support lefthook-local config without a primary config (#1719)">feat: support lefthook-local config w...</div>
                             <div class="git-commit-meta">
-                              <span class="git-commit-author">Ville Skyttä</span>
-                              <span class="git-commit-date" data-timestamp="1797330646000"></span>
+                              <span class="git-commit-author">Valentin Kiselev</span>
+                              <span class="git-commit-date" data-timestamp="1797435133000"></span>
                             </div>
                           </div>
                         </li>
@@ -3162,13 +3162,13 @@
         </div>
       </div>
       
-      <script src="../../../assets/js/docmd-main.js?v=mxok9rjo"></script>
+      <script src="../../../assets/js/docmd-main.js?v=mxqahawq"></script>
       
-      <script src="../../../assets/js/docmd-git.js?v=mxok9rjo"></script>
-      <script src="../../../assets/js/docmd-image-lightbox.js?v=mxok9rjo" ></script>
-<script src="../../../assets/js/vendor/minisearch.js?v=mxok9rjo" ></script>
-<script src="../../../assets/js/docmd-search.js?v=mxok9rjo" ></script>
-<script src="../../../assets/js/docmd-git.js?v=mxok9rjo" type="module"></script>
+      <script src="../../../assets/js/docmd-git.js?v=mxqahawq"></script>
+      <script src="../../../assets/js/docmd-image-lightbox.js?v=mxqahawq" ></script>
+<script src="../../../assets/js/vendor/minisearch.js?v=mxqahawq" ></script>
+<script src="../../../assets/js/docmd-search.js?v=mxqahawq" ></script>
+<script src="../../../assets/js/docmd-git.js?v=mxqahawq" type="module"></script>
 
   <!-- Search Modal (Injected by @docmd/plugin-search) -->
   <div id="docmd-search-modal" class="docmd-search-modal" style="display: none;" data-show-confidence="false" data-show-filters="true"

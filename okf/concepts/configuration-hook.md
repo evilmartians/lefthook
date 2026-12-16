@@ -3,10 +3,10 @@ type: concept
 title: Hook
 source: "https://lefthook.dev/configuration/Hook/"
 path: /configuration/Hook/
-updated: 2026-12-15
+updated: 2026-12-16
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-15T10:31:04.413Z"
+  generated_at: "2026-12-16T15:32:32.338Z"
 ---
 ---
 title: "Hook"

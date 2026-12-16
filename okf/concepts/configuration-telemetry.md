@@ -3,10 +3,10 @@ type: concept
 title: telemetry
 source: "https://lefthook.dev/configuration/telemetry/"
 path: /configuration/telemetry/
-updated: 2026-12-15
+updated: 2026-12-16
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-15T10:31:04.430Z"
+  generated_at: "2026-12-16T15:32:32.356Z"
 ---
 ---
 title: "telemetry"

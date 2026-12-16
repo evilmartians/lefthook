@@ -104,11 +104,11 @@
     
     
 
-    <link id="site-favicon" rel="icon" href="../../../assets/favicon.svg?v=mxok9rjo">
-    <link rel="stylesheet" href="../../../assets/css/docmd-main.css?v=mxok9rjo">
+    <link id="site-favicon" rel="icon" href="../../../assets/favicon.svg?v=mxqahawq">
+    <link rel="stylesheet" href="../../../assets/css/docmd-main.css?v=mxqahawq">
     
-    <link rel="stylesheet" href="../../../assets/css/docmd-highlight-light.css?v=mxok9rjo" id="hljs-light" >
-    <link rel="stylesheet" href="../../../assets/css/docmd-highlight-dark.css?v=mxok9rjo" id="hljs-dark" disabled>
+    <link rel="stylesheet" href="../../../assets/css/docmd-highlight-light.css?v=mxqahawq" id="hljs-light" >
+    <link rel="stylesheet" href="../../../assets/css/docmd-highlight-dark.css?v=mxqahawq" id="hljs-dark" disabled>
     
     
 <meta name="description" content="Lefthook documentation.">
@@ -125,11 +125,11 @@
 
 
 
-<link rel="stylesheet" href="../../../assets/css/docmd-git.css?v=mxok9rjo" >
-<link rel="stylesheet" href="../../../assets/css/docmd-openapi.css?v=mxok9rjo" >
+<link rel="stylesheet" href="../../../assets/css/docmd-git.css?v=mxqahawq" >
+<link rel="stylesheet" href="../../../assets/css/docmd-openapi.css?v=mxqahawq" >
 
     
-      <link rel="stylesheet" href="../../../assets/css/lefthook.css?v=mxok9rjo">
+      <link rel="stylesheet" href="../../../assets/css/lefthook.css?v=mxqahawq">
     
     
   </head>
@@ -2959,7 +2959,7 @@
             <div class="content-layout">
               <div class="main-content">
                 <div class="docmd-breadcrumbs-row">
-                  <div id="docmd-raw-markdown" data-content="---%0Atitle%3A%20%22Local%20config%22%0A---%0A%0A%23%20Local%20config%0A%0AYou%20can%20extend%20and%20override%20options%20of%20your%20main%20configuration%20with%20%60lefthook-local.yml%60.%20Don&#039;t%20forget%20to%20add%20the%20file%20to%20%60.gitignore%60.%0A%0AYou%20can%20also%20use%20%60lefthook-local.yml%60%20without%20a%20main%20config%20file.%20This%20is%20useful%20when%20you%20want%20to%20use%20lefthook%20locally%20without%20imposing%20it%20on%20your%20teammates.%0A%0A%60%60%60yml%0A%23%20lefthook.yml%20(committed%20into%20your%20repo)%0A%0Apre-commit%3A%0A%20%20jobs%3A%0A%20%20%20%20-%20name%3A%20linter%0A%20%20%20%20%20%20run%3A%20yarn%20lint%0A%20%20%20%20-%20name%3A%20tests%0A%20%20%20%20%20%20run%3A%20yarn%20test%0A%60%60%60%0A%0A%60%60%60yml%0A%23%20lefthook-local.yml%20(ignored%20by%20git)%0A%0Apre-commit%3A%0A%20%20jobs%3A%0A%20%20%20%20-%20name%3A%20tests%0A%20%20%20%20%20%20skip%3A%20true%20%23%20don&#039;t%20want%20to%20run%20tests%20on%20every%20commit%0A%20%20%20%20-%20name%3A%20linter%0A%20%20%20%20%20%20run%3A%20yarn%20lint%20%7Bstaged_files%7D%20%23%20lint%20only%20staged%20files%0A%60%60%60%0A" style="display: none;"></div>
+                  <div id="docmd-raw-markdown" data-content="---%0Atitle%3A%20%22Local%20config%22%0A---%0A%0A%23%20Local%20config%0A%0AYou%20can%20extend%20and%20override%20options%20of%20your%20main%20configuration%20with%20%60lefthook-local.yml%60.%20Don&#039;t%20forget%20to%20add%20the%20file%20to%20%60.gitignore%60.%0A%0AYou%20can%20also%20use%20%60lefthook-local.yml%60%20without%20a%20main%20config%20file.%20This%20is%20useful%20when%20you%20want%20to%20use%20lefthook%20locally%20without%20imposing%20it%20on%20your%20teammates.%20In%20this%20case%20Lefthook%20uses%20the%20local%20config%20as%20the%20main%20one%3A%20its%20%60extends%60%20and%20%60remotes%60%20work%20as%20they%20do%20in%20%60lefthook.yml%60%2C%20and%20settings%20like%20%60lefthook%60%20and%20%60source_dir%60%20are%20applied.%20If%20%60LEFTHOOK_CONFIG%60%20points%20to%20a%20local%20config%2C%20it%20is%20loaded%20once.%0A%0A%60%60%60yml%0A%23%20lefthook.yml%20(committed%20into%20your%20repo)%0A%0Apre-commit%3A%0A%20%20jobs%3A%0A%20%20%20%20-%20name%3A%20linter%0A%20%20%20%20%20%20run%3A%20yarn%20lint%0A%20%20%20%20-%20name%3A%20tests%0A%20%20%20%20%20%20run%3A%20yarn%20test%0A%60%60%60%0A%0A%60%60%60yml%0A%23%20lefthook-local.yml%20(ignored%20by%20git)%0A%0Apre-commit%3A%0A%20%20jobs%3A%0A%20%20%20%20-%20name%3A%20tests%0A%20%20%20%20%20%20skip%3A%20true%20%23%20don&#039;t%20want%20to%20run%20tests%20on%20every%20commit%0A%20%20%20%20-%20name%3A%20linter%0A%20%20%20%20%20%20run%3A%20yarn%20lint%20%7Bstaged_files%7D%20%23%20lint%20only%20staged%20files%0A%60%60%60%0A" style="display: none;"></div>
                   
                     <div class="docmd-breadcrumbs-spacer"></div>
                   
@@ -3014,7 +3014,7 @@
                 
                 <h1 id="local-config" class="docmd-heading"><a href="#local-config" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Local config</h1>
 <p>You can extend and override options of your main configuration with <code>lefthook-local.yml</code>. Don’t forget to add the file to <code>.gitignore</code>.</p>
-<p>You can also use <code>lefthook-local.yml</code> without a main config file. This is useful when you want to use lefthook locally without imposing it on your teammates.</p>
+<p>You can also use <code>lefthook-local.yml</code> without a main config file. This is useful when you want to use lefthook locally without imposing it on your teammates. In this case Lefthook uses the local config as the main one: its <code>extends</code> and <code>remotes</code> work as they do in <code>lefthook.yml</code>, and settings like <code>lefthook</code> and <code>source_dir</code> are applied. If <code>LEFTHOOK_CONFIG</code> points to a local config, it is loaded once.</p>
 <pre class="hljs"><code class="language-yml"><span class="hljs-comment"># lefthook.yml (committed into your repo)</span>
 
 pre<span class="hljs-punctuation">-</span>commit<span class="hljs-punctuation">:</span>
@@ -3047,29 +3047,29 @@ pre<span class="hljs-punctuation">-</span>commit<span class="hljs-punctuation">:
             <div class="page-footer-actions">
               
               
-                <span class="git-last-updated" data-timestamp="1797330646000">
+                <span class="git-last-updated" data-timestamp="1797435133000">
                   <svg class="git-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <polyline points="12 6 12 12 16 14"></polyline>
                   </svg>
                   <span class="git-label">Last updated:</span>
-                  <span class="git-time" data-timestamp="1797330646000"></span>
+                  <span class="git-time" data-timestamp="1797435133000"></span>
                   
                   <div class="git-commit-tooltip" role="tooltip">
                     <div class="git-tooltip-title">Recent commits</div>
                     <ul class="git-commit-list">
                       
                         <li class="git-commit-item">
-                          <div class="git-commit-avatar" title="Ville Skyttä">
+                          <div class="git-commit-avatar" title="Valentin Kiselev">
                             
-                              <img src="https://www.gravatar.com/avatar/408c72fcc8d8cbdad230ca3277c74bf2?d=mp&amp;s=64" alt="Ville Skyttä">
+                              <img src="https://www.gravatar.com/avatar/fce8c6aadd661388bd7629fef7f88f1c?d=mp&amp;s=64" alt="Valentin Kiselev">
                             
                           </div>
                           <div class="git-commit-details">
-                            <div class="git-commit-message" title="chore(golangci-lint): upgrade to 2.16.0 (#1717)">chore(golangci-lint): upgrade to 2.16...</div>
+                            <div class="git-commit-message" title="feat: support lefthook-local config without a primary config (#1719)">feat: support lefthook-local config w...</div>
                             <div class="git-commit-meta">
-                              <span class="git-commit-author">Ville Skyttä</span>
-                              <span class="git-commit-date" data-timestamp="1797330646000"></span>
+                              <span class="git-commit-author">Valentin Kiselev</span>
+                              <span class="git-commit-date" data-timestamp="1797435133000"></span>
                             </div>
                           </div>
                         </li>
@@ -3121,13 +3121,13 @@ pre<span class="hljs-punctuation">-</span>commit<span class="hljs-punctuation">:
         </div>
       </div>
       
-      <script src="../../../assets/js/docmd-main.js?v=mxok9rjo"></script>
+      <script src="../../../assets/js/docmd-main.js?v=mxqahawq"></script>
       
-      <script src="../../../assets/js/docmd-git.js?v=mxok9rjo"></script>
-      <script src="../../../assets/js/docmd-image-lightbox.js?v=mxok9rjo" ></script>
-<script src="../../../assets/js/vendor/minisearch.js?v=mxok9rjo" ></script>
-<script src="../../../assets/js/docmd-search.js?v=mxok9rjo" ></script>
-<script src="../../../assets/js/docmd-git.js?v=mxok9rjo" type="module"></script>
+      <script src="../../../assets/js/docmd-git.js?v=mxqahawq"></script>
+      <script src="../../../assets/js/docmd-image-lightbox.js?v=mxqahawq" ></script>
+<script src="../../../assets/js/vendor/minisearch.js?v=mxqahawq" ></script>
+<script src="../../../assets/js/docmd-search.js?v=mxqahawq" ></script>
+<script src="../../../assets/js/docmd-git.js?v=mxqahawq" type="module"></script>
 
   <!-- Search Modal (Injected by @docmd/plugin-search) -->
   <div id="docmd-search-modal" class="docmd-search-modal" style="display: none;" data-show-confidence="false" data-show-filters="true"
