@@ -98,9 +98,10 @@ func findFirst(filesystem afero.Fs, root string, names []string) (string, bool) 
 	return "", false
 }
 
-// FindPrimary returns the path of the config to load as the main one: LEFTHOOK_CONFIG,
-// the main config (e.g. lefthook.yml) or, to allow using lefthook with a local config only,
-// the local config (e.g. lefthook-local.yml).
+// FindPrimary returns the primary config path:
+// - LEFTHOOK_CONFIG env value if specified
+// - main config (e.g. lefthook.yml)
+// - local config (e.g. lefthook-local.yml) if main is missing.
 func FindPrimary(filesystem afero.Fs, root string) (string, error) {
 	if override := os.Getenv("LEFTHOOK_CONFIG"); len(override) != 0 {
 		if !filepath.IsAbs(override) {
