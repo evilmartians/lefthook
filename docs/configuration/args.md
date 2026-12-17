@@ -8,11 +8,11 @@ title: "args"
 Added in lefthook `2.0.5`
 :::
 
-Use `args` to append arguments to a command or script. You can override them in `lefthook-local.yml`.
+Use `args` to pass arguments to a script or append them to a `run` command under [`jobs`](./jobs.md). You can override `args` in `lefthook-local.yml`.
 
-By default, Lefthook forwards Git hook arguments to scripts. Setting `args` replaces those arguments. Commands receive Git hook arguments only when you request them. Use `{0}` for all arguments or `{1}` for just the first.
+Scripts receive Git hook arguments by default. A nonempty `args` value replaces them. Commands receive Git hook arguments only when you include them in `run` or `args`.
 
-See [supported templates](./run.md#run-supported-templates). The `{cmd}` template only works in `run` overrides.
+Use `{0}` for all Git hook arguments or `{1}` for the first. See [supported templates](./run.md#run-supported-templates). The `{cmd}` template only works in `run` overrides.
 
 #### Example
 

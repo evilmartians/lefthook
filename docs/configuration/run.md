@@ -20,6 +20,8 @@ You can use these templates in a job's `run` or [`args`](./args.md). You can als
 | `{1}`, `{2}`, … | Individual Git hook arguments, numbered from 1 |
 | `{lefthook_job_name}` | The name of the current job, command, or script |
 
+Lefthook rejects a `run` value that contains both `{staged_files}` and `{push_files}`.
+
 Lefthook shell-escapes each path and Git hook argument, so a value with spaces stays a single argument. You can use `{1}` without shell quotes. Lefthook removes surrounding quotes from `"{1}"` and `'{1}'`, just as it does for file templates.
 
 When overriding a job's `run`, use [`{cmd}`](#run-cmd) to include the original command. Lefthook replaces `{cmd}` when merging configurations.
