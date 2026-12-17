@@ -20,8 +20,12 @@ func TestBuildScript(t *testing.T) {
 	sourceDir := filepath.Join(root, ".lefthook")
 	scriptPath := filepath.Join(sourceDir, hookName, "echo.sh")
 	quotedScript := shellescape.Quote(scriptPath)
+	quoted := func(script string) string {
+		return shellescape.Quote(filepath.Join(sourceDir, hookName, script))
+	}
 
 	for name, tt := range map[string]struct {
+		script  string
 		runner  string
 		gitArgs []string
 		exec    string
@@ -50,13 +54,44 @@ func TestBuildScript(t *testing.T) {
 			gitArgs: []string{"it's"},
 			exec:    "sh " + quotedScript + ` 'it'"'"'s'`,
 		},
+		"powershell runs ps1 scripts as files": {
+			script:  "echo.ps1",
+			runner:  "powershell",
+			gitArgs: []string{".git/COMMIT_EDITMSG"},
+			exec:    "powershell -File " + quoted("echo.ps1") + " .git/COMMIT_EDITMSG",
+		},
+		"powershell.exe runs ps1 scripts as files": {
+			script: "echo.ps1",
+			runner: `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`,
+			exec:   `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -File ` + quoted("echo.ps1"),
+		},
+		"powershell with its own args is kept as is": {
+			script: "echo.ps1",
+			runner: "powershell -NoProfile -Command",
+			exec:   "powershell -NoProfile -Command " + quoted("echo.ps1"),
+		},
+		"powershell runs other scripts as before": {
+			script: "echo.bat",
+			runner: "powershell",
+			exec:   "powershell " + quoted("echo.bat"),
+		},
+		"pwsh is kept as is": {
+			script: "echo.ps1",
+			runner: "pwsh",
+			exec:   "pwsh " + quoted("echo.ps1"),
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			assert := assert.New(t)
 
+			script := tt.script
+			if script == "" {
+				script = "echo.sh"
+			}
+
 			fs := afero.NewMemMapFs()
 			assert.NoError(fs.MkdirAll(filepath.Dir(scriptPath), 0o755))
-			assert.NoError(afero.WriteFile(fs, scriptPath, []byte("#!/bin/sh\n"), 0o755))
+			assert.NoError(afero.WriteFile(fs, filepath.Join(sourceDir, hookName, script), []byte("#!/bin/sh\n"), 0o755))
 
 			repo := gittest.NewRepositoryBuilder().Root(root).Fs(fs).Build()
 			builder := NewBuilder(repo, loggertest.NewExecution(), BuilderOptions{
@@ -66,8 +101,8 @@ func TestBuildScript(t *testing.T) {
 			})
 
 			execs, files, err := builder.BuildCommands(&JobParams{
-				Name:   "echo.sh",
-				Script: "echo.sh",
+				Name:   script,
+				Script: script,
 				Runner: tt.runner,
 			})
 
