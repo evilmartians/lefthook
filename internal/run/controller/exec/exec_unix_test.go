@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"os"
 	osexec "os/exec"
 	"path/filepath"
 	"strings"
@@ -286,5 +287,30 @@ func TestExecute_ConcurrentOutputIsolation(t *testing.T) {
 			other := fmt.Sprintf("WORKER-%d", j)
 			assert.NotContains(t, output, other, "buffer %d should not contain %s output", i, other)
 		}
+	}
+}
+
+func TestCommandExecutor_Execute_lefthookEnv(t *testing.T) {
+	exe, err := lefthookBinary()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// The test binary is not named lefthook, so PATH is not changed.
+	// LEFTHOOK_BIN must be set even when PATH is stripped.
+	t.Setenv("PATH", "/usr/bin:/bin")
+	t.Setenv("LEFTHOOK_BIN", "")
+	if err := os.Unsetenv("LEFTHOOK_BIN"); err != nil {
+		t.Fatal(err)
+	}
+
+	var out bytes.Buffer
+	opts := Options{Root: t.TempDir(), Commands: []string{"echo $LEFTHOOK_BIN"}}
+	if err := commandExecutor().Execute(context.Background(), opts, nil, &out); err != nil {
+		t.Fatalf("Execute() error = %v", err)
+	}
+
+	if got := strings.TrimSpace(out.String()); got != exe {
+		t.Errorf("LEFTHOOK_BIN = %q, want %q", got, exe)
 	}
 }
