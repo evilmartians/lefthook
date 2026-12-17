@@ -6,17 +6,23 @@ title: "run"
 
 This is a mandatory option for a command, which specifies the actual command to be run using the `sh` shell.
 
-You can use files templates that will be substituted with the appropriate files on execution:
+#### Supported templates
 
-- `{files}` - custom [`files`](./files.md) command result.
-- `{staged_files}` - staged files which you try to commit.
-- `{push_files}` - files that are committed but not pushed.
-- `{all_files}` - all files tracked by git.
-- `{cmd}` - shorthand for the command from `lefthook.yml`.
-- `{0}` - shorthand for the single space-joint string of git hook arguments.
-- `{1}` - shorthand for the 1-st git hook argument (and so on for `{2}`, `{3}`, etc.)
-  Git arguments are shell-escaped, so an argument with spaces stays a single argument. You don't need to quote these shorthands: surrounding quotes (`"{1}"`, `'{1}'`) are dropped, same as for files.
-- `{lefthook_job_name}` - current job/command/script name
+You can use these templates in a job's `run` or [`args`](./args.md). You can also define [custom templates](./templates.md).
+
+| Template | Value |
+| --- | --- |
+| `{files}` | Paths returned by the [`files`](./files.md) command |
+| `{staged_files}` | Paths staged for commit, excluding deleted files |
+| `{push_files}` | Paths changed relative to the push target or remote default branch, falling back to files in `HEAD` |
+| `{all_files}` | Paths of tracked files present in the working tree |
+| `{0}` | All Git hook arguments, each passed separately |
+| `{1}`, `{2}`, … | Individual Git hook arguments, numbered from 1 |
+| `{lefthook_job_name}` | The name of the current job, command, or script |
+
+Lefthook shell-escapes each path and Git hook argument, so a value with spaces stays a single argument. You can use `{1}` without shell quotes. Lefthook removes surrounding quotes from `"{1}"` and `'{1}'`, just as it does for file templates.
+
+When overriding a job's `run`, use [`{cmd}`](#run-cmd) to include the original command. Lefthook replaces `{cmd}` when merging configurations.
 
 ::: callout info Note
 Command line length has a limit on every system. If your list of files is quite long, lefthook splits your files list to fit in the limit and runs few commands sequentially.
@@ -104,30 +110,24 @@ pre-commit:
 
 #### `{cmd}`
 
+To run tests in verbose mode locally, override the job with the same name in `lefthook-local.yml`. Quote the whole YAML value when it starts with `{`.
+
 ```yml
 # lefthook.yml
 
 pre-commit:
-  commands:
-    lint:
-      run: yarn lint
-  scripts:
-    "good_job.js":
-      runner: node
+  jobs:
+    - name: test
+      run: go test ./...
 ```
-
-You can wrap it in docker runner locally:
 
 ```yml
 # lefthook-local.yml
 
 pre-commit:
-  commands:
-    lint:
-      run: docker run -it --rm <container_id_or_name> {cmd}
-  scripts:
-    "good_job.js":
-      runner: docker run -it --rm <container_id_or_name> {cmd}
+  jobs:
+    - name: test
+      run: "{cmd} -v" # Runs go test ./... -v
 ```
 
 #### Git arguments
