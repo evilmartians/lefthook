@@ -849,6 +849,48 @@ remotes:
 				filepath.Join(root, ".git", "info", "lefthook-remotes", "lefthook-v2.0.1"),
 			},
 		},
+		{
+			name: "keeps the fetched ref with a hyphen when refetching fails",
+			config: `
+remotes:
+  - git_url: https://github.com/evilmartians/lefthook
+    ref: v2.0.0-beta
+    refetch: true
+`,
+			existingFiles: map[string]string{
+				filepath.Join(root, ".git", "info", "lefthook-remotes", "lefthook-v2.0.0--beta", ".git", "FETCH_HEAD"): "",
+			},
+			git: []cmdtest.Out{
+				{
+					Command: "git -C " + filepath.Join(root, ".git", "info", "lefthook-remotes", "lefthook-v2.0.0--beta") + " fetch --quiet --depth 1 origin -- v2.0.0-beta",
+					Err:     errors.New("could not resolve host: github.com"),
+				},
+			},
+			wantExist: []string{
+				filepath.Join(root, ".git", "info", "lefthook-remotes", "lefthook-v2.0.0--beta"),
+			},
+		},
+		{
+			name: "keeps the fetched ref with a slash when refetching fails",
+			config: `
+remotes:
+  - git_url: https://github.com/evilmartians/lefthook
+    ref: release/v2
+    refetch: true
+`,
+			existingFiles: map[string]string{
+				filepath.Join(root, ".git", "info", "lefthook-remotes", "lefthook-release-v2", ".git", "FETCH_HEAD"): "",
+			},
+			git: []cmdtest.Out{
+				{
+					Command: "git -C " + filepath.Join(root, ".git", "info", "lefthook-remotes", "lefthook-release-v2") + " fetch --quiet --depth 1 origin -- release/v2",
+					Err:     errors.New("could not resolve host: github.com"),
+				},
+			},
+			wantExist: []string{
+				filepath.Join(root, ".git", "info", "lefthook-remotes", "lefthook-release-v2"),
+			},
+		},
 	} {
 		fs := afero.NewMemMapFs()
 

@@ -83,3 +83,37 @@ func TestRemoteDirectoryName_distinctRefsDoNotCollide(t *testing.T) {
 		seen[result] = ref
 	}
 }
+
+func TestRemoteRefFromDirectoryName(t *testing.T) {
+	for name, tt := range map[string]struct {
+		suffix string
+		want   string
+	}{
+		"plain tag": {
+			suffix: "v1.0.0",
+			want:   "v1.0.0",
+		},
+		"tag containing a hyphen": {
+			suffix: "v1.0.0--beta",
+			want:   "v1.0.0-beta",
+		},
+		"ref containing a slash": {
+			suffix: "release-v2",
+			want:   "release/v2",
+		},
+		"ref containing a slash and a hyphen": {
+			suffix: "feat-a--b",
+			want:   "feat/a-b",
+		},
+		"ref containing multiple slashes": {
+			suffix: "release-2.0-rc1",
+			want:   "release/2.0/rc1",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if result := git.RemoteRefFromDirectoryName(tt.suffix); result != tt.want {
+				t.Errorf("RemoteRefFromDirectoryName(%v) = %v, want %v", tt.suffix, result, tt.want)
+			}
+		})
+	}
+}
