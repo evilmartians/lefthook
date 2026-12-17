@@ -25,6 +25,9 @@ type Paths struct {
 
 	// .git/info/ dir path
 	Info string
+
+	// Worktree is true when Git dir belongs to a linked worktree.
+	Worktree bool
 }
 
 func (w *Wrapper) Paths() (*Paths, error) {
@@ -40,9 +43,10 @@ func (w *Wrapper) Paths() (*Paths, error) {
 	w.cache.worktree = paths[3] != paths[4]
 
 	return &Paths{
-		Root:  paths[0],
-		Hooks: paths[1],
-		Info:  w.cache.infoPath,
-		Git:   w.cache.gitPath,
+		Root:     paths[0],
+		Hooks:    paths[1],
+		Info:     w.cache.infoPath,
+		Git:      w.cache.gitPath,
+		Worktree: w.cache.worktree,
 	}, nil
 }
