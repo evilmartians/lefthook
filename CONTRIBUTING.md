@@ -1,14 +1,20 @@
 # Contributing
 
-First off, thanks for taking the time to contribute! Feel free to make Pull Request with your changes.
+Thank you for taking the time to contribute.
 
-# Requirements
+## Bug fixes
 
-Go >= 1.27.0
+If you find a bug and know how to fix it, feel free to open a pull request directly.
 
-# Process
+## New features
 
-1. Fork repo
-2. git clone <forked_repo>
-3. Make changes
-4. Push your changes in <forked_repo>
+Before implementing a new feature, choose one of the following options:
+
+- [Open an issue](https://github.com/evilmartians/lefthook/issues/new?template=feature_request.md) with the `feature request` label to propose a specific feature.
+- [Start a discussion](https://github.com/evilmartians/lefthook/discussions/new?category=ideas) to share an idea or explore possible solutions.
+
+Discuss the proposed change with the maintainers before opening a pull request. This helps us agree on the requirements and avoid unnecessary work.
+
+## Review
+
+Maintainers review issues and pull requests approximately twice a week. If you need a faster response, feel free to ping the maintainers.
