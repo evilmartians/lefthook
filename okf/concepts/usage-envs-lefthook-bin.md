@@ -6,7 +6,7 @@ path: /usage/envs/LEFTHOOK_BIN/
 updated: 2026-12-17
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-17T09:22:11.230Z"
+  generated_at: "2026-12-17T12:16:59.195Z"
 ---
 ---
 title: "LEFTHOOK_BIN"
@@ -20,3 +20,5 @@ Useful for cases when:
 
 - lefthook is installed multiple ways, and you want to be explicit about which one is used (example: installed through homebrew, but also is in Gemfile but you are using a ruby version manager like rbenv that prepends it to the path)
 - debugging and/or developing lefthook
+
+Lefthook also sets `LEFTHOOK_BIN` for every job command to the path of the running binary, unless it is already set. In addition, if the binary is named `lefthook`, its directory is appended to `PATH` of the job command. This way, nested calls like `run: lefthook validate` work when Git runs a hook with a stripped `PATH`.

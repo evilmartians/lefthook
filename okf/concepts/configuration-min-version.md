@@ -6,7 +6,7 @@ path: /configuration/min_version/
 updated: 2026-12-17
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-17T09:22:11.205Z"
+  generated_at: "2026-12-17T12:16:59.177Z"
 ---
 ---
 title: "min_version"
