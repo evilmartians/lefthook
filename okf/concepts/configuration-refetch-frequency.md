@@ -3,10 +3,10 @@ type: concept
 title: refetch_frequency
 source: "https://lefthook.dev/configuration/refetch_frequency/"
 path: /configuration/refetch_frequency/
-updated: 2026-12-16
+updated: 2026-12-17
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-16T15:32:32.352Z"
+  generated_at: "2026-12-17T09:22:11.209Z"
 ---
 ---
 title: "refetch_frequency"

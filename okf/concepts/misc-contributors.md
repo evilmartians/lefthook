@@ -3,10 +3,10 @@ type: concept
 title: Contributors
 source: "https://lefthook.dev/misc/contributors/"
 path: /misc/contributors/
-updated: 2026-12-16
+updated: 2026-12-17
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-16T15:32:32.368Z"
+  generated_at: "2026-12-17T09:22:11.225Z"
 ---
 # Contributors
 

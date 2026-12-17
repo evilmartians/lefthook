@@ -3,10 +3,10 @@ type: concept
 title: LEFTHOOK_CONFIG
 source: "https://lefthook.dev/usage/envs/LEFTHOOK_CONFIG/"
 path: /usage/envs/LEFTHOOK_CONFIG/
-updated: 2026-12-16
+updated: 2026-12-17
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-16T15:32:32.372Z"
+  generated_at: "2026-12-17T09:22:11.231Z"
 ---
 ---
 title: "LEFTHOOK_CONFIG"
