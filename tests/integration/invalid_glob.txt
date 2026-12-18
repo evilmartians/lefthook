@@ -1,0 +1,24 @@
+setup_git
+
+git add -A
+! lefthook run pre-commit
+stdout 'invalid glob pattern "\[invalid"'
+stdout 'invalid exclude glob pattern "\[invalid"'
+stdout 'invalid ref glob pattern "\[invalid"'
+! stderr 'panic:'
+
+-- file.txt --
+hello
+-- lefthook.yml --
+pre-commit:
+  jobs:
+    - name: bad-glob
+      glob: "[invalid"
+      run: echo {staged_files}
+    - name: bad-exclude
+      exclude: "[invalid"
+      run: echo {staged_files}
+    - name: bad-ref
+      only:
+        - ref: "[invalid"
+      run: echo ok
