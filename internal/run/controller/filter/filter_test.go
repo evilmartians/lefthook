@@ -35,6 +35,7 @@ func TestByGlob(t *testing.T) {
 		source, result []string
 		glob           []string
 		globMatcher    string
+		wantErr        bool
 	}{
 		{
 			source:      []string{"folder/subfolder/0.rb", "1.txt", "2.RB", "3.rbs"},
@@ -72,9 +73,26 @@ func TestByGlob(t *testing.T) {
 			globMatcher: "",
 			result:      []string{"a.rb", "b.rb"},
 		},
+		{
+			source:      []string{"a.rb", "b.txt"},
+			glob:        []string{"[invalid"},
+			globMatcher: "",
+			wantErr:     true,
+		},
+		{
+			source:      []string{"a.rb", "b.txt"},
+			glob:        []string{"[invalid", "*.rb"},
+			globMatcher: "",
+			wantErr:     true,
+		},
 	} {
 		t.Run(fmt.Sprintf("%d:", i), func(t *testing.T) {
-			res := byGlob(tt.source, tt.glob, tt.globMatcher)
+			res, err := byGlob(tt.source, tt.glob, tt.globMatcher)
+			if tt.wantErr {
+				assert.Error(t, err)
+				return
+			}
+			assert.NoError(t, err)
 			if !slicesEqual(res, tt.result) {
 				t.Errorf("expected %v to be equal to %v", res, tt.result)
 			}
@@ -87,6 +105,7 @@ func TestByGlobDoublestar(t *testing.T) {
 		source, result []string
 		glob           []string
 		globMatcher    string
+		wantErr        bool
 	}{
 		{
 			source:      []string{"0.rb", "folder/1.rb", "folder/subfolder/2.rb"},
@@ -124,9 +143,20 @@ func TestByGlobDoublestar(t *testing.T) {
 			globMatcher: "doublestar",
 			result:      []string{"a.rb", "b.rb"},
 		},
+		{
+			source:      []string{"a.rb", "b.txt"},
+			glob:        []string{"[invalid"},
+			globMatcher: "doublestar",
+			wantErr:     true,
+		},
 	} {
 		t.Run(fmt.Sprintf("doublestar-%d:", i), func(t *testing.T) {
-			res := byGlob(tt.source, tt.glob, tt.globMatcher)
+			res, err := byGlob(tt.source, tt.glob, tt.globMatcher)
+			if tt.wantErr {
+				assert.Error(t, err)
+				return
+			}
+			assert.NoError(t, err)
 			if !slicesEqual(res, tt.result) {
 				t.Errorf("expected %v to be equal to %v", res, tt.result)
 			}
@@ -139,6 +169,7 @@ func TestByExclude(t *testing.T) {
 		source, result []string
 		exclude        []string
 		globMatcher    string
+		wantErr        bool
 	}{
 		{
 			source:      []string{"folder/subfolder/0.rb", "1.txt", "2.RB", "3.rb"},
@@ -152,9 +183,20 @@ func TestByExclude(t *testing.T) {
 			globMatcher: "",
 			result:      []string{"f.c"},
 		},
+		{
+			source:      []string{"f.a", "f.b"},
+			exclude:     []string{"[invalid", "*.a"},
+			globMatcher: "",
+			wantErr:     true,
+		},
 	} {
 		t.Run(fmt.Sprintf("%d:", i), func(t *testing.T) {
-			res := byExclude(tt.source, tt.exclude, tt.globMatcher)
+			res, err := byExclude(tt.source, tt.exclude, tt.globMatcher)
+			if tt.wantErr {
+				assert.Error(t, err)
+				return
+			}
+			assert.NoError(t, err)
 			if !slicesEqual(res, tt.result) {
 				t.Errorf("expected %v to be equal to %v", res, tt.result)
 			}
@@ -167,6 +209,7 @@ func TestByExcludeDoublestar(t *testing.T) {
 		source, result []string
 		exclude        []string
 		globMatcher    string
+		wantErr        bool
 	}{
 		{
 			source:      []string{"0.rb", "folder/1.rb", "folder/subfolder/2.rb", "test.js"},
@@ -192,9 +235,20 @@ func TestByExcludeDoublestar(t *testing.T) {
 			globMatcher: "doublestar",
 			result:      []string{},
 		},
+		{
+			source:      []string{"a.go", "src/b.go"},
+			exclude:     []string{"[invalid"},
+			globMatcher: "doublestar",
+			wantErr:     true,
+		},
 	} {
 		t.Run(fmt.Sprintf("doublestar-%d:", i), func(t *testing.T) {
-			res := byExclude(tt.source, tt.exclude, tt.globMatcher)
+			res, err := byExclude(tt.source, tt.exclude, tt.globMatcher)
+			if tt.wantErr {
+				assert.Error(t, err)
+				return
+			}
+			assert.NoError(t, err)
 			if !slicesEqual(res, tt.result) {
 				t.Errorf("expected %v to be equal to %v", res, tt.result)
 			}

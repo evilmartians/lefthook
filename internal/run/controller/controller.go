@@ -69,7 +69,9 @@ func NewController(repo *git.Repo, logger *logger.ExecutionLogger) *Controller {
 func (c *Controller) RunHook(ctx context.Context, opts Options, hook *config.Hook) ([]result.Result, error) {
 	results := make([]result.Result, 0, len(hook.Jobs))
 
-	if c.skipChecker.Check(c.git.State, hook.Skip, hook.Only) {
+	if skip, err := c.skipChecker.Check(c.git.State, hook.Skip, hook.Only); err != nil {
+		return results, err
+	} else if skip {
 		// Not a good UI here, need to reconsider logging the skipping of the whole hook
 		results = append(results, result.Skip(hook.Name, "hook setting").WithJobs(nil))
 		return results, nil

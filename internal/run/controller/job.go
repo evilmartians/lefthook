@@ -49,31 +49,35 @@ func (c *Controller) runJob(ctx context.Context, scope *scope, id string, job *c
 		return c.runSingleJob(ctx, scope, id, job)
 	}
 
-	if job.Group != nil {
-		extendedScope := scope.extend(job)
-		groupName := utils.FirstNonBlank(job.Name, "group #"+id)
-
-		if reason := c.skipReason(extendedScope, job, groupName); len(reason) > 0 {
-			return result.Skip(groupName, reason).WithJobs(nil)
-		}
-
-		extendedScope.names = slices.Concat(extendedScope.names, []string{groupName})
-
-		if len(job.Group.Jobs) == 0 {
-			return result.Failure(groupName, emptyGroupError, 0).WithJobs(nil)
-		}
-
-		var results []result.Result
-		if job.Group.Parallel {
-			results = c.concurrently(ctx, extendedScope, job.Group.Jobs)
-		} else {
-			results = c.sequentially(ctx, extendedScope, job.Group.Jobs, job.Group.Piped)
-		}
-
-		return result.Group(groupName, results, time.Since(startTime))
+	if job.Group == nil {
+		return result.Failure(job.PrintableName(id), invalidJobError, time.Since(startTime))
 	}
 
-	return result.Failure(job.PrintableName(id), invalidJobError, time.Since(startTime))
+	extendedScope := scope.extend(job)
+	groupName := utils.FirstNonBlank(job.Name, "group #"+id)
+
+	reason, err := c.skipReason(extendedScope, job, groupName)
+	if err != nil {
+		return result.Failure(groupName, err.Error(), time.Since(startTime)).WithJobs(nil)
+	}
+	if len(reason) > 0 {
+		return result.Skip(groupName, reason).WithJobs(nil)
+	}
+
+	extendedScope.names = slices.Concat(extendedScope.names, []string{groupName})
+
+	if len(job.Group.Jobs) == 0 {
+		return result.Failure(groupName, emptyGroupError, 0).WithJobs(nil)
+	}
+
+	var results []result.Result
+	if job.Group.Parallel {
+		results = c.concurrently(ctx, extendedScope, job.Group.Jobs)
+	} else {
+		results = c.sequentially(ctx, extendedScope, job.Group.Jobs, job.Group.Piped)
+	}
+
+	return result.Group(groupName, results, time.Since(startTime))
 }
 
 func (c *Controller) runSingleJob(ctx context.Context, scope *scope, id string, job *config.Job) result.Result {
@@ -83,7 +87,11 @@ func (c *Controller) runSingleJob(ctx context.Context, scope *scope, id string, 
 	scope = scope.extend(job)
 	logName := strings.Join(slices.Concat(scope.names, []string{name}), " › ")
 
-	if reason := c.skipReason(scope, job, name); len(reason) > 0 {
+	reason, err := c.skipReason(scope, job, name)
+	if err != nil {
+		return result.Failure(name, err.Error(), time.Since(startTime))
+	}
+	if len(reason) > 0 {
 		return result.Skip(name, reason)
 	}
 
@@ -145,33 +153,38 @@ func (c *Controller) runSingleJob(ctx context.Context, scope *scope, id string, 
 		return result.Failure(name, job.FailText, executionTime)
 	}
 
-	if config.HookUsesStagedFiles(scope.hookName) && job.StageFixed && !scope.opts.NoStageFixed {
-		if len(files) == 0 {
-			var err error
-			files, err = c.git.StagedFiles()
-			if err != nil {
-				c.logger.Warn("Couldn't stage fixed files:", err)
-				return result.Success(name, executionTime)
-			}
-
-			files = filter.New(c.git.Fs, c.logger, filter.Params{
-				RepoRoot:     c.git.Paths.Root,
-				Glob:         scope.glob,
-				Root:         scope.root,
-				ExcludeFiles: scope.excludeFiles,
-				FileTypes:    scope.fileTypes,
-				GlobMatcher:  scope.opts.GlobMatcher,
-			}).Apply(files)
-		}
-
-		if len(scope.root) > 0 {
-			for i, file := range files {
-				files[i] = filepath.Join(scope.root, file)
-			}
-		}
-
-		c.addStagedFiles(files)
+	if !config.HookUsesStagedFiles(scope.hookName) || !job.StageFixed || scope.opts.NoStageFixed {
+		return result.Success(name, executionTime)
 	}
+
+	if len(files) == 0 {
+		var err error
+		files, err = c.git.StagedFiles()
+		if err != nil {
+			c.logger.Warn("Couldn't stage fixed files:", err)
+			return result.Success(name, executionTime)
+		}
+
+		files, err = filter.New(c.git.Fs, c.logger, filter.Params{
+			RepoRoot:     c.git.Paths.Root,
+			Glob:         scope.glob,
+			Root:         scope.root,
+			ExcludeFiles: scope.excludeFiles,
+			FileTypes:    scope.fileTypes,
+			GlobMatcher:  scope.opts.GlobMatcher,
+		}).Apply(files)
+		if err != nil {
+			return result.Failure(name, err.Error(), executionTime)
+		}
+	}
+
+	if len(scope.root) > 0 {
+		for i, file := range files {
+			files[i] = filepath.Join(scope.root, file)
+		}
+	}
+
+	c.addStagedFiles(files)
 
 	return result.Success(name, executionTime)
 }
@@ -180,18 +193,22 @@ func (c *Controller) addStagedFiles(files []string) {
 	c.filesToStage.Add(files)
 }
 
-func (c *Controller) skipReason(scope *scope, job *config.Job, name string) string {
-	if c.skipChecker.Check(c.git.State, job.Skip, job.Only) {
-		return "by condition"
+func (c *Controller) skipReason(scope *scope, job *config.Job, name string) (string, error) {
+	skip, err := c.skipChecker.Check(c.git.State, job.Skip, job.Only)
+	if err != nil {
+		return "", err
+	}
+	if skip {
+		return "by condition", nil
 	}
 
 	if utils.Intersect(scope.excludeTags, scope.tags) {
-		return "tags"
+		return "tags", nil
 	}
 
 	if utils.Intersect(scope.excludeTags, []string{name}) {
-		return "name"
+		return "name", nil
 	}
 
-	return ""
+	return "", nil
 }
