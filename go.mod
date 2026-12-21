@@ -33,7 +33,7 @@ require (
 	github.com/spf13/afero v1.16.1
 	github.com/stretchr/testify v1.12.1
 	github.com/tidwall/jsonc v0.3.4
-	github.com/urfave/cli/v3 v3.14.0
+	github.com/urfave/cli/v3 v3.15.2
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/mod v0.44.0
 )
