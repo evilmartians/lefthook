@@ -564,7 +564,10 @@ func (k koanfProvider) ReadBytes() ([]byte, error) {
 //
 // `jobs` settings get overwritten by name or get appended to the end.
 // `setup` always get prepended.
+// `{cmd}` in `commands` is replaced with the command being overwritten.
 func mergeHooks(src, dest map[string]any) error {
+	replaceCommandsCMD(src, dest)
+
 	srcJobs := extractHookSlices(src, "jobs")
 	destJobs := extractHookSlices(dest, "jobs")
 	srcSetup := extractHookSlices(src, "setup")
@@ -618,6 +621,50 @@ func mergeHooks(src, dest map[string]any) error {
 	}
 
 	return nil
+}
+
+// replaceCommandsCMD replaces {cmd} in the `run` of src commands with the `run` of
+// the dest command of the same name, so the original command is not lost when src overwrites dest.
+func replaceCommandsCMD(src, dest map[string]any) {
+	for hookName, maybeSrcHook := range src {
+		srcHook, ok := maybeSrcHook.(map[string]any)
+		if !ok {
+			continue
+		}
+		destHook, ok := dest[hookName].(map[string]any)
+		if !ok {
+			continue
+		}
+		srcCommands, ok := srcHook["commands"].(map[string]any)
+		if !ok {
+			continue
+		}
+		destCommands, ok := destHook["commands"].(map[string]any)
+		if !ok {
+			continue
+		}
+
+		for cmdName, maybeSrcCommand := range srcCommands {
+			srcCommand, ok := maybeSrcCommand.(map[string]any)
+			if !ok {
+				continue
+			}
+			destCommand, ok := destCommands[cmdName].(map[string]any)
+			if !ok {
+				continue
+			}
+			srcRun, ok := srcCommand["run"].(string)
+			if !ok {
+				continue
+			}
+			destRun, ok := destCommand["run"].(string)
+			if !ok {
+				continue
+			}
+
+			srcCommand["run"] = strings.ReplaceAll(srcRun, CMD, destRun)
+		}
+	}
 }
 
 // anySlice extracts a []any value from a string-keyed map, returning nil if absent or wrong type.
