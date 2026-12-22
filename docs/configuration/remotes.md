@@ -6,7 +6,7 @@ title: "remotes"
 
 You can provide multiple remote configs if you want to share yours lefthook configurations across many projects. Lefthook will automatically download and merge configurations into your local `lefthook.yml`.
 
-You can use [`extends`](./extends.md) but the paths must be relative to the remote repository root.
+You can use [`extends`](./extends.md) but the paths must be relative to the remote repository root. Each file in `configs` applies its own `extends` once; a later file does not inherit `extends` from an earlier one in the same remote.
 
 If you provide [`scripts`](./scripts.md) in a remote config file, the [script `source_dir`](./source_dir.md) must also be in the **root of the remote repository**.
 

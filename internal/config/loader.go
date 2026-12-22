@@ -348,6 +348,12 @@ func (l *Loader) loadRemotes(k *koanf.Koanf, remotes []*Remote) error {
 			if err := extend(k, l.repo.Fs, filepath.Dir(configPath), extends); err != nil {
 				return err
 			}
+
+			// extends stays on this shared koanf. Clear it before the next
+			// config, or that file merges the previous extends again.
+			if err := k.Set("extends", []string(nil)); err != nil {
+				return err
+			}
 		}
 
 		// Reset extends to omit issues when extending with remote extends.
