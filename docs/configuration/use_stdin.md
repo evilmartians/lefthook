@@ -5,10 +5,14 @@ title: "use_stdin"
 # `use_stdin`
 
 ::: callout info Note
-If many commands or scripts have `use_stdin: true`, each of them receives the full data from stdin.
+Each command or script with `use_stdin: true` receives the full stdin data independently. For `pre-push` hooks invoked by Git, this contains the ref-update lines.
 :::
 
 Pass the stdin from the OS to the command/script.
+
+A `pre-push` command that reads refs directly can omit file templates and file
+filters to receive deletion-only pushes too. See [`run`](./run.md) for file-based
+skipping.
 
 #### Example
 
