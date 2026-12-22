@@ -69,11 +69,16 @@ func (c Cmd) cmd(cmd []string) (string, error) {
 	return out, nil
 }
 
+// batches splits the arguments into chunks to match the OS limits.
+func (c Cmd) batches(cmdLen int, args []string) [][]string {
+	return batchByLength(args, c.maxCmdLen-cmdLen)
+}
+
 // batchedCmd runs the command with any number of appended arguments batched in chunks to match the OS limits.
 func (c Cmd) batchedCmd(cmd []string, args []string) (string, error) {
 	result := strings.Builder{}
 
-	argsBatched := batchByLength(args, c.maxCmdLen-len(cmd))
+	argsBatched := c.batches(len(cmd), args)
 	for i, batch := range argsBatched {
 		out, err := c.cmd(append(cmd, batch...))
 		if err != nil {
