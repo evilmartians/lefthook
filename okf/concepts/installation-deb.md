@@ -3,10 +3,10 @@ type: concept
 title: Debian-based
 source: "https://lefthook.dev/installation/deb/"
 path: /installation/deb/
-updated: 2026-12-17
+updated: 2026-12-22
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-17T12:16:59.187Z"
+  generated_at: "2026-12-22T08:52:22.685Z"
 ---
 ---
 title: "Debian-based"

@@ -3,10 +3,10 @@ type: concept
 title: min_version
 source: "https://lefthook.dev/configuration/min_version/"
 path: /configuration/min_version/
-updated: 2026-12-17
+updated: 2026-12-22
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-17T12:16:59.177Z"
+  generated_at: "2026-12-22T08:52:22.672Z"
 ---
 ---
 title: "min_version"

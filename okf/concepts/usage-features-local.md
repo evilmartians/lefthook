@@ -3,10 +3,10 @@ type: concept
 title: "Local config"
 source: "https://lefthook.dev/usage/features/local/"
 path: /usage/features/local/
-updated: 2026-12-17
+updated: 2026-12-22
 okf:
   generated_by: "@docmd/plugin-okf"
-  generated_at: "2026-12-17T12:16:59.198Z"
+  generated_at: "2026-12-22T08:52:22.693Z"
 ---
 ---
 title: "Local config"
