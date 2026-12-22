@@ -8,7 +8,7 @@ title: "templates"
 Added in lefthook `1.10.8`
 :::
 
-Provide custom replacement for templates in `run` values.
+Define custom templates for [`run`](./run.md) and [`args`](./args.md). For built-in values such as `{staged_files}`, see [supported templates](./run.md#run-supported-templates).
 
 With `templates` you can specify what can be overridden via `lefthook-local.yml` without a need to overwrite every jobs in your configuration.
 
@@ -39,7 +39,7 @@ templates:
 # lefthook.yml
 
 templates:
-  wrapper: docker-compose run --rm -v $(pwd):/app service
+  wrapper: docker-compose run --rm -v "$(pwd):/app" service
 
 pre-commit:
   jobs:
