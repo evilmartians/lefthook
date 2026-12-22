@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -110,25 +111,26 @@ func (c *Controller) RunHook(ctx context.Context, opts Options, hook *config.Hoo
 		return results, err
 	}
 
-	// If --job/--command was given but nothing in the hook matched it, every job
-	// (and therefore every top-level result, since a Group's status is `skip` only
-	// when all of its own sub-results are) was skipped rather than actually run.
-	// Without this check, a typo'd job/command name silently "succeeds" having done
-	// nothing at all.
-	if len(opts.RunOnlyJobs) > 0 && len(results) > 0 {
-		matched := false
-		for _, res := range results {
-			if !res.Skipped() {
-				matched = true
-				break
-			}
-		}
-		if !matched {
-			return results, fmt.Errorf("no job matching %s found in hook %q", strings.Join(opts.RunOnlyJobs, ", "), hook.Name)
-		}
+	// Error when --job/--command does not match any job or group name in the hook,
+	// so typos fail loudly while valid jobs that are skipped still succeed.
+	if len(opts.RunOnlyJobs) > 0 && len(results) > 0 && !hasMatchingJob(hook.Jobs, opts.RunOnlyJobs) {
+		return results, fmt.Errorf("no job matching %s found in hook %q", strings.Join(opts.RunOnlyJobs, ", "), hook.Name)
 	}
 
 	return results, nil
+}
+
+func hasMatchingJob(jobs []*config.Job, names []string) bool {
+	for _, job := range jobs {
+		if slices.Contains(names, job.Name) {
+			return true
+		}
+		if job.Group != nil && hasMatchingJob(job.Group.Jobs, names) {
+			return true
+		}
+	}
+
+	return false
 }
 
 func (c *Controller) concurrently(ctx context.Context, scope *scope, jobs []*config.Job) []result.Result {
