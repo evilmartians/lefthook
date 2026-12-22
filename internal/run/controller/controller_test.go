@@ -614,6 +614,47 @@ func TestRunAll(t *testing.T) {
 			runOnlyJobs: []string{"test"},
 			success:     []result.Result{succeeded("test")},
 		},
+		"with --job matching a skipped job": {
+			hookName: "post-commit",
+			hook: configtest.ParseHook(`
+        jobs:
+          - name: test
+            run: success
+            skip: true
+          - name: lint
+            run: fail
+      `),
+			runOnlyJobs: []string{"test"},
+			success:     []result.Result{},
+		},
+		"with --job matching a skipped group": {
+			hookName: "post-commit",
+			hook: configtest.ParseHook(`
+        jobs:
+          - name: checks
+            skip: true
+            group:
+              jobs:
+                - name: test
+                  run: success
+      `),
+			runOnlyJobs: []string{"checks"},
+			success:     []result.Result{},
+		},
+		"with --job matching a job inside a skipped group": {
+			hookName: "post-commit",
+			hook: configtest.ParseHook(`
+        jobs:
+          - name: checks
+            skip: true
+            group:
+              jobs:
+                - name: test
+                  run: success
+      `),
+			runOnlyJobs: []string{"test"},
+			success:     []result.Result{},
+		},
 		"with --job matching nothing": {
 			hookName: "post-commit",
 			hook: configtest.ParseHook(`
