@@ -32,6 +32,7 @@ func TestSkipChecker_Check(t *testing.T) {
 		state      func() wrapper.State
 		skip, only any
 		skipped    bool
+		wantErr    bool
 	}{
 		{
 			name:    "when true",
@@ -155,10 +156,32 @@ func TestSkipChecker_Check(t *testing.T) {
 			only:    []any{map[string]any{"run": "fail"}},
 			skipped: true,
 		},
+		{
+			name:    "when skip with invalid ref glob",
+			state:   func() wrapper.State { return wrapper.State{Branch: "feat/test"} },
+			skip:    []any{map[string]any{"ref": "[invalid"}},
+			wantErr: true,
+		},
+		{
+			name:    "when only with invalid ref glob",
+			state:   func() wrapper.State { return wrapper.State{Branch: "feat/test"} },
+			only:    []any{map[string]any{"ref": "[invalid"}},
+			wantErr: true,
+		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			if skipChecker.Check(tt.state, tt.skip, tt.only) != tt.skipped {
-				t.Errorf("Expected: %v, Was %v", tt.skipped, !tt.skipped)
+			skipped, err := skipChecker.Check(tt.state, tt.skip, tt.only)
+			if tt.wantErr {
+				if err == nil {
+					t.Errorf("Expected error, got nil")
+				}
+				return
+			}
+			if err != nil {
+				t.Errorf("Unexpected error: %v", err)
+			}
+			if skipped != tt.skipped {
+				t.Errorf("Expected: %v, Was %v", tt.skipped, skipped)
 			}
 		})
 	}

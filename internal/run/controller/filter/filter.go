@@ -2,6 +2,7 @@ package filter
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -54,9 +55,9 @@ func New(fs afero.Fs, logger *logger.ExecutionLogger, params Params) *Filter {
 	return &Filter{fs: fs, Params: params, logger: logger}
 }
 
-func (f *Filter) Apply(files []string) []string {
+func (f *Filter) Apply(files []string) ([]string, error) {
 	if len(files) == 0 {
-		return nil
+		return nil, nil
 	}
 
 	b := logger.NewBuilder(f.logger).
@@ -64,20 +65,27 @@ func (f *Filter) Apply(files []string) []string {
 		WithLevel(logger.LevelDebug).
 		WriteLines("filtered [ ]: ", files)
 
-	files = byGlob(files, f.Glob, f.GlobMatcher)
-	files = byExclude(files, f.ExcludeFiles, f.GlobMatcher)
+	var err error
+	files, err = byGlob(files, f.Glob, f.GlobMatcher)
+	if err != nil {
+		return nil, err
+	}
+	files, err = byExclude(files, f.ExcludeFiles, f.GlobMatcher)
+	if err != nil {
+		return nil, err
+	}
 	files = byRoot(files, f.Root)
 	files = f.byType(f.fs, files, f.FileTypes)
 
 	b.WriteLines("filtered [x]: ", files).
 		Log()
 
-	return files
+	return files, nil
 }
 
-func byGlob(vs []string, matchers []string, globMatcher string) []string {
+func byGlob(vs []string, matchers []string, globMatcher string) ([]string, error) {
 	if len(matchers) == 0 {
-		return vs
+		return vs, nil
 	}
 
 	var hasNonEmpty bool
@@ -89,7 +97,11 @@ func byGlob(vs []string, matchers []string, globMatcher string) []string {
 		}
 
 		hasNonEmpty = true
-		for _, file := range matchFiles(vs, matcher, globMatcher) {
+		matched, err := matchFiles(vs, matcher, globMatcher)
+		if err != nil {
+			return nil, err
+		}
+		for _, file := range matched {
 			if _, ok := seen[file]; ok {
 				continue
 			}
@@ -99,50 +111,52 @@ func byGlob(vs []string, matchers []string, globMatcher string) []string {
 	}
 
 	if !hasNonEmpty {
-		return vs
+		return vs, nil
 	}
 
-	return vsf
+	return vsf, nil
 }
 
-func matchFiles(vs []string, matcher string, globMatcher string) []string {
+func matchFiles(vs []string, matcher string, globMatcher string) ([]string, error) {
+	if globMatcher == "doublestar" {
+		return matchFilesDoublestar(vs, matcher)
+	}
+
+	return matchFilesGobwas(vs, matcher)
+}
+
+func matchFilesDoublestar(vs []string, matcher string) ([]string, error) {
 	var matched []string
 	lowerMatcher := strings.ToLower(matcher)
-
-	if globMatcher == "doublestar" {
-		matched = matchFilesDoublestar(vs, lowerMatcher)
-	} else {
-		matched = matchFilesGobwas(vs, lowerMatcher)
-	}
-
-	return matched
-}
-
-func matchFilesDoublestar(vs []string, lowerMatcher string) []string {
-	var matched []string
 	for _, v := range vs {
 		isMatched, err := doublestar.Match(lowerMatcher, strings.ToLower(v))
-		if err == nil && isMatched {
+		if err != nil {
+			return nil, fmt.Errorf("invalid glob pattern %q: %w", matcher, err)
+		}
+		if isMatched {
 			matched = append(matched, v)
 		}
 	}
-	return matched
+	return matched, nil
 }
 
-func matchFilesGobwas(vs []string, lowerMatcher string) []string {
+func matchFilesGobwas(vs []string, matcher string) ([]string, error) {
 	var matched []string
-	g := glob.MustCompile(lowerMatcher)
+	g, err := glob.Compile(strings.ToLower(matcher))
+	if err != nil {
+		return nil, fmt.Errorf("invalid glob pattern %q: %w", matcher, err)
+	}
 	for _, v := range vs {
 		if g.Match(strings.ToLower(v)) {
 			matched = append(matched, v)
 		}
 	}
-	return matched
+	return matched, nil
 }
 
-func byExclude(vs []string, exclude []string, globMatcher string) []string {
+func byExclude(vs []string, exclude []string, globMatcher string) ([]string, error) {
 	if len(exclude) == 0 {
-		return vs
+		return vs, nil
 	}
 
 	if globMatcher == "doublestar" {
@@ -151,20 +165,28 @@ func byExclude(vs []string, exclude []string, globMatcher string) []string {
 	return byExcludeGobwas(vs, exclude)
 }
 
-func byExcludeDoublestar(vs []string, exclude []string) []string {
+func byExcludeDoublestar(vs []string, exclude []string) ([]string, error) {
 	vsf := make([]string, 0)
 	for _, v := range vs {
-		if !matchesAnyDoublestar(v, exclude) {
+		matched, err := matchesAnyDoublestar(v, exclude)
+		if err != nil {
+			return nil, err
+		}
+		if !matched {
 			vsf = append(vsf, v)
 		}
 	}
-	return vsf
+	return vsf, nil
 }
 
-func byExcludeGobwas(vs []string, exclude []string) []string {
+func byExcludeGobwas(vs []string, exclude []string) ([]string, error) {
 	globs := make([]glob.Glob, 0, len(exclude))
 	for _, name := range exclude {
-		globs = append(globs, glob.MustCompile(name))
+		g, err := glob.Compile(name)
+		if err != nil {
+			return nil, fmt.Errorf("invalid exclude glob pattern %q: %w", name, err)
+		}
+		globs = append(globs, g)
 	}
 
 	vsf := make([]string, 0)
@@ -173,17 +195,20 @@ func byExcludeGobwas(vs []string, exclude []string) []string {
 			vsf = append(vsf, v)
 		}
 	}
-	return vsf
+	return vsf, nil
 }
 
-func matchesAnyDoublestar(path string, patterns []string) bool {
+func matchesAnyDoublestar(path string, patterns []string) (bool, error) {
 	for _, pattern := range patterns {
 		matched, err := doublestar.Match(pattern, path)
-		if err == nil && matched {
-			return true
+		if err != nil {
+			return false, fmt.Errorf("invalid exclude glob pattern %q: %w", pattern, err)
+		}
+		if matched {
+			return true, nil
 		}
 	}
-	return false
+	return false, nil
 }
 
 func matchesAnyGobwas(path string, globs []glob.Glob) bool {

@@ -62,7 +62,12 @@ func (b *Builder) buildCommand(params *JobParams) ([]string, []string, error) {
 				return nil, nil, err
 			}
 
-			if len(filter.Apply(files)) == 0 {
+			filtered, err := filter.Apply(files)
+			if err != nil {
+				return nil, nil, err
+			}
+
+			if len(filtered) == 0 {
 				return nil, nil, SkipError{NoStagedFiles}
 			}
 		}

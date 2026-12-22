@@ -1,6 +1,8 @@
 package config
 
 import (
+	"fmt"
+
 	"github.com/gobwas/glob"
 
 	"github.com/evilmartians/lefthook/v2/internal/git/wrapper"
@@ -24,71 +26,86 @@ func NewSkipChecker(logger *logger.ExecutionLogger, cmd system.Command) *SkipChe
 }
 
 // Check returns the result of applying a skip/only setting which can be a branch, git state, shell command, etc.
-func (sc *SkipChecker) Check(state func() wrapper.State, skip any, only any) bool {
+func (sc *SkipChecker) Check(state func() wrapper.State, skip any, only any) (bool, error) {
 	if skip == nil && only == nil {
-		return false
+		return false, nil
 	}
 
 	if skip != nil {
-		if sc.matches(state, skip) {
-			return true
+		matched, err := sc.matches(state, skip)
+		if err != nil {
+			return false, err
+		}
+		if matched {
+			return true, nil
 		}
 	}
 
 	if only != nil {
-		return !sc.matches(state, only)
+		matched, err := sc.matches(state, only)
+		if err != nil {
+			return false, err
+		}
+		return !matched, nil
 	}
 
-	return false
+	return false, nil
 }
 
-func (sc *SkipChecker) matches(state func() wrapper.State, value any) bool {
+func (sc *SkipChecker) matches(state func() wrapper.State, value any) (bool, error) {
 	switch typedValue := value.(type) {
 	case bool:
-		return typedValue
+		return typedValue, nil
 	case string:
-		return typedValue == state().State
+		return typedValue == state().State, nil
 	case []any:
 		return sc.matchesSlices(state, typedValue)
 	}
-	return false
+	return false, nil
 }
 
-func (sc *SkipChecker) matchesSlices(gitState func() wrapper.State, slice []any) bool {
+func (sc *SkipChecker) matchesSlices(gitState func() wrapper.State, slice []any) (bool, error) {
 	for _, state := range slice {
 		switch typedState := state.(type) {
 		case string:
 			if typedState == gitState().State {
-				return true
+				return true, nil
 			}
 		case map[string]any:
-			if sc.matchesRef(gitState, typedState) {
-				return true
+			matched, err := sc.matchesRef(gitState, typedState)
+			if err != nil {
+				return false, err
+			}
+			if matched {
+				return true, nil
 			}
 
 			if sc.matchesCommands(typedState) {
-				return true
+				return true, nil
 			}
 		}
 	}
 
-	return false
+	return false, nil
 }
 
-func (sc *SkipChecker) matchesRef(state func() wrapper.State, typedState map[string]any) bool {
+func (sc *SkipChecker) matchesRef(state func() wrapper.State, typedState map[string]any) (bool, error) {
 	ref, ok := typedState["ref"].(string)
 	if !ok {
-		return false
+		return false, nil
 	}
 
 	branch := state().Branch
 	if ref == branch {
-		return true
+		return true, nil
 	}
 
-	g := glob.MustCompile(ref)
+	g, err := glob.Compile(ref)
+	if err != nil {
+		return false, fmt.Errorf("invalid ref glob pattern %q: %w", ref, err)
+	}
 
-	return g.Match(branch)
+	return g.Match(branch), nil
 }
 
 func (sc *SkipChecker) matchesCommands(typedState map[string]any) bool {

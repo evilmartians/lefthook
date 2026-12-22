@@ -109,7 +109,10 @@ func (r Replacer) Discover(source string, filter *filter.Filter) error {
 			return fmt.Errorf("error replacing %s: %w", template, err)
 		}
 
-		files = filter.Apply(files)
+		files, err = filter.Apply(files)
+		if err != nil {
+			return err
+		}
 
 		r.cache[template] = &entry{items: files, cnt: cnt}
 	}
@@ -167,7 +170,7 @@ func (r Replacer) Files(template string, filter *filter.Filter) ([]string, error
 		return nil, err
 	}
 
-	return filter.Apply(files), nil
+	return filter.Apply(files)
 }
 
 // ReplaceAndSplit substitutes file templates in command and chunks the result to
