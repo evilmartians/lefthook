@@ -865,6 +865,77 @@ pre-commit:
 				},
 			},
 		},
+		"with commands overwrite from extends": {
+			files: map[string]string{
+				"lefthook.yml": `
+extends:
+  - shared.yml
+`,
+				"shared.yml": `
+pre-commit:
+  commands:
+    lint:
+      run: echo original
+`,
+				"lefthook-local.yml": `
+pre-commit:
+  commands:
+    lint:
+      run: wrap {cmd}
+`,
+			},
+			result: &Config{
+				SourceDir:      ".lefthook",
+				SourceDirLocal: ".lefthook-local",
+				Extends:        []string{"shared.yml"},
+				Hooks: map[string]*Hook{
+					"pre-commit": {
+						Name: "pre-commit",
+						Commands: map[string]*Command{
+							"lint": {Run: "wrap echo original"},
+						},
+					},
+				},
+			},
+		},
+		"with commands overwrite from extends and other command in main": {
+			files: map[string]string{
+				"lefthook.yml": `
+extends:
+  - shared.yml
+pre-commit:
+  commands:
+    other:
+      run: echo other
+`,
+				"shared.yml": `
+pre-commit:
+  commands:
+    lint:
+      run: echo original
+`,
+				"lefthook-local.yml": `
+pre-commit:
+  commands:
+    lint:
+      run: wrap {cmd}
+`,
+			},
+			result: &Config{
+				SourceDir:      ".lefthook",
+				SourceDirLocal: ".lefthook-local",
+				Extends:        []string{"shared.yml"},
+				Hooks: map[string]*Hook{
+					"pre-commit": {
+						Name: "pre-commit",
+						Commands: map[string]*Command{
+							"lint":  {Run: "wrap echo original"},
+							"other": {Run: "echo other"},
+						},
+					},
+				},
+			},
+		},
 		"with .config/lefthook.yml": {
 			files: map[string]string{
 				filepath.Join(".config", "lefthook.yml"): `
