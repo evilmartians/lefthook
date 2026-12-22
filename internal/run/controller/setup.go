@@ -8,6 +8,7 @@ import (
 	"github.com/evilmartians/lefthook/v2/internal/logger"
 	"github.com/evilmartians/lefthook/v2/internal/run/controller/command/replacer"
 	"github.com/evilmartians/lefthook/v2/internal/run/controller/exec"
+	"github.com/evilmartians/lefthook/v2/internal/run/controller/filter"
 	"github.com/evilmartians/lefthook/v2/internal/system"
 )
 
@@ -23,18 +24,27 @@ func (c *Controller) setup(
 	c.logger.Spinner.Stop()
 	defer c.logger.Spinner.Start()
 
-	replacer := replacer.New(c.git, c.logger, "", "").
-		AddTemplates(opts.Templates).
-		AddGitArgs(opts.GitArgs)
-
+	emptyFilter := filter.New(c.git.Fs, c.logger, filter.Params{})
 	commands := make([]string, 0, len(setupInstructions))
 	for _, instr := range setupInstructions {
-		if err := replacer.Discover(instr.Run, nil); err != nil {
+		r := replacer.New(c.git, c.logger, "", "").
+			AddTemplates(opts.Templates).
+			AddGitArgs(opts.GitArgs)
+
+		if err := r.Discover(instr.Run, emptyFilter); err != nil {
 			return err
 		}
 
-		rawCommands, _ := replacer.ReplaceAndSplit(instr.Run, system.MaxCmdLen())
+		if !opts.Force && r.HasEmpty() {
+			continue
+		}
+
+		rawCommands, _ := r.ReplaceAndSplit(instr.Run, system.MaxCmdLen())
 		commands = append(commands, rawCommands...)
+	}
+
+	if len(commands) == 0 {
+		return nil
 	}
 
 	r, w := io.Pipe()
