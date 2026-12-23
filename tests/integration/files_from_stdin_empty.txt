@@ -1,0 +1,23 @@
+setup_git
+
+git add -A
+
+stdin empty
+lefthook run pre-commit --files-from-stdin
+! stdout 'files='
+stdout 'echo.*no matching files'
+
+-- lefthook.yml --
+output:
+  - execution_out
+  - skips
+
+pre-commit:
+  jobs:
+    - name: echo
+      run: echo files={staged_files}
+
+-- a.txt --
+a
+
+-- empty --

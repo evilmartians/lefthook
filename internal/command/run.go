@@ -159,6 +159,7 @@ func (l *Lefthook) Run(ctx context.Context, args RunArgs) error {
 		GitArgs:           args.GitArgs,
 		ExcludeFiles:      args.Exclude,
 		Files:             args.Files,
+		FilesFromStdin:    args.FilesFromStdin,
 		Force:             args.Force,
 		NoStageFixed:      args.NoStageFixed,
 		RunOnlyJobs:       args.RunOnlyJobs,
@@ -394,7 +395,12 @@ func collectResults(exLogger *logger.ExecutionLogger, results []result.Result) r
 
 // parseFilesFromString splits NUL-separated paths. A trailing NUL, as written by git -z, is ignored.
 func parseFilesFromString(paths string) []string {
-	return strings.Split(strings.TrimSuffix(paths, "\x00"), "\x00")
+	paths = strings.TrimSuffix(paths, "\x00")
+	if len(paths) == 0 {
+		return nil
+	}
+
+	return strings.Split(paths, "\x00")
 }
 
 func checkVersion(minVersion string) error {

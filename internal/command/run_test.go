@@ -190,6 +190,14 @@ func Test_parseFilesFromString(t *testing.T) {
 			paths: "a\x00",
 			want:  []string{"a"},
 		},
+		"empty": {
+			paths: "",
+			want:  nil,
+		},
+		"only-nul": {
+			paths: "\x00",
+			want:  nil,
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			result := parseFilesFromString(tt.paths)
