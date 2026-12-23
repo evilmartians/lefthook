@@ -30,6 +30,9 @@ type BuilderOptions struct {
 	Templates   map[string]string
 	GlobMatcher string
 	Force       bool
+
+	// FilesFromStdin makes ForceFiles apply even when the list is empty.
+	FilesFromStdin bool
 }
 
 type Builder struct {

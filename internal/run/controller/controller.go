@@ -41,6 +41,7 @@ type Options struct {
 	DisableTTY        bool
 	FailOnChanges     bool
 	FailOnChangesDiff bool
+	FilesFromStdin    bool
 	Force             bool
 	SkipLFS           bool
 	NoStageFixed      bool
