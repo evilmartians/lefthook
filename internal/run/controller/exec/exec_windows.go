@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"syscall"
 
 	"github.com/mattn/go-isatty"
 	"github.com/mattn/go-tty"
@@ -14,6 +15,23 @@ import (
 	"github.com/evilmartians/lefthook/v2/internal/logger"
 	"github.com/evilmartians/lefthook/v2/internal/system"
 )
+
+// createNoWindow is the CREATE_NO_WINDOW process creation flag. When lefthook
+// runs without a console (git GUI clients, IDE commit dialogs), it keeps Windows
+// from opening a visible console window for every job. stdio pipes work as usual.
+const createNoWindow = 0x08000000
+
+var procGetConsoleWindow = syscall.NewLazyDLL("kernel32.dll").NewProc("GetConsoleWindow")
+
+// hasConsole reports whether lefthook is attached to a console. Jobs share that
+// console as before, so terminal behavior such as Ctrl+C is unchanged.
+var hasConsole = func() bool {
+	if procGetConsoleWindow.Find() != nil {
+		return true
+	}
+	hwnd, _, _ := procGetConsoleWindow.Call()
+	return hwnd != 0
+}
 
 type CommandExecutor struct {
 	logger *logger.ExecutionLogger
@@ -72,6 +90,18 @@ func (e CommandExecutor) Execute(ctx context.Context, opts Options, in io.Reader
 	return nil
 }
 
+func (e CommandExecutor) newCommand(ctx context.Context, sh, cmdstr string, args *executeArgs) *exec.Cmd {
+	command := exec.CommandContext(ctx, sh, "-c", cmdstr)
+	command.Dir = args.root
+	command.Env = commandEnv(args.envs, e.logger)
+	if !args.interactive && !args.useStdin && !hasConsole() {
+		// Without a console of our own, sh.exe would get a new visible one.
+		command.SysProcAttr = &syscall.SysProcAttr{CreationFlags: createNoWindow}
+	}
+
+	return command
+}
+
 func (e CommandExecutor) execute(ctx context.Context, cmdstr string, args *executeArgs) error {
 	sh, err := system.Sh()
 	if err != nil {
@@ -83,9 +113,7 @@ func (e CommandExecutor) execute(ctx context.Context, cmdstr string, args *execu
 
 	// Passing the command string as a regular argument lets os/exec quote it
 	// so that sh receives it verbatim, the same way it does on other platforms.
-	command := exec.CommandContext(ctx, sh, "-c", cmdstr)
-	command.Dir = args.root
-	command.Env = commandEnv(args.envs, e.logger)
+	command := e.newCommand(ctx, sh, cmdstr, args)
 
 	command.Stdout = args.out
 	command.Stdin = args.in
