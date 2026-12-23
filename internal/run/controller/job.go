@@ -142,7 +142,12 @@ func (c *Controller) runSingleJob(ctx context.Context, scope *scope, id string, 
 			return result.Failure(name, "timeout ("+job.Timeout.String()+")", executionTime)
 		}
 
-		return result.Failure(name, job.FailText, executionTime)
+		failure := result.Failure(name, job.FailText, executionTime)
+		if code, ok := exec.ExitCode(err); ok {
+			return failure.WithExitCode(code)
+		}
+
+		return failure
 	}
 
 	if config.HookUsesStagedFiles(scope.hookName) && job.StageFixed && !scope.opts.NoStageFixed {
