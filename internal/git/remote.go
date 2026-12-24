@@ -19,7 +19,12 @@ func (r *Repo) RemoteFolder(url string, ref string) string {
 }
 
 // RemotesFolder returns the path to the lefthook remotes folder.
+// Linked worktrees use their own git dir so worktrees with different refs
+// do not prune or overwrite each other's clones.
 func (r *Repo) RemotesFolder() string {
+	if r.Paths.Worktree && len(r.Paths.Git) > 0 {
+		return filepath.Join(r.Paths.Git, "info", remotesFolder)
+	}
 	return filepath.Join(r.Paths.Info, remotesFolder)
 }
 

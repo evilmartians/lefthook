@@ -43,6 +43,16 @@ func TestWrapper_Paths(t *testing.T) {
 				Git:   "/repo/.git",
 			},
 		},
+		"returns-worktree-paths": {
+			out: worktreePathsOut,
+			want: &wrapper.Paths{
+				Root:     "/repo-feature",
+				Hooks:    "/repo/.git/hooks",
+				Info:     filepath.Clean("/repo/.git/info/"),
+				Git:      "/repo/.git/worktrees/feature",
+				Worktree: true,
+			},
+		},
 		"rev-parse-fails": {
 			out: cmdtest.Out{Command: pathsOut.Command, Err: errPaths},
 			err: errPaths,
