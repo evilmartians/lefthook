@@ -1,12 +1,21 @@
 package wrapper
 
-import "github.com/spf13/afero"
+import (
+	"slices"
+
+	"github.com/spf13/afero"
+)
 
 func (w *Wrapper) UnstagedDiffApplicable() bool {
 	return w.diffApplicable(w.unstagedPatchPath())
 }
 
-func (w *Wrapper) diffApplicable(diffPath string) bool {
+// AllUnstagedDiffApplicableToIndex checks if the diff of all unstaged changes applies to the index.
+func (w *Wrapper) AllUnstagedDiffApplicableToIndex() bool {
+	return w.diffApplicable(w.unstagedAllPatchPath(), "--cached")
+}
+
+func (w *Wrapper) diffApplicable(diffPath string, args ...string) bool {
 	if ok, _ := afero.Exists(w.fs, diffPath); !ok {
 		return true
 	}
@@ -20,7 +29,7 @@ func (w *Wrapper) diffApplicable(diffPath string) bool {
 		return true
 	}
 
-	_, err = w.cmd.cmd([]string{
+	_, err = w.cmd.cmd(slices.Concat([]string{
 		"git",
 		"apply",
 		"-v",
@@ -28,9 +37,7 @@ func (w *Wrapper) diffApplicable(diffPath string) bool {
 		"--recount",
 		"--unidiff-zero",
 		"--check",
-		"--",
-		diffPath,
-	})
+	}, args, []string{"--", diffPath}))
 
 	return err == nil
 }

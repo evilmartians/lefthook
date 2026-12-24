@@ -80,6 +80,9 @@ type Wrapper interface {
 	// UnstagedDiffApplicable checks if diff with unstaged changes can be applied
 	UnstagedDiffApplicable() bool
 
+	// AllUnstagedDiffApplicableToIndex checks if the diff with all unstaged changes applies to the index
+	AllUnstagedDiffApplicableToIndex() bool
+
 	// ApplyUnstagedDiff applies whether the all diff changes or only selected,
 	// returns wrapper.ErrNoUnstagedDiff when no diff was saved
 	ApplyUnstagedDiff(bool) error
@@ -264,6 +267,12 @@ func (r *Repo) DiscardAllUnstagedChanges() error {
 // can be applied to the current worktree.
 func (r *Repo) CanRestoreUnstagedChanges() bool {
 	return r.wrapper.UnstagedDiffApplicable()
+}
+
+// CanRestoreAllUnstagedChanges checks if the patch with all unstaged changes
+// can be applied once the worktree matches the index.
+func (r *Repo) CanRestoreAllUnstagedChanges() bool {
+	return r.wrapper.AllUnstagedDiffApplicableToIndex()
 }
 
 // RestoreUnstagedChanges applies the patch with previously unstaged changes.

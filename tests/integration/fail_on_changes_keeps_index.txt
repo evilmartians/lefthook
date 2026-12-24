@@ -1,0 +1,37 @@
+setup_git
+
+git add .
+git commit -m 'initial'
+
+# Partially staged file
+exec echo staged
+cp stdout partial.txt
+git add partial.txt
+exec echo unstaged
+cp stdout partial.txt
+
+# Staged file which the hook changes
+exec echo staged
+cp stdout staged.txt
+git add staged.txt
+
+! lefthook run pre-commit
+stderr 'Error: files were modified by a hook, and fail_on_changes is enabled'
+
+# The hook changes are not staged
+grep hook staged.txt
+git show :staged.txt
+! stdout hook
+
+-- lefthook.yml --
+pre-commit:
+  fail_on_changes: always
+  jobs:
+    - run: echo hook >> staged.txt
+      stage_fixed: true
+
+-- partial.txt --
+committed
+
+-- staged.txt --
+committed
