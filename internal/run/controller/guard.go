@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"slices"
 
 	"github.com/evilmartians/lefthook/v2/internal/git"
 	"github.com/evilmartians/lefthook/v2/internal/logger"
@@ -107,16 +108,38 @@ func (g *guard) withHiddenUnstagedChanges(fn func() error) error {
 
 	wrappedErr := fn()
 
-	if failOnChangesErr, ok := errors.AsType[*FailOnChangesError](wrappedErr); ok {
-		if err := g.git.DiscardUnstagedChanges(failOnChangesErr.changedFiles); err != nil {
+	failOnChangesErr, failedOnChanges := errors.AsType[*FailOnChangesError](wrappedErr)
+	if failedOnChanges {
+		// Revert only the partially staged files, so that the saved patch applies.
+		// Other files may have unstaged changes of their own or be untracked.
+		files := slices.DeleteFunc(failOnChangesErr.changedFiles, func(file string) bool {
+			return !slices.Contains(partiallyStagedFiles, file)
+		})
+		if err := g.git.DiscardUnstagedChanges(files); err != nil {
 			g.logger.Warnf("Failed to revert file changes: %s", err)
 			return wrappedErr
 		}
 	}
 
+	canRestore := g.git.CanRestoreUnstagedChanges()
+	if !canRestore && failedOnChanges && !g.git.CanRestoreAllUnstagedChanges() {
+		// The fallback below would discard the changes of other files and fail to restore them.
+		g.logger.Warn(
+			"Unable to restore previously hidden unstaged changes. " +
+				"Restore them manually from the 'lefthook auto backup' stash: git stash list",
+		)
+		return wrappedErr
+	}
+
+	// Don't stage the hook changes when the hook fails because of them.
+	var filesToStage []string
+	if !failedOnChanges {
+		filesToStage = g.filesToStage.Files()
+	}
+
 	restoreAllUnstagedChanges := false
-	if g.git.CanRestoreUnstagedChanges() {
-		if err := g.git.AddFiles(g.filesToStage.Files()); err != nil {
+	if canRestore {
+		if err := g.git.AddFiles(filesToStage); err != nil {
 			g.logger.Warn("Couldn't stage fixed files:", err)
 			wrappedErr = errors.Join(wrappedErr, fmt.Errorf("couldn't stage fixed files: %w", err))
 		}

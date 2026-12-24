@@ -1,0 +1,34 @@
+setup_git
+
+git add .
+git commit -m 'initial'
+
+# Partially staged file whose name, read as a pathspec, also matches a1.txt
+exec echo staged
+cp stdout 'a[1].txt'
+git add 'a[1].txt'
+exec echo unstaged
+cp stdout 'a[1].txt'
+
+# So the changes of a1.txt are hidden with it
+exec echo unstaged
+cp stdout a1.txt
+
+! lefthook run pre-commit
+
+grep unstaged 'a[1].txt'
+grep unstaged a1.txt
+git stash list
+! stdout 'lefthook auto backup'
+
+-- lefthook.yml --
+pre-commit:
+  fail_on_changes: always
+  jobs:
+    - run: echo job > a1.txt
+
+-- a[1].txt --
+committed
+
+-- a1.txt --
+committed

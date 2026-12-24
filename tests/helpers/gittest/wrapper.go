@@ -18,6 +18,7 @@ type StubWrapper struct {
 	DiffFunc                      func([]string, bool) (string, error)
 	SaveUnstagedDiffFunc          func([]string) error
 	UnstagedDiffApplicableFunc    func() bool
+	AllUnstagedDiffApplicableFunc func() bool
 	ApplyUnstagedDiffFunc         func(bool) error
 	StoreStashFunc                func() error
 	DropStashFunc                 func() error
@@ -55,6 +56,10 @@ func (w *StubWrapper) Diff(s []string, b bool) (string, error)    { return w.Dif
 func (w *StubWrapper) SaveUnstagedDiff(s []string) error          { return w.SaveUnstagedDiffFunc(s) }
 
 func (w *StubWrapper) UnstagedDiffApplicable() bool { return w.UnstagedDiffApplicableFunc() }
+
+func (w *StubWrapper) AllUnstagedDiffApplicableToIndex() bool {
+	return w.AllUnstagedDiffApplicableFunc()
+}
 
 func (w *StubWrapper) ApplyUnstagedDiff(b bool) error { return w.ApplyUnstagedDiffFunc(b) }
 func (w *StubWrapper) StoreStash() error              { return w.StoreStashFunc() }

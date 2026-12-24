@@ -1,0 +1,30 @@
+setup_git
+
+git add .
+git commit -m 'initial'
+
+# Partially staged file
+exec echo staged
+cp stdout partial.txt
+git add partial.txt
+exec echo unstaged
+cp stdout partial.txt
+
+# The hook creates a file which git doesn't track yet
+! lefthook run pre-commit
+stderr 'Error: files were modified by a hook, and fail_on_changes is enabled'
+
+grep unstaged partial.txt
+exists new.txt
+! exists .git/info/lefthook-unstaged.patch
+git stash list
+! stdout 'lefthook auto backup'
+
+-- lefthook.yml --
+pre-commit:
+  fail_on_changes: always
+  jobs:
+    - run: echo hook > new.txt
+
+-- partial.txt --
+committed
