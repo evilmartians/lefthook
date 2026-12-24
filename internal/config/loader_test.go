@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/google/go-cmp/cmp"
 	"github.com/spf13/afero"
 	"github.com/stretchr/testify/assert"
 
@@ -1383,6 +1384,140 @@ pre-commit:
 			result, err := NewLoader(repo, loggertest.New()).Load()
 			assert.NoError(err)
 			assert.Equal(result, tt.result)
+		})
+	}
+}
+
+// A remote that lists several configs must apply each file's extends once.
+// extends lives on the shared koanf, so leaving it set makes every later
+// config merge the previous extends again.
+func TestLoader_remoteExtendsOnce(t *testing.T) {
+	root, err := filepath.Abs("")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	remoteRoot := filepath.Join(root, ".git", "info", "lefthook-remotes", "lefthook")
+
+	for name, tt := range map[string]struct {
+		files map[string]string
+		want  *Config
+	}{
+		"extends-not-reapplied": {
+			files: map[string]string{
+				"a.yml": `
+extends:
+  - common.yml
+`,
+				"common.yml": `
+check:
+  jobs:
+    - run: echo from-common
+    - name: x
+      run: echo common-version
+`,
+				"b.yml": `
+check:
+  jobs:
+    - run: echo from-b
+    - name: x
+      run: echo b-version
+`,
+			},
+			want: &Config{
+				SourceDir:      DefaultSourceDir,
+				SourceDirLocal: DefaultSourceDirLocal,
+				Remotes: []*Remote{{
+					GitURL:  "https://github.com/evilmartians/lefthook",
+					Configs: []string{"a.yml", "b.yml"},
+				}},
+				Hooks: map[string]*Hook{
+					"check": {
+						Name: "check",
+						Jobs: []*Job{
+							{Run: "echo from-common"},
+							{Name: "x", Run: "echo b-version"},
+							{Run: "echo from-b"},
+						},
+					},
+				},
+			},
+		},
+		"later-extends-kept": {
+			files: map[string]string{
+				"a.yml": `
+extends:
+  - common.yml
+`,
+				"common.yml": `
+check:
+  jobs:
+    - run: echo from-common
+`,
+				"b.yml": `
+extends:
+  - extra.yml
+`,
+				"extra.yml": `
+check:
+  jobs:
+    - run: echo from-extra
+`,
+			},
+			want: &Config{
+				SourceDir:      DefaultSourceDir,
+				SourceDirLocal: DefaultSourceDirLocal,
+				Remotes: []*Remote{{
+					GitURL:  "https://github.com/evilmartians/lefthook",
+					Configs: []string{"a.yml", "b.yml"},
+				}},
+				Hooks: map[string]*Hook{
+					"check": {
+						Name: "check",
+						Jobs: []*Job{
+							{Run: "echo from-common"},
+							{Run: "echo from-extra"},
+						},
+					},
+				},
+			},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			fs := afero.Afero{Fs: afero.NewMemMapFs()}
+			repo := gittest.NewRepositoryBuilder().Root(root).Fs(fs).Build()
+
+			mainPath := filepath.Join(root, "lefthook.yml")
+			if err := fs.MkdirAll(filepath.Dir(mainPath), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := fs.WriteFile(mainPath, []byte(`
+remotes:
+  - git_url: https://github.com/evilmartians/lefthook
+    configs:
+      - a.yml
+      - b.yml
+`), 0o644); err != nil {
+				t.Fatal(err)
+			}
+
+			for fileName, content := range tt.files {
+				path := filepath.Join(remoteRoot, fileName)
+				if err := fs.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := fs.WriteFile(path, []byte(content), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			got, err := NewLoader(repo, loggertest.New()).Load()
+			if err != nil {
+				t.Fatalf("Loader.Load() error = %v", err)
+			}
+			if !cmp.Equal(got, tt.want) {
+				t.Errorf("Loader.Load() = %v, want %v\n%s", got, tt.want, cmp.Diff(tt.want, got))
+			}
 		})
 	}
 }
