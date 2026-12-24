@@ -34,7 +34,16 @@ func failed(name, failText string) result.Result {
 	return result.Failure(name, failText, time.Second)
 }
 
-func (e executor) Execute(_ctx context.Context, opts exec.Options, _in io.Reader, _out io.Writer) (err error) {
+func warned(name, failText string) result.Result {
+	return result.Warning(name, failText, time.Second)
+}
+
+func (e executor) Execute(ctx context.Context, opts exec.Options, _in io.Reader, _out io.Writer) (err error) {
+	if strings.HasPrefix(opts.Commands[0], "wait") {
+		<-ctx.Done()
+		return ctx.Err()
+	}
+
 	if strings.HasPrefix(opts.Commands[0], "success") {
 		err = nil
 	} else {
@@ -57,10 +66,12 @@ func TestRunAll(t *testing.T) {
 		existingFiles    []string
 		hook             *config.Hook
 		success, fail    []result.Result
+		warned           []result.Result
 		gitCommands      []string
 		force            bool
 		skipLFS          bool
 		runOnlyJobs      []string
+		interrupted      bool
 		wantErr          bool
 	}{
 		"empty hook": {
@@ -624,6 +635,96 @@ func TestRunAll(t *testing.T) {
 			runOnlyJobs: []string{"nonexistent"},
 			wantErr:     true,
 		},
+		"with allow_failure": {
+			hookName: "post-commit",
+			hook: configtest.ParseHook(`
+        jobs:
+          - name: advisory
+            run: fail
+            allow_failure: true
+            fail_text: look at it later
+          - name: fixed
+            run: success
+            allow_failure: true
+          - name: skipped
+            run: fail
+            allow_failure: true
+            skip: true
+          - name: required
+            run: fail
+            allow_failure: false
+      `),
+			success: []result.Result{succeeded("fixed")},
+			warned:  []result.Result{warned("advisory", "look at it later")},
+			fail:    []result.Result{failed("required", "")},
+		},
+		"with allow_failure in a pipe": {
+			hookName: "post-commit",
+			hook: configtest.ParseHook(`
+        piped: true
+        jobs:
+          - name: advisory
+            run: fail
+            allow_failure: true
+          - name: group
+            group:
+              piped: true
+              jobs:
+                - run: fail
+                  allow_failure: true
+                - run: success
+          - name: last
+            run: success
+      `),
+			success: []result.Result{succeeded("last")},
+			warned:  []result.Result{warned("advisory", ""), warned("group", "")},
+		},
+		"with allow_failure and timeout": {
+			hookName: "post-commit",
+			hook: configtest.ParseHook(`
+        jobs:
+          - name: advisory
+            run: wait
+            timeout: 1ms
+            allow_failure: true
+      `),
+			warned: []result.Result{warned("advisory", "timeout (1ms)")},
+		},
+		"with allow_failure in an interrupted pipe": {
+			hookName:    "post-commit",
+			interrupted: true,
+			hook: configtest.ParseHook(`
+        piped: true
+        jobs:
+          - name: advisory
+            run: wait
+            allow_failure: true
+          - name: last
+            run: success
+      `),
+			fail: []result.Result{failed("advisory", "")},
+		},
+		"with allow_failure on a group": {
+			hookName: "post-commit",
+			hook: configtest.ParseHook(`
+        jobs:
+          - name: group
+            allow_failure: true
+            group:
+              jobs:
+                - run: fail
+      `),
+			fail: []result.Result{failed("group", "")},
+		},
+		"with allow_failure on an invalid job": {
+			hookName: "post-commit",
+			hook: configtest.ParseHook(`
+        jobs:
+          - name: invalid
+            allow_failure: true
+      `),
+			fail: []result.Result{failed("invalid", invalidJobError)},
+		},
 		"with LFS disabled": {
 			hookName: "post-checkout",
 			skipLFS:  true,
@@ -693,24 +794,33 @@ func TestRunAll(t *testing.T) {
 				RunOnlyJobs: tt.runOnlyJobs,
 			}
 			tt.hook.Name = tt.hookName
-			results, err := controller.RunHook(t.Context(), opts, tt.hook)
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			if tt.interrupted {
+				cancel()
+			}
+			results, err := controller.RunHook(ctx, opts, tt.hook)
 			if tt.wantErr {
 				assert.Error(err)
 				return
 			}
 			assert.NoError(err)
 
-			var success, fail []result.Result
+			var success, fail, warnings []result.Result
 			for _, result := range results {
-				if result.Successful() {
+				switch {
+				case result.Successful():
 					success = append(success, succeeded(result.Name))
-				} else if result.Failed() {
+				case result.Failed():
 					fail = append(fail, failed(result.Name, result.Text()))
+				case result.Warned():
+					warnings = append(warnings, warned(result.Name, result.Text()))
 				}
 			}
 
 			assert.ElementsMatch(success, tt.success)
 			assert.ElementsMatch(fail, tt.fail)
+			assert.ElementsMatch(warnings, tt.warned)
 
 			if len(tt.gitCommands) > 0 {
 				assert.Len(cmdExecutor.Commands, len(tt.gitCommands))

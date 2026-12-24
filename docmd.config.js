@@ -369,6 +369,10 @@ module.exports = {
                   path: "/configuration/fail_text"
                 },
                 {
+                  title: "allow_failure",
+                  path: "/configuration/allow_failure"
+                },
+                {
                   title: "stage_fixed",
                   path: "/configuration/stage_fixed"
                 },
@@ -431,6 +435,10 @@ module.exports = {
                   path: "/configuration/fail_text"
                 },
                 {
+                  title: "allow_failure",
+                  path: "/configuration/allow_failure"
+                },
+                {
                   title: "stage_fixed",
                   path: "/configuration/stage_fixed"
                 },
@@ -479,6 +487,10 @@ module.exports = {
                 {
                   title: "fail_text",
                   path: "/configuration/fail_text"
+                },
+                {
+                  title: "allow_failure",
+                  path: "/configuration/allow_failure"
                 },
                 {
                   title: "stage_fixed",

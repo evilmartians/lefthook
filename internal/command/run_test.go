@@ -1,6 +1,7 @@
 package command
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -11,6 +12,7 @@ import (
 	"github.com/spf13/afero"
 	"github.com/stretchr/testify/assert"
 
+	"github.com/evilmartians/lefthook/v2/internal/logger"
 	"github.com/evilmartians/lefthook/v2/tests/helpers/cmdtest"
 	"github.com/evilmartians/lefthook/v2/tests/helpers/gittest"
 	"github.com/evilmartians/lefthook/v2/tests/helpers/loggertest"
@@ -164,6 +166,35 @@ post-commit:
 				assert.Error(err)
 			} else {
 				assert.NoError(err)
+			}
+		})
+	}
+}
+
+func TestLefthook_logSummary(t *testing.T) {
+	for name, tt := range map[string]struct {
+		jobCounts [resultStatusCount]int
+		want      string
+	}{
+		"warned": {
+			jobCounts: [resultStatusCount]int{warnedResult: 2},
+			want:      "! 2 warned\n",
+		},
+		"all-statuses": {
+			jobCounts: [resultStatusCount]int{skippedResult: 1, passedResult: 2, warnedResult: 3, failedResult: 4},
+			want:      "✗ 4 failed · 3 warned · 2 passed · 1 skipped\n",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var buf bytes.Buffer
+			log := logger.New(&buf)
+			log.DisableColors()
+			l := &Lefthook{logger: log}
+
+			l.logSummary(log.NewExecutionLogger("summary"), 0, tt.jobCounts, true)
+
+			if buf.String() != tt.want {
+				t.Errorf("logSummary() = %q, want %q", buf.String(), tt.want)
 			}
 		})
 	}

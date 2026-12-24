@@ -19,6 +19,7 @@ const (
 	separatorMargin = 2
 	padding         = 1
 	FailureSign     = "✗"
+	WarningSign     = "!"
 	SuccessSign     = "✓"
 	SkipSign        = "○"
 )

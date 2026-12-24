@@ -7,6 +7,7 @@ type status int8
 const (
 	success status = iota
 	failure
+	warning
 	skip
 )
 
@@ -25,6 +26,11 @@ func (r Result) Successful() bool {
 
 func (r Result) Failed() bool {
 	return r.status == failure
+}
+
+// Warned reports whether the job failed but was allowed to.
+func (r Result) Warned() bool {
+	return r.status == warning
 }
 
 func (r Result) Skipped() bool {
@@ -47,6 +53,11 @@ func Failure(name, text string, duration time.Duration) Result {
 	return Result{Name: name, status: failure, text: text, Duration: duration}
 }
 
+// Warning is a failure that must not fail the hook.
+func Warning(name, text string, duration time.Duration) Result {
+	return Result{Name: name, status: warning, text: text, Duration: duration}
+}
+
 // WithJobs marks a result as a group or hook and attaches its job results.
 func (r Result) WithJobs(results []Result) Result {
 	if results == nil {
@@ -67,6 +78,11 @@ func Group(name string, results []Result, duration time.Duration) Result {
 			allSkip = false
 		case failure:
 			stat = failure
+			allSkip = false
+		case warning:
+			if stat != failure {
+				stat = warning
+			}
 			allSkip = false
 		case skip:
 		}

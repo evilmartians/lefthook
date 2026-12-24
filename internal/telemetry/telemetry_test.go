@@ -232,6 +232,11 @@ func TestRecorder_RecordHook(t *testing.T) {
 			},
 			want: []point{hook("failure"), job("lint", "failure", "1", 0.25)},
 		},
+		"warning": {
+			outcome: telemetry.OutcomeSuccess,
+			results: []result.Result{result.Warning("lint", "boom", time.Second)},
+			want:    []point{hook("success"), job("lint", "failure", "1", 1)},
+		},
 		"nested-groups": {
 			outcome: telemetry.OutcomeFailure,
 			results: []result.Result{

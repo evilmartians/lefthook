@@ -22,8 +22,9 @@ func TestCommandsToJobs(t *testing.T) {
 			Priority: 1,
 		},
 		"2lint": {
-			Run:        "echo",
-			StageFixed: true,
+			Run:          "echo",
+			StageFixed:   true,
+			AllowFailure: true,
 		},
 		"last": {
 			Run: "echo",
@@ -35,7 +36,7 @@ func TestCommandsToJobs(t *testing.T) {
 	assert.Equal(t, jobs, []*Job{
 		{Name: "first", Run: "echo"},
 		{Name: "check", Run: "echo"},
-		{Name: "2lint", Run: "echo", StageFixed: true},
+		{Name: "2lint", Run: "echo", StageFixed: true, AllowFailure: true},
 		{Name: "10lint", Run: "echo", StageFixed: true},
 		{Name: "last", Run: "echo"},
 	})

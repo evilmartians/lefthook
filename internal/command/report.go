@@ -13,6 +13,7 @@ import (
 const (
 	skippedResult = iota
 	passedResult
+	warnedResult
 	failedResult
 	resultStatusCount
 )
@@ -45,6 +46,8 @@ func (report *resultReport) collect(
 			status = skippedResult
 		case res.Successful():
 			status = passedResult
+		case res.Warned():
+			status = warnedResult
 		case res.Failed():
 			status = failedResult
 			report.failed = true
@@ -81,7 +84,7 @@ func (report *resultReport) collect(
 }
 
 func (rows *resultRows) buildTable(exLogger *logger.ExecutionLogger) *table.Table {
-	if len(rows[skippedResult])+len(rows[passedResult])+len(rows[failedResult]) == 0 {
+	if len(rows[skippedResult])+len(rows[passedResult])+len(rows[warnedResult])+len(rows[failedResult]) == 0 {
 		return nil
 	}
 
@@ -104,6 +107,7 @@ func (rows *resultRows) appendTo(t *table.Table, exLogger *logger.ExecutionLogge
 	}{
 		skippedResult: {sign: logger.SkipSign, color: logger.ColorGray, textColor: logger.ColorYellow},
 		passedResult:  {sign: logger.SuccessSign, color: logger.ColorGreen},
+		warnedResult:  {sign: logger.WarningSign, color: logger.ColorYellow, textColor: logger.ColorYellow},
 		failedResult:  {sign: logger.FailureSign, color: logger.ColorRed, textColor: logger.ColorRed},
 	}
 	for status, siblings := range rows {

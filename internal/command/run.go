@@ -330,13 +330,25 @@ func (l *Lefthook) logSummary(
 		return
 	}
 
-	skipped, passed, failed := jobCounts[skippedResult], jobCounts[passedResult], jobCounts[failedResult]
+	skipped, passed := jobCounts[skippedResult], jobCounts[passedResult]
+	warned, failed := jobCounts[warnedResult], jobCounts[failedResult]
 
 	var summary strings.Builder
 
 	if failed > 0 {
 		summary.WriteString(
 			l.logger.Paint(logger.ColorRed, fmt.Sprintf("%s %d failed", logger.FailureSign, failed)),
+		)
+	}
+
+	if warned > 0 {
+		if summary.Len() > 0 {
+			summary.WriteString(" · ")
+		} else {
+			summary.WriteString(l.logger.Paint(logger.ColorYellow, logger.WarningSign+" "))
+		}
+		summary.WriteString(
+			l.logger.Paint(logger.ColorYellow, fmt.Sprintf("%d warned", warned)),
 		)
 	}
 
@@ -384,6 +396,7 @@ func collectResults(exLogger *logger.ExecutionLogger, results []result.Result) r
 	visible := [resultStatusCount]bool{
 		skippedResult: exLogger.Enabled(logger.LogSkips),
 		passedResult:  exLogger.Enabled(logger.LogSuccess),
+		warnedResult:  exLogger.Enabled(logger.LogFailure),
 		failedResult:  exLogger.Enabled(logger.LogFailure),
 	}
 	var report resultReport
