@@ -2,6 +2,8 @@ package templates
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"text/template"
@@ -37,15 +39,37 @@ func TestShellescape(t *testing.T) {
 	}
 }
 
-func TestHookQuotesAutodetectedExecutablePath(t *testing.T) {
-	hook := renderHook(t, hookTmplData{
-		HookName:            "pre-commit",
-		LefthookPathCurrent: "/home/my user/bin/lefthook",
-	})
+func TestHookSharedShimResolution(t *testing.T) {
+	exe, err := os.Executable()
+	require.NoError(t, err)
 
-	assert.Contains(t, hook, `elif '/home/my user/bin/lefthook' -h >/dev/null 2>&1`)
-	assert.Contains(t, hook, `'/home/my user/bin/lefthook' "$@"`)
-	assert.NotContains(t, hook, `/home/my user/bin/lefthook -h`)
+	out := string(Hook("pre-commit", Args{}))
+
+	for name, tt := range map[string]struct {
+		assert func(assert *assert.Assertions)
+	}{
+		"does not bake install-time executable path into shared hooks": {
+			assert: func(assert *assert.Assertions) {
+				assert.NotContains(out, filepath.ToSlash(exe))
+			},
+		},
+		"keeps worktree-relative node_modules fallback": {
+			assert: func(assert *assert.Assertions) {
+				assert.Contains(out, `dir="$(git rev-parse --show-toplevel)"`)
+				assert.Contains(out, `node_modules/lefthook-${osArch}-${cpuArch}/bin/lefthook`)
+			},
+		},
+		"keeps standalone well-known location fallback": {
+			assert: func(assert *assert.Assertions) {
+				assert.Contains(out, `test -x "$HOME/.local/bin/lefthook`)
+				assert.Contains(out, `test -x "/opt/homebrew/bin/lefthook`)
+			},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			tt.assert(assert.New(t))
+		})
+	}
 }
 
 // The `lefthook` and `rc` config values are documented as commands and
