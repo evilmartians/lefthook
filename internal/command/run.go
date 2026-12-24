@@ -148,6 +148,8 @@ func (l *Lefthook) Run(ctx context.Context, args RunArgs) error {
 
 	waitCacheWarmUp()
 
+	l.repo.BaseBranch = cfg.BaseBranch
+
 	recorderInstance := l.newRecorder(ctx, cfg)
 	defer recorderInstance.shutdown(ctx, l)
 

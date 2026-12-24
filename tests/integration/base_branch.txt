@@ -1,0 +1,35 @@
+[windows] skip
+
+setup_git
+
+git branch -m main
+git add lefthook.yml
+git commit -m 'main'
+git switch -c develop
+git add develop.txt
+git commit -m 'develop'
+
+git clone --bare . remote.git
+git remote add origin remote.git
+git fetch origin
+git remote set-head origin main
+
+git switch --no-track -c feature
+git add feature.txt
+git commit -m 'feature'
+
+lefthook run pre-push
+stdout 'PUSH feature.txt$'
+
+-- lefthook.yml --
+base_branch: develop
+
+pre-push:
+  jobs:
+    - run: echo PUSH {push_files}
+
+-- develop.txt --
+develop
+
+-- feature.txt --
+feature

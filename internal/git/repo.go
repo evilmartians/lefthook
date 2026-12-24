@@ -32,6 +32,9 @@ type Repo struct {
 	Paths   *Paths
 	Cache   *Cache
 	logger  *logger.Logger
+
+	// BaseBranch is the branch to get the push files against when nothing is pushed yet
+	BaseBranch string
 }
 
 type Wrapper interface {
@@ -62,8 +65,9 @@ type Wrapper interface {
 	// StagedFilesWithDeleted returns same files as StagedFiles including the deleted files
 	StagedFilesWithDeleted() ([]string, error)
 
-	// PushFiles returns the files that differ in local branch and the upstream branch
-	PushFiles() ([]string, error)
+	// PushFiles returns the files that differ in local branch and the upstream branch,
+	// or the given base branch if there is no upstream branch
+	PushFiles(string) ([]string, error)
 
 	// FilesByCommandRelative accepts user command and a dir, and returns existing files by its response
 	FilesByCommandRelative(string, string) ([]string, error)
@@ -210,7 +214,7 @@ func (r *Repo) AllFiles() ([]string, error) {
 
 // PushFiles returns a list of files that are ready to be pushed.
 func (r *Repo) PushFiles() ([]string, error) {
-	return r.wrapper.PushFiles()
+	return r.wrapper.PushFiles(r.BaseBranch)
 }
 
 // PartiallyStagedFiles returns the list of files that have both staged and

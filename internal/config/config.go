@@ -52,6 +52,8 @@ type Config struct {
 
 	InstallNonGitHooks bool `json:"install_non_git_hooks,omitempty" jsonschema:"description=Install non-Git hooks to .git/hooks" koanf:"install_non_git_hooks" mapstructure:"install_non_git_hooks,omitempty"`
 
+	BaseBranch string `json:"base_branch,omitempty" jsonschema:"description=Branch to compare with when collecting {push_files} for a branch that is not pushed yet. Used instead of the default branch of the remote." koanf:"base_branch" mapstructure:"base_branch,omitempty"`
+
 	GlobMatcher string `json:"glob_matcher,omitempty" jsonschema:"description=Choose the glob matching engine: 'gobwas' (default) or 'doublestar' (standard ** behavior),enum=gobwas,enum=doublestar,default=gobwas" koanf:"glob_matcher" mapstructure:"glob_matcher,omitempty"`
 
 	Remotes []*Remote `json:"remotes,omitempty" jsonschema:"description=Provide multiple remote configs to use lefthook configurations shared across projects. Lefthook will automatically download and merge configurations into main config." mapstructure:"remotes,omitempty"`
