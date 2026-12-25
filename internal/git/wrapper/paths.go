@@ -1,11 +1,24 @@
 package wrapper
 
 import (
+	"fmt"
 	"path/filepath"
+	"regexp"
+
+	"github.com/evilmartians/lefthook/v2/internal/version"
 )
 
+const (
+	pathFormatAbsolute = "--path-format=absolute"
+	// Below this version an old Git gets no fallback: lefthook could install
+	// hooks there but not run all of them.
+	minFallbackVersion = "2.25.0"
+)
+
+var reGitVersion = regexp.MustCompile(`\d+\.\d+\.\d+`)
+
 var cmdPaths = []string{
-	"git", "rev-parse", "--path-format=absolute",
+	"git", "rev-parse", pathFormatAbsolute,
 	"--show-toplevel",
 	"--git-path", "hooks",
 	"--git-path", "info",
@@ -33,6 +46,22 @@ func (w *Wrapper) Paths() (*Paths, error) {
 		return nil, err
 	}
 
+	// Git older than 2.31.0 does not know --path-format: it prints the option
+	// back as the first line and then paths relative to the working directory.
+	if paths[0] == pathFormatAbsolute {
+		gitVersion, err := w.Version()
+		if err != nil {
+			return nil, fmt.Errorf("failed to get Git version: %w", err)
+		}
+
+		if version.Check(minFallbackVersion, reGitVersion.FindString(gitVersion)) == nil {
+			paths, err = absolutePaths(w.cmd.root, paths[1:])
+			if err != nil {
+				return nil, fmt.Errorf("failed to make Git paths absolute: %w", err)
+			}
+		}
+	}
+
 	// Refresh the current paths
 	w.cmd.root = paths[0]
 	w.cache.infoPath = filepath.Clean(paths[2])
@@ -45,4 +74,29 @@ func (w *Wrapper) Paths() (*Paths, error) {
 		Info:  w.cache.infoPath,
 		Git:   w.cache.gitPath,
 	}, nil
+}
+
+// absolutePaths resolves the relative paths Git printed, dir being the directory it ran in.
+func absolutePaths(dir string, paths []string) ([]string, error) {
+	dir, err := filepath.Abs(dir)
+	if err != nil {
+		return nil, err
+	}
+
+	// Git counts from the real directory, not from a symlink leading to it.
+	dir, err = filepath.EvalSymlinks(dir)
+	if err != nil {
+		return nil, err
+	}
+
+	result := make([]string, len(paths))
+	for i, path := range paths {
+		if !filepath.IsAbs(path) {
+			path = filepath.Join(dir, path)
+		}
+		// Git prints forward slashes on Windows too.
+		result[i] = filepath.ToSlash(path)
+	}
+
+	return result, nil
 }
