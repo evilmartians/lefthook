@@ -138,11 +138,16 @@ func (c *Controller) runSingleJob(ctx context.Context, scope *scope, id string, 
 	executionTime := time.Since(startTime)
 
 	if err != nil {
-		if ctx.Err() == context.DeadlineExceeded {
-			return result.Failure(name, "timeout ("+job.Timeout.String()+")", executionTime)
+		failure := result.Failure
+		if job.AllowFailure && ctx.Err() != context.Canceled {
+			failure = result.Warning
 		}
 
-		return result.Failure(name, job.FailText, executionTime)
+		if ctx.Err() == context.DeadlineExceeded {
+			return failure(name, "timeout ("+job.Timeout.String()+")", executionTime)
+		}
+
+		return failure(name, job.FailText, executionTime)
 	}
 
 	if config.HookUsesStagedFiles(scope.hookName) && job.StageFixed && !scope.opts.NoStageFixed {

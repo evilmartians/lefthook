@@ -18,8 +18,9 @@ func TestScriptsToJobs(t *testing.T) {
 			StageFixed: true,
 		},
 		"2_test.sh": {
-			Runner:     "bash",
-			StageFixed: true,
+			Runner:       "bash",
+			StageFixed:   true,
+			AllowFailure: true,
 		},
 		"first.sh": {
 			Runner:   "bash",
@@ -35,7 +36,7 @@ func TestScriptsToJobs(t *testing.T) {
 	assert.Equal(t, jobs, []*Job{
 		{Name: "first.sh", Script: "first.sh", Runner: "bash"},
 		{Name: "check.sh", Script: "check.sh", Runner: "bash"},
-		{Name: "2_test.sh", Script: "2_test.sh", Runner: "bash", StageFixed: true},
+		{Name: "2_test.sh", Script: "2_test.sh", Runner: "bash", StageFixed: true, AllowFailure: true},
 		{Name: "10_test.sh", Script: "10_test.sh", Runner: "bash", StageFixed: true},
 		{Name: "last.sh", Script: "last.sh", Runner: "bash"},
 	})

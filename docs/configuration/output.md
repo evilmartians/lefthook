@@ -11,10 +11,10 @@ By default, all output values are enabled
 
 You can also disable all output with setting `output: false`. In this case only errors will be printed.
 
-`summary` prints passed, failed, and skipped job totals and elapsed time. The totals count jobs at every nesting level and exclude groups and jobs that have no result, such as jobs inside a skipped group.
+`summary` prints passed, warned, failed, and skipped job totals and elapsed time. The totals count jobs at every nesting level and exclude groups and jobs that have no result, such as jobs inside a skipped group.
 
 `success` alone lists only passed jobs and the groups that contain them.
-`failure` lists failed jobs and groups. Failed command output is always printed. Add `execution_out` to also see successful command output.
+`failure` lists failed jobs and groups, including those with [`allow_failure`](./allow_failure.md). Failed command output is always printed. Add `execution_out` to also see successful command output.
 
 #### Example
 

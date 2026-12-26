@@ -132,6 +132,10 @@ func Test_hookOutcome(t *testing.T) {
 			results: []result.Result{result.Group("g", []result.Result{result.Failure("a", "", 0)}, 0)},
 			want:    telemetry.OutcomeFailure,
 		},
+		"one-warning": {
+			results: []result.Result{result.Warning("a", "", 0), result.Skip("b", "")},
+			want:    telemetry.OutcomeSuccess,
+		},
 		"all-skipped": {
 			results: []result.Result{result.Skip("a", ""), result.Skip("b", "")},
 			want:    telemetry.OutcomeSkip,

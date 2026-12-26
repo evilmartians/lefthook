@@ -31,6 +31,8 @@ type Command struct {
 	Interactive bool `json:"interactive,omitempty" mapstructure:"interactive" toml:"interactive,omitempty" yaml:",omitempty"`
 	UseStdin    bool `json:"use_stdin,omitempty"   koanf:"use_stdin"          mapstructure:"use_stdin"     toml:"use_stdin,omitempty"   yaml:"use_stdin,omitempty"`
 	StageFixed  bool `json:"stage_fixed,omitempty" koanf:"stage_fixed"        mapstructure:"stage_fixed"   toml:"stage_fixed,omitempty" yaml:"stage_fixed,omitempty"`
+
+	AllowFailure bool `json:"allow_failure,omitempty" koanf:"allow_failure" mapstructure:"allow_failure" toml:"allow_failure,omitempty" yaml:"allow_failure,omitempty"`
 }
 
 func CommandsToJobs(commands map[string]*Command) []*Job {
@@ -53,6 +55,8 @@ func CommandsToJobs(commands map[string]*Command) []*Job {
 			Exclude:     command.Exclude,
 			Skip:        command.Skip,
 			Only:        command.Only,
+
+			AllowFailure: command.AllowFailure,
 		})
 	}
 

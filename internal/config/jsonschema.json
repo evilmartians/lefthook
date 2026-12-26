@@ -145,6 +145,9 @@
         },
         "stage_fixed": {
           "type": "boolean"
+        },
+        "allow_failure": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false,
@@ -379,6 +382,9 @@
         "stage_fixed": {
           "type": "boolean"
         },
+        "allow_failure": {
+          "type": "boolean"
+        },
         "skip": {
           "oneOf": [
             {
@@ -508,6 +514,9 @@
         },
         "stage_fixed": {
           "type": "boolean"
+        },
+        "allow_failure": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false,
@@ -542,7 +551,7 @@
       "type": "object"
     }
   },
-  "$comment": "Last updated on 2026.12.16.",
+  "$comment": "Last updated on 2026.12.24.",
   "properties": {
     "min_version": {
       "type": "string",

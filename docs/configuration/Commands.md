@@ -30,6 +30,7 @@ pre-commit:
 - [`root`](./root.md)
 - [`exclude`](./exclude.md)
 - [`fail_text`](./fail_text.md)
+- [`allow_failure`](./allow_failure.md)
 - [`stage_fixed`](./stage_fixed.md)
 - [`interactive`](./interactive.md)
 - [`use_stdin`](./use_stdin.md)

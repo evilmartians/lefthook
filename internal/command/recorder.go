@@ -86,7 +86,7 @@ func hookOutcome(interrupted bool, runErr error, results []result.Result) teleme
 		if res.Failed() {
 			return telemetry.OutcomeFailure
 		}
-		if res.Successful() {
+		if !res.Skipped() {
 			outcome = telemetry.OutcomeSuccess
 		}
 	}

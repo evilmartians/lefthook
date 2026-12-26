@@ -143,6 +143,38 @@ func TestGroup(t *testing.T) {
 			},
 		},
 		{
+			name: "mixed success and warning",
+			results: []Result{
+				Success("cmd1", 50*time.Millisecond),
+				Warning("cmd2", "error", 25*time.Millisecond),
+				Success("cmd3", 50*time.Millisecond),
+			},
+			expected: Result{
+				Name:   "test-group",
+				status: warning,
+				Sub: []Result{
+					Success("cmd1", 50*time.Millisecond),
+					Warning("cmd2", "error", 25*time.Millisecond),
+					Success("cmd3", 50*time.Millisecond),
+				},
+			},
+		},
+		{
+			name: "mixed failure and warning",
+			results: []Result{
+				Failure("cmd1", "error", 25*time.Millisecond),
+				Warning("cmd2", "error", 25*time.Millisecond),
+			},
+			expected: Result{
+				Name:   "test-group",
+				status: failure,
+				Sub: []Result{
+					Failure("cmd1", "error", 25*time.Millisecond),
+					Warning("cmd2", "error", 25*time.Millisecond),
+				},
+			},
+		},
+		{
 			name: "single success result",
 			results: []Result{
 				Success("single-cmd", 300*time.Millisecond),
@@ -204,6 +236,11 @@ func TestGroup(t *testing.T) {
 				assert.False(result.Successful())
 				assert.False(result.Failed())
 				assert.True(result.Skipped())
+			case warning:
+				assert.False(result.Successful())
+				assert.False(result.Failed())
+				assert.False(result.Skipped())
+				assert.True(result.Warned())
 			}
 		})
 	}

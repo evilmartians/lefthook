@@ -72,6 +72,21 @@ func Test_collectResults(t *testing.T) {
 			failed:  true,
 			rows:    []string{"  ✗ invalid group"},
 		},
+		"warnings": {
+			results: []result.Result{
+				result.Group("group", []result.Result{
+					result.Success("test", time.Second),
+					result.Warning("audit", "check the logs", time.Second),
+				}, time.Second),
+				result.Success("docs", time.Second),
+			},
+			output: "failure",
+			counts: [resultStatusCount]int{passedResult: 2, warnedResult: 1},
+			rows: []string{
+				"  ! group",
+				"    ! audit",
+			},
+		},
 		"no-jobs": {
 			results: []result.Result{
 				result.Group("empty group", nil, time.Second),
