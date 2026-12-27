@@ -1,0 +1,31 @@
+setup_git
+
+# Show .txt files in upper case in `git diff`
+git config diff.upper.textconv 'tr a-z A-Z <'
+
+git add -A
+git commit -m 'initial'
+lefthook install
+
+# Stage a change, then add an unstaged one to the same file
+exec echo staged
+cp stdout a.txt
+git add -A
+exec echo unstaged
+cp stdout a.txt
+
+git commit -m 'test'
+
+# Must keep the unstaged change
+grep unstaged a.txt
+
+-- .gitattributes --
+*.txt diff=upper
+
+-- lefthook.yml --
+pre-commit:
+  jobs:
+    - run: "true"
+
+-- a.txt --
+committed
