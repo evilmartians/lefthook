@@ -25,7 +25,7 @@ func TestWrapper_DiscardUnstagedChanges(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			cmd := cmdtest.NewFakeCmd(t, []cmdtest.Out{
-				{Command: "git checkout --force -- a b", Err: tt.err},
+				{Command: "git --literal-pathspecs checkout --force -- a b", Err: tt.err},
 			})
 			w := wrapper.New(fs, cmd, loggertest.New())
 

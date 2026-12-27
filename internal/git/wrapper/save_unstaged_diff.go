@@ -6,6 +6,7 @@ func (w *Wrapper) SaveUnstagedDiff(files []string) error {
 	_, err := w.cmd.batchedCmd(
 		[]string{
 			"git",
+			literalPathspecs,
 			"diff",
 			"--binary",          // support binary files
 			"--unified=0",       // do not add lines around diff for consistent behavior

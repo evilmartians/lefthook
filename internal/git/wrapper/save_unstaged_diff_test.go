@@ -15,12 +15,12 @@ import (
 func TestWrapper_SaveUnstagedDiff(t *testing.T) {
 	fs := afero.NewMemMapFs()
 	errDiff := errors.New("diff failed")
-	diffArgs := "git diff --binary --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --patch --submodule=short --output="
-	diffFiles := diffArgs + filepath.Join("/repo/.git/info", "lefthook-unstaged.patch") + " -- a b"
-	diffAll := diffArgs + filepath.Join("/repo/.git/info", "lefthook-unstaged-all.patch") + " --"
+	diffArgs := " diff --binary --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --patch --submodule=short --output="
+	diffFiles := "git --literal-pathspecs" + diffArgs + filepath.Join("/repo/.git/info", "lefthook-unstaged.patch") + " -- a b"
+	diffAll := "git" + diffArgs + filepath.Join("/repo/.git/info", "lefthook-unstaged-all.patch") + " --"
 
-	worktreeDiffFiles := diffArgs + filepath.Join("/repo/.git/info", "lefthook-unstaged.feature.patch") + " -- a b"
-	worktreeDiffAll := diffArgs + filepath.Join("/repo/.git/info", "lefthook-unstaged-all.feature.patch") + " --"
+	worktreeDiffFiles := "git --literal-pathspecs" + diffArgs + filepath.Join("/repo/.git/info", "lefthook-unstaged.feature.patch") + " -- a b"
+	worktreeDiffAll := "git" + diffArgs + filepath.Join("/repo/.git/info", "lefthook-unstaged-all.feature.patch") + " --"
 
 	for name, tt := range map[string]struct {
 		outs []cmdtest.Out

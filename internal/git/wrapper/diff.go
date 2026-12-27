@@ -1,8 +1,8 @@
 package wrapper
 
 var (
-	cmdDiffColored  = []string{"git", "diff", "--color", "--"}
-	cmdDiffNoColors = []string{"git", "diff", "--"}
+	cmdDiffColored  = []string{"git", literalPathspecs, "diff", "--color", "--"}
+	cmdDiffNoColors = []string{"git", literalPathspecs, "diff", "--"}
 )
 
 func (w *Wrapper) Diff(files []string, colors bool) (string, error) {

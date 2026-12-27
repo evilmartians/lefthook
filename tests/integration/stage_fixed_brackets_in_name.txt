@@ -1,0 +1,41 @@
+setup_git
+
+git add -A
+git commit -m 'initial'
+lefthook install
+
+# Stage a change in [a1].js, then add an unstaged one
+exec echo staged
+cp stdout [a1].js
+git add -A
+exec echo unstaged
+cp stdout [a1].js
+
+# Change 1.js and a.js: read as a glob, the name [a1].js matches both
+cp stdout 1.js
+cp stdout a.js
+
+git commit -m 'test'
+
+# Must commit only [a1].js and keep all unstaged changes
+git show --format= --name-only
+stdout '^\[a1\]\.js$'
+! stdout '^[a1]\.js$'
+grep unstaged [a1].js
+grep unstaged 1.js
+grep unstaged a.js
+
+-- lefthook.yml --
+pre-commit:
+  jobs:
+    - run: "true"
+      stage_fixed: true
+
+-- [a1].js --
+committed
+
+-- 1.js --
+committed
+
+-- a.js --
+committed

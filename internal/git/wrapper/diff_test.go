@@ -22,12 +22,12 @@ func TestWrapper_Diff(t *testing.T) {
 		"colors-enabled": {
 			colors:  true,
 			files:   []string{"file2", "file1"},
-			command: "git diff --color -- file2 file1",
+			command: "git --literal-pathspecs diff --color -- file2 file1",
 		},
 		"colors-disabled": {
 			colors:  false,
 			files:   []string{"file2", "file1"},
-			command: "git diff -- file2 file1",
+			command: "git --literal-pathspecs diff -- file2 file1",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
