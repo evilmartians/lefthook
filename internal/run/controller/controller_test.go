@@ -501,7 +501,7 @@ func TestRunAll(t *testing.T) {
 			gitCommands: []string{
 				"git --no-optional-locks status --short",
 				"git diff -z --name-only --cached --diff-filter=ACMR",
-				"git add --force -- (.*README.md.*script.sh|.*script.sh.*README.md)",
+				"git --literal-pathspecs add --force -- (.*README.md.*script.sh|.*script.sh.*README.md)",
 			},
 		},
 		"with pre-commit skip": {
@@ -527,7 +527,7 @@ func TestRunAll(t *testing.T) {
 				"git --no-optional-locks status --short",
 				"git diff -z --name-only --cached --diff-filter=ACMR",
 				"git diff -z --name-only --cached --diff-filter=ACMRD",
-				"git add --force -- .*README.md",
+				"git --literal-pathspecs add --force -- .*README.md",
 			},
 		},
 		"with pre-commit skip but forced": {
@@ -554,7 +554,7 @@ func TestRunAll(t *testing.T) {
 			gitCommands: []string{
 				"git --no-optional-locks status --short",
 				"git diff -z --name-only --cached --diff-filter=ACMR",
-				"git add --force -- .*README.md",
+				"git --literal-pathspecs add --force -- .*README.md",
 			},
 		},
 		"with pre-commit and stage_fixed=true under root": {
@@ -575,7 +575,7 @@ func TestRunAll(t *testing.T) {
 			gitCommands: []string{
 				"git --no-optional-locks status --short",
 				"git diff -z --name-only --cached --diff-filter=ACMR",
-				"git add --force -- .*scripts.*script.sh",
+				"git --literal-pathspecs add --force -- .*scripts.*script.sh",
 			},
 		},
 		"with pre-push skip": {

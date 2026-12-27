@@ -53,7 +53,7 @@ func Test_guard_wrap(t *testing.T) {
 				{Command: "git hash-object -- file1 file2", Output: "0\n1\n"},
 				{Command: "git --no-optional-locks status --short --porcelain -z", Output: " M file1\x00 M file2\x00"},
 				{Command: "git hash-object -- file1 file2", Output: "2\n3\n"},
-				{Command: "git diff -- file1 file2", Output: "diff --git a/file1 b/file1\n..."},
+				{Command: "git --literal-pathspecs diff -- file1 file2", Output: "diff --git a/file1 b/file1\n..."},
 			},
 			err: &FailOnChangesError{[]string{"file1", "file2"}},
 		},
@@ -86,7 +86,7 @@ func Test_guard_wrap(t *testing.T) {
 			failOnChanges:        false,
 			commands: []cmdtest.Out{
 				{Command: "git --no-optional-locks status --short --porcelain -z", Output: "AM file1\x00 M file2\x00 A file3\x00"},
-				{Command: "git diff --binary --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --patch --submodule=short --output=" +
+				{Command: "git --literal-pathspecs diff --binary --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --patch --submodule=short --output=" +
 					filepath.Join("root", ".git", "info", "lefthook-unstaged.patch") +
 					" -- file1", Output: ""},
 				{Command: "git diff --binary --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --patch --submodule=short --output=" +
@@ -94,7 +94,7 @@ func Test_guard_wrap(t *testing.T) {
 					" --", Output: ""},
 				{Command: "git stash create", Output: "<stash-hash>"},
 				{Command: "git stash store --quiet --message lefthook auto backup <stash-hash>", Output: ""},
-				{Command: "git checkout --force -- file1", Output: ""},
+				{Command: "git --literal-pathspecs checkout --force -- file1", Output: ""},
 				{Command: "git stash list", Output: "0: my stash\n1: lefthook auto backup\n2: my second stash\n"},
 				{Command: "git stash drop --quiet -- 1", Output: ""},
 			},
@@ -104,7 +104,7 @@ func Test_guard_wrap(t *testing.T) {
 			failOnChanges:        true,
 			commands: []cmdtest.Out{
 				{Command: "git --no-optional-locks status --short --porcelain -z", Output: "AM file1\x00 M file2\x00"},
-				{Command: "git diff --binary --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --patch --submodule=short --output=" +
+				{Command: "git --literal-pathspecs diff --binary --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --patch --submodule=short --output=" +
 					filepath.Join("root", ".git", "info", "lefthook-unstaged.patch") +
 					" -- file1", Output: ""},
 				{Command: "git diff --binary --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --patch --submodule=short --output=" +
@@ -112,7 +112,7 @@ func Test_guard_wrap(t *testing.T) {
 					" --", Output: ""},
 				{Command: "git stash create", Output: "<stash-hash>"},
 				{Command: "git stash store --quiet --message lefthook auto backup <stash-hash>", Output: ""},
-				{Command: "git checkout --force -- file1", Output: ""},
+				{Command: "git --literal-pathspecs checkout --force -- file1", Output: ""},
 				{Command: "git --no-optional-locks status --short --porcelain -z", Output: "A file1\x00"},
 				// job run
 				{Command: "git --no-optional-locks status --short --porcelain -z", Output: "A file1\x00"},
@@ -126,7 +126,7 @@ func Test_guard_wrap(t *testing.T) {
 			failOnChangesDiff:    true,
 			commands: []cmdtest.Out{
 				{Command: "git --no-optional-locks status --short --porcelain -z", Output: "AM file1\x00"},
-				{Command: "git diff --binary --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --patch --submodule=short --output=" +
+				{Command: "git --literal-pathspecs diff --binary --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --patch --submodule=short --output=" +
 					filepath.Join("root", ".git", "info", "lefthook-unstaged.patch") +
 					" -- file1", Output: ""},
 				{Command: "git diff --binary --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --patch --submodule=short --output=" +
@@ -134,14 +134,14 @@ func Test_guard_wrap(t *testing.T) {
 					" --", Output: ""},
 				{Command: "git stash create", Output: "<stash-hash>"},
 				{Command: "git stash store --quiet --message lefthook auto backup <stash-hash>", Output: ""},
-				{Command: "git checkout --force -- file1", Output: ""},
+				{Command: "git --literal-pathspecs checkout --force -- file1", Output: ""},
 				{Command: "git --no-optional-locks status --short --porcelain -z", Output: "A  file1\x00"},
 				{Command: "git hash-object -- file1", Output: "hash1\n"},
 				// job run
 				{Command: "git --no-optional-locks status --short --porcelain -z", Output: "AM file1\x00"},
 				{Command: "git hash-object -- file1", Output: "hash2\n"},
-				{Command: "git diff -- file1", Output: "diff --git a/file1 b/file1\n..."},
-				{Command: "git checkout --force -- file1", Output: ""},
+				{Command: "git --literal-pathspecs diff -- file1", Output: "diff --git a/file1 b/file1\n..."},
+				{Command: "git --literal-pathspecs checkout --force -- file1", Output: ""},
 				{Command: "git stash list", Output: "0: my stash\n1: lefthook auto backup\n2: my second stash\n"},
 				{Command: "git stash drop --quiet -- 1", Output: ""},
 			},
@@ -246,14 +246,14 @@ func Test_guard_wrap_stageFixed(t *testing.T) {
 			filesToStage: []string{"file1"},
 			commands: []cmdtest.Out{
 				{Command: "git --no-optional-locks status --short --porcelain -z", Output: "M  file1\x00"},
-				{Command: "git add --force -- file1", Output: ""},
+				{Command: "git --literal-pathspecs add --force -- file1", Output: ""},
 			},
 		},
 		"staging fixed files fails": {
 			filesToStage: []string{"file1"},
 			commands: []cmdtest.Out{
 				{Command: "git --no-optional-locks status --short --porcelain -z", Output: "M  file1\x00"},
-				{Command: "git add --force -- file1", Err: errStaging},
+				{Command: "git --literal-pathspecs add --force -- file1", Err: errStaging},
 			},
 			err: errStaging,
 		},
@@ -261,7 +261,7 @@ func Test_guard_wrap_stageFixed(t *testing.T) {
 			filesToStage: []string{"file2"},
 			commands: []cmdtest.Out{
 				{Command: "git --no-optional-locks status --short --porcelain -z", Output: "AM file1\x00"},
-				{Command: "git diff --binary --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --patch --submodule=short --output=" +
+				{Command: "git --literal-pathspecs diff --binary --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --patch --submodule=short --output=" +
 					filepath.Join("root", ".git", "info", "lefthook-unstaged.patch") +
 					" -- file1", Output: ""},
 				{Command: "git diff --binary --unified=0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --patch --submodule=short --output=" +
@@ -269,8 +269,8 @@ func Test_guard_wrap_stageFixed(t *testing.T) {
 					" --", Output: ""},
 				{Command: "git stash create", Output: "<stash-hash>"},
 				{Command: "git stash store --quiet --message lefthook auto backup <stash-hash>", Output: ""},
-				{Command: "git checkout --force -- file1", Output: ""},
-				{Command: "git add --force -- file2", Err: errStaging},
+				{Command: "git --literal-pathspecs checkout --force -- file1", Output: ""},
+				{Command: "git --literal-pathspecs add --force -- file2", Err: errStaging},
 				{Command: "git stash list"},
 			},
 			err: errStaging,

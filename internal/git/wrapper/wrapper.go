@@ -17,6 +17,9 @@ import (
 const (
 	unstagedPatchName    = "lefthook-unstaged"     // -> .git/info/lefthook-unstaged.patch
 	unstagedAllPatchName = "lefthook-unstaged-all" // -> .git/info/lefthook-unstaged-all.patch
+
+	// By default git reads file names as glob patterns: [id].js also matches i.js and d.js.
+	literalPathspecs = "--literal-pathspecs"
 )
 
 var (

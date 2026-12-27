@@ -25,7 +25,7 @@ func TestWrapper_StageFiles(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			cmd := cmdtest.NewFakeCmd(t, []cmdtest.Out{
-				{Command: "git add --force -- a b", Err: tt.err},
+				{Command: "git --literal-pathspecs add --force -- a b", Err: tt.err},
 			})
 			w := wrapper.New(fs, cmd, loggertest.New())
 
