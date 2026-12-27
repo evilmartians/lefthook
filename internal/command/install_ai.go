@@ -32,6 +32,16 @@ const (
 	lefthookRunPrefix = "lefthook run "
 	lefthookRunSuffix = " run "
 
+	// agentHookFailureSuffix turns a failed lefthook run into the blocking
+	// signal agent harnesses understand: exit code 2 with the job output on
+	// stderr, which the harness feeds back to the agent. Claude Code and
+	// Codex both block on exit 2 and surface stderr; Cursor treats exit 2 as
+	// a deny. Plain `lefthook run` exits 1, which harnesses treat as
+	// non-blocking, so a failed validation would silently end the session.
+	// The translation lives in the generated command, not in `lefthook run`:
+	// job exit codes are a property of the jobs, not of `lefthook run`.
+	agentHookFailureSuffix = " >&2 || exit 2"
+
 	lefthookBinName = "lefthook"
 )
 
@@ -53,6 +63,13 @@ func resolveLefthookBin(cfg *config.Config) string {
 
 func lefthookRunCommand(bin, hookName string) string {
 	return bin + lefthookRunSuffix + hookName
+}
+
+// lefthookAgentCommand is the command written into generated AI hook files:
+// run the hook, send its output to stderr so the agent sees why it failed,
+// and translate any failure into the harness blocking exit code 2.
+func lefthookAgentCommand(bin, hookName string) string {
+	return lefthookRunCommand(bin, hookName) + agentHookFailureSuffix
 }
 
 func checkAIHookReferences(provider string, events map[string]string, hooks map[string]*config.Hook) []string {
@@ -265,7 +282,7 @@ func stripFlatLefthookEntries(existing map[string]any) map[string]any {
 
 func buildFlatHookEntry(hookName, bin string) map[string]any {
 	return map[string]any{
-		"command": lefthookRunCommand(bin, hookName),
+		"command": lefthookAgentCommand(bin, hookName),
 	}
 }
 
@@ -351,7 +368,7 @@ func buildHookEntry(hookName, bin string) map[string]any {
 		"hooks": []any{
 			map[string]any{
 				"type":    "command",
-				"command": lefthookRunCommand(bin, hookName),
+				"command": lefthookAgentCommand(bin, hookName),
 			},
 		},
 	}
