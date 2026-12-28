@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -205,8 +206,14 @@ func byRoot(vs []string, matcher string) []string {
 		return vs
 	}
 
+	matcher = path.Clean(matcher)
+	if matcher == "." {
+		return slices.DeleteFunc(slices.Clone(vs), func(v string) bool { return v == "" })
+	}
+
 	vsf := make([]string, 0)
 	for _, v := range vs {
+		v = strings.TrimPrefix(v, "./") // --file can have it too
 		if v == matcher || hasDirPrefix(v, matcher) {
 			vsf = append(vsf, strings.Replace(v, matcher, ".", 1))
 		}
