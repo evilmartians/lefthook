@@ -13,7 +13,7 @@ type StubWrapper struct {
 	StagedFilesFunc               func() ([]string, error)
 	StagedFilesWithDeletedFunc    func() ([]string, error)
 	PushFilesFunc                 func() ([]string, error)
-	PushFilesFromRefsFunc         func(string, string) ([]string, error)
+	PushFilesFromRefsFunc         func(string, string, bool) ([]string, error)
 	FilesByCommandRelativeFunc    func(string, string) ([]string, error)
 	StatusShortFunc               func() ([]wrapper.FileStatus, error)
 	DiffFunc                      func([]string, bool) (string, error)
@@ -72,6 +72,6 @@ func (w *StubWrapper) Clone(a wrapper.CloneArgs) error          { return w.Clone
 func (w *StubWrapper) Pull(s string) error                      { return w.PullFunc(s) }
 func (w *StubWrapper) Fetch(a string, b string) error           { return w.FetchFunc(a, b) }
 
-func (w *StubWrapper) PushFilesFromRefs(remote, input string) ([]string, error) {
-	return w.PushFilesFromRefsFunc(remote, input)
+func (w *StubWrapper) PushFilesFromRefs(remote, input string, includeDeleted bool) ([]string, error) {
+	return w.PushFilesFromRefsFunc(remote, input, includeDeleted)
 }
