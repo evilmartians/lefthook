@@ -110,6 +110,7 @@ func (c *Controller) runSingleJob(ctx context.Context, scope *scope, id string, 
 		FilesCmd:     scope.filesCmd,
 		Tags:         scope.tags,
 		ExcludeFiles: scope.excludeFiles,
+		UseStdin:     job.UseStdin,
 	})
 	if err != nil {
 		if _, ok := errors.AsType[command.SkipError](err); ok {

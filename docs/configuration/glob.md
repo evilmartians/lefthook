@@ -50,7 +50,7 @@ glob: "src/*.js"     # matches src/file.js only
 
 #### Using `glob` without a files template in `run`
 
-If you've specified `glob` but don't have a files template in [`run`](./run.md) option, lefthook will check `{staged_files}` for `pre-commit` hook and `{push_files}` for `pre-push` hook and apply filtering. If no files left, the command will be skipped.
+Without a file template in [`run`](./run.md), Lefthook applies `glob` to staged paths for `pre-commit` and to changed paths in the pushed refs for `pre-push`. Unless the job uses `file_types`, paths deleted by pushed commits count for this check even though `{push_files}` omits them. If no paths remain, Lefthook skips the command.
 
 ```yml
 # lefthook.yml

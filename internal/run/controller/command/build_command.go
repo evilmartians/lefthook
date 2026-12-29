@@ -68,19 +68,32 @@ func (b *Builder) buildCommand(params *JobParams) ([]string, []string, error) {
 		}
 	}
 
-	// Skip if no files were to be pushed
-	if config.HookUsesPushFiles(b.opts.HookName) {
-		files, err := replacer.Files(config.SubPushFiles, filter)
+	// Stdin-only commands must receive ref updates even when no files are pushed.
+	hasFileFilters := len(params.Glob) != 0 || len(params.ExcludeFiles) != 0 ||
+		len(params.FileTypes) != 0 || len(params.Root) != 0
+	if config.HookUsesPushFiles(b.opts.HookName) && (!params.UseStdin || hasFileFilters) {
+		files, err := b.pushFilesForCheck(params)
 		if err != nil {
 			return nil, nil, err
 		}
 
-		if len(files) == 0 {
+		if len(filter.Apply(files)) == 0 {
 			return nil, nil, SkipError{NoPushFiles}
 		}
 	}
 
 	return commands, replacedFiles, nil
+}
+
+func (b *Builder) pushFilesForCheck(params *JobParams) ([]string, error) {
+	if len(b.opts.ForceFiles) != 0 {
+		return b.opts.ForceFiles, nil
+	}
+	if len(params.FileTypes) != 0 {
+		// A deleted path might still exist on the checked-out branch.
+		return b.git.PushFiles()
+	}
+	return b.git.PushFilesWithDeleted()
 }
 
 // buildReplacer creates the replacer with all supported templates for files and arguments.
