@@ -72,12 +72,9 @@ func (b *Builder) buildCommand(params *JobParams) ([]string, []string, error) {
 	hasFileFilters := len(params.Glob) != 0 || len(params.ExcludeFiles) != 0 ||
 		len(params.FileTypes) != 0 || len(params.Root) != 0
 	if config.HookUsesPushFiles(b.opts.HookName) && (!params.UseStdin || hasFileFilters) {
-		files := b.opts.ForceFiles
-		if len(files) == 0 {
-			files, err = b.git.PushFilesWithDeleted()
-			if err != nil {
-				return nil, nil, err
-			}
+		files, err := b.pushFilesForCheck(params)
+		if err != nil {
+			return nil, nil, err
 		}
 
 		if len(filter.Apply(files)) == 0 {
@@ -86,6 +83,17 @@ func (b *Builder) buildCommand(params *JobParams) ([]string, []string, error) {
 	}
 
 	return commands, replacedFiles, nil
+}
+
+func (b *Builder) pushFilesForCheck(params *JobParams) ([]string, error) {
+	if len(b.opts.ForceFiles) != 0 {
+		return b.opts.ForceFiles, nil
+	}
+	if len(params.FileTypes) != 0 {
+		// A deleted path might still exist on the checked-out branch.
+		return b.git.PushFiles()
+	}
+	return b.git.PushFilesWithDeleted()
 }
 
 // buildReplacer creates the replacer with all supported templates for files and arguments.

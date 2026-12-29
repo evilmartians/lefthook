@@ -1,6 +1,6 @@
+setup_git
 [windows] skip
 
-setup_git
 git branch -m main
 exec git add -A
 exec git commit -m initial
@@ -19,6 +19,7 @@ stdout 'MATCHED'
 ! stdout 'UNRELATED'
 ! stdout 'EXCLUDED'
 ! stdout 'FILES'
+! stdout 'TYPED'
 stdout 'refs/heads/feature [0-9a-f]+ refs/heads/feature'
 
 -- lefthook.yml --
@@ -34,6 +35,8 @@ pre-push:
     - run: echo EXCLUDED
       exclude: "removed.txt"
     - run: echo FILES {push_files}
+    - run: echo TYPED
+      file_types: [text]
     - run: cat
       use_stdin: true
 

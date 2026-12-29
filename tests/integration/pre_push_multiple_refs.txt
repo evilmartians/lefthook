@@ -1,6 +1,6 @@
+setup_git
 [windows] skip
 
-setup_git
 git branch -m main
 exec git add -A
 exec git commit -m initial
