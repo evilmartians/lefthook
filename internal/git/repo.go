@@ -28,12 +28,13 @@ type Paths = wrapper.Paths
 
 // Repo is a Git repository controller.
 type Repo struct {
-	Fs        afero.Fs
-	wrapper   Wrapper
-	Paths     *Paths
-	Cache     *Cache
-	logger    *logger.Logger
-	pushFiles func() ([]string, error)
+	Fs                   afero.Fs
+	wrapper              Wrapper
+	Paths                *Paths
+	Cache                *Cache
+	logger               *logger.Logger
+	pushFiles            func() ([]string, error)
+	pushFilesWithDeleted func() ([]string, error)
 }
 
 type Wrapper interface {
@@ -68,7 +69,7 @@ type Wrapper interface {
 	PushFiles() ([]string, error)
 
 	// PushFilesFromRefs returns files changed by Git pre-push ref updates.
-	PushFilesFromRefs(string, string) ([]string, error)
+	PushFilesFromRefs(string, string, bool) ([]string, error)
 
 	// FilesByCommandRelative accepts user command and a dir, and returns existing files by its response
 	FilesByCommandRelative(string, string) ([]string, error)
@@ -219,6 +220,14 @@ func (r *Repo) PushFiles() ([]string, error) {
 		return r.pushFiles()
 	}
 	return r.wrapper.PushFiles()
+}
+
+// PushFilesWithDeleted includes paths deleted by pushed commits for job selection.
+func (r *Repo) PushFilesWithDeleted() ([]string, error) {
+	if r.pushFilesWithDeleted != nil {
+		return r.pushFilesWithDeleted()
+	}
+	return r.PushFiles()
 }
 
 // PartiallyStagedFiles returns the list of files that have both staged and
@@ -399,7 +408,10 @@ func (r *Repo) State() wrapper.State {
 func (r *Repo) WithPushRefs(remote, input string) *Repo {
 	repo := *r
 	repo.pushFiles = sync.OnceValues(func() ([]string, error) {
-		return r.wrapper.PushFilesFromRefs(remote, input)
+		return r.wrapper.PushFilesFromRefs(remote, input, false)
+	})
+	repo.pushFilesWithDeleted = sync.OnceValues(func() ([]string, error) {
+		return r.wrapper.PushFilesFromRefs(remote, input, true)
 	})
 	return &repo
 }

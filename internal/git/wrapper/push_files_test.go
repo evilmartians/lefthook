@@ -139,7 +139,7 @@ func TestWrapper_PushFilesFromRefs(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			w := wrapper.New(afero.NewMemMapFs(), cmdtest.NewFakeCmd(t, nil), loggertest.New())
-			files, err := w.PushFilesFromRefs("origin", tt.input)
+			files, err := w.PushFilesFromRefs("origin", tt.input, false)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("PushFilesFromRefs() error = %v, want error %v", err, tt.wantErr)
 			}

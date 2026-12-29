@@ -50,7 +50,7 @@ func (w *Wrapper) PushFiles() ([]string, error) {
 
 // PushFilesFromRefs returns the union of files changed by Git's pre-push ref updates.
 // Paths belong to the pushed trees, which need not be checked out.
-func (w *Wrapper) PushFilesFromRefs(remote, input string) ([]string, error) {
+func (w *Wrapper) PushFilesFromRefs(remote, input string, includeDeleted bool) ([]string, error) {
 	var files []string
 	for line := range strings.SplitSeq(input, "\n") {
 		fields := strings.Fields(line)
@@ -70,7 +70,11 @@ func (w *Wrapper) PushFilesFromRefs(remote, input string) ([]string, error) {
 		if strings.Trim(remoteOID, "0") == "" {
 			revisions = []string{"refs/remotes/" + remote + "/HEAD..." + localOID}
 		}
-		args := append([]string{"git", "diff", "--name-only", "-z", "--diff-filter=d"}, revisions...)
+		args := []string{"git", "diff", "--name-only", "-z"}
+		if !includeDeleted {
+			args = append(args, "--diff-filter=d")
+		}
+		args = append(args, revisions...)
 		out, err := w.cmd.OnlyDebugLogs().WithoutTrim().cmd(append(args, "--"))
 		if err != nil {
 			// The remote base can be unavailable on an initial or forced push.

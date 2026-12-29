@@ -72,12 +72,15 @@ func (b *Builder) buildCommand(params *JobParams) ([]string, []string, error) {
 	hasFileFilters := len(params.Glob) != 0 || len(params.ExcludeFiles) != 0 ||
 		len(params.FileTypes) != 0 || len(params.Root) != 0
 	if config.HookUsesPushFiles(b.opts.HookName) && (!params.UseStdin || hasFileFilters) {
-		files, err := replacer.Files(config.SubPushFiles, filter)
-		if err != nil {
-			return nil, nil, err
+		files := b.opts.ForceFiles
+		if len(files) == 0 {
+			files, err = b.git.PushFilesWithDeleted()
+			if err != nil {
+				return nil, nil, err
+			}
 		}
 
-		if len(files) == 0 {
+		if len(filter.Apply(files)) == 0 {
 			return nil, nil, SkipError{NoPushFiles}
 		}
 	}

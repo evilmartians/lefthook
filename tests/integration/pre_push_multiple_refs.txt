@@ -13,6 +13,7 @@ exec git remote set-head custom main
 exec git checkout -b first
 cp content.txt 'first file.txt'
 cp content.txt shared.txt
+exec git rm obsolete.txt
 exec git add 'first file.txt' shared.txt
 exec git commit -m first
 exec git checkout -b second main
@@ -26,11 +27,14 @@ exec lefthook install
 # Union the pushed trees, including paths absent from the working tree.
 exec git push custom first second
 stdout 'FILES first file.txt second.txt shared.txt'
+stdout 'DELETION'
+! stdout 'FILES.*obsolete.txt'
 ! stdout 'shared.txt shared.txt'
 
 # Ref deletion has no pushed file tree.
 exec git push custom :first :second
 ! stdout 'FILES'
+! stdout 'DELETION'
 
 -- lefthook.yml --
 output:
@@ -38,6 +42,11 @@ output:
 pre-push:
   jobs:
     - run: echo FILES {push_files}
+    - run: echo DELETION
+      glob: "obsolete.txt"
+
+-- obsolete.txt --
+remove this file
 
 -- content.txt --
 content

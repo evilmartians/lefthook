@@ -71,6 +71,11 @@ When Git invokes `pre-push`, `{push_files}` uses the ref updates supplied by Git
 including branches other than the checked-out branch. Multiple ref updates are
 combined without duplicate paths. Deleted files and deleted refs are excluded.
 
+For jobs without a file placeholder, paths deleted by a pushed commit still
+count when matching file filters and deciding whether to run the job. This
+also applies when the pushed branch is not checked out. Deleting a remote
+branch does not count as deleting the files on it.
+
 For a new remote ref, Lefthook compares the pushed commit with the remote's
 default branch when its local tracking ref is available. If the comparison base
 is unavailable, it uses all files in the pushed tree. Running
