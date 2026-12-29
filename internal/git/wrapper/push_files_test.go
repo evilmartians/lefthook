@@ -24,9 +24,10 @@ func TestWrapper_PushFiles(t *testing.T) {
 	}
 
 	for name, tt := range map[string]struct {
-		cmd  system.Command
-		want []string
-		err  error
+		baseBranch string
+		cmd        system.Command
+		want       []string
+		err        error
 	}{
 		"@{push}": {
 			cmd: cmdtest.NewFakeCmd(
@@ -104,11 +105,112 @@ func TestWrapper_PushFiles(t *testing.T) {
 			),
 			want: []string{"a"},
 		},
+		"base-branch": {
+			baseBranch: "develop",
+			cmd: cmdtest.NewFakeCmd(
+				t,
+				[]cmdtest.Out{
+					{
+						Command: "git diff -z --name-only HEAD @{push}",
+						Err:     errors.New("oops"),
+					},
+					{
+						Command: "git branch --remotes",
+						Output:  "  origin/HEAD -> origin/main\n",
+					},
+					{
+						Command: "git diff -z --name-only refs/remotes/origin/develop...HEAD --",
+						Output:  "a\x00",
+					},
+				},
+			),
+			want: []string{"a"},
+		},
+		"base-branch-pushed-before": {
+			baseBranch: "develop",
+			cmd: cmdtest.NewFakeCmd(
+				t,
+				[]cmdtest.Out{
+					{
+						Command: "git diff -z --name-only HEAD @{push}",
+						Output:  "a\x00",
+					},
+				},
+			),
+			want: []string{"a"},
+		},
+		"base-branch-other-remote": {
+			baseBranch: "develop",
+			cmd: cmdtest.NewFakeCmd(
+				t,
+				[]cmdtest.Out{
+					{
+						Command: "git diff -z --name-only HEAD @{push}",
+						Err:     errors.New("oops"),
+					},
+					{
+						Command: "git branch --remotes",
+						Output:  "  upstream/HEAD -> upstream/main\n",
+					},
+					{
+						Command: "git diff -z --name-only refs/remotes/upstream/develop...HEAD --",
+						Output:  "a\x00",
+					},
+				},
+			),
+			want: []string{"a"},
+		},
+		"base-branch-no-head": {
+			baseBranch: "develop",
+			cmd: cmdtest.NewFakeCmd(
+				t,
+				[]cmdtest.Out{
+					{
+						Command: "git diff -z --name-only HEAD @{push}",
+						Err:     errors.New("oops"),
+					},
+					{
+						Command: "git branch --remotes",
+						Output:  "  origin/develop\n",
+					},
+					{
+						Command: "git diff -z --name-only refs/remotes/origin/develop...HEAD --",
+						Output:  "a\x00",
+					},
+				},
+			),
+			want: []string{"a"},
+		},
+		"failed-base-branch": {
+			baseBranch: "develop",
+			cmd: cmdtest.NewFakeCmd(
+				t,
+				[]cmdtest.Out{
+					{
+						Command: "git diff -z --name-only HEAD @{push}",
+						Err:     errors.New("oops"),
+					},
+					{
+						Command: "git branch --remotes",
+						Output:  "  origin/HEAD -> origin/main\n",
+					},
+					{
+						Command: "git diff -z --name-only refs/remotes/origin/develop...HEAD --",
+						Err:     errors.New("oops"),
+					},
+					{
+						Command: "git diff -z --name-only origin/main...HEAD --",
+						Output:  "a\x00b\x00",
+					},
+				},
+			),
+			want: []string{"a", "b"},
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			w := wrapper.New(fs, tt.cmd, logger)
 
-			result, err := w.PushFiles()
+			result, err := w.PushFiles(tt.baseBranch)
 
 			if !cmp.Equal(err, tt.err) {
 				t.Errorf("err = %v, want %v", err, tt.err)

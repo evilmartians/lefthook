@@ -176,6 +176,22 @@ func TestRepo_Changeset(t *testing.T) {
 	}
 }
 
+func TestRepo_PushFiles(t *testing.T) {
+	w := gittest.NewStubWrapper()
+	w.PushFilesFunc = func(baseBranch string) ([]string, error) { return []string{baseBranch}, nil }
+	repo := git.NewRepo(afero.NewMemMapFs(), loggertest.New(), w, &git.Paths{Root: "/repo"})
+	repo.BaseBranch = "develop"
+
+	result, err := repo.PushFiles()
+	if err != nil {
+		t.Errorf("err = %v, want nil", err)
+	}
+
+	if want := []string{"develop"}; !cmp.Equal(result, want) {
+		t.Errorf("repo.PushFiles() = %v, want %v", result, want)
+	}
+}
+
 func TestRepo_RestoreUnstagedChanges(t *testing.T) {
 	errApply := errors.New("apply failed")
 	errDrop := errors.New("drop failed")

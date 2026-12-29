@@ -156,6 +156,10 @@ module.exports = {
           path: "/configuration/assert_lefthook_installed"
         },
         {
+          title: "base_branch",
+          path: "/configuration/base_branch"
+        },
+        {
           title: "colors",
           path: "/configuration/colors"
         },

@@ -35,6 +35,7 @@ The `-local` config can be used without a main config file. This is useful when 
 ## Options
 
 - [`assert_lefthook_installed`](./assert_lefthook_installed.md)
+- [`base_branch`](./base_branch.md)
 - [`colors`](./colors.md)
 - [`extends`](./extends.md)
 - [`lefthook`](./lefthook.md)

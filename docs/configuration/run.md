@@ -78,6 +78,8 @@ pre-push:
       run: yarn eslint {push_files}
 ```
 
+If the branch is not pushed yet, the files are compared with the default branch of the remote. Use [`base_branch`](./base_branch.md) to compare with another branch.
+
 #### `{all_files}`
 
 Simply run `bundle exec rubocop` on all files with `.rb` extension excluding `application.rb` and `routes.rb` files.

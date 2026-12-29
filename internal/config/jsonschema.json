@@ -542,7 +542,7 @@
       "type": "object"
     }
   },
-  "$comment": "Last updated on 2026.12.16.",
+  "$comment": "Last updated on 2026.12.24.",
   "properties": {
     "min_version": {
       "type": "string",
@@ -613,6 +613,10 @@
     "install_non_git_hooks": {
       "type": "boolean",
       "description": "Install non-Git hooks to .git/hooks"
+    },
+    "base_branch": {
+      "type": "string",
+      "description": "Branch to compare with when collecting {push_files} for a branch that is not pushed yet. Used instead of the default branch of the remote."
     },
     "glob_matcher": {
       "type": "string",
