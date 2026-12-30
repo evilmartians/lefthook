@@ -1,5 +1,6 @@
 package wrapper
 
 func (w *Wrapper) UnsetLocalHooksPath() error {
-	return w.unsetHooksPath("--local")
+	_, err := w.cmd.cmd([]string{"git", "config", "--local", "--unset-all", "core.hooksPath"})
+	return err
 }

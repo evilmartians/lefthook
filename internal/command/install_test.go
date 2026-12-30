@@ -1106,13 +1106,7 @@ pre-commit:
 					Command: "git config --local --unset-all core.hooksPath",
 				},
 				{
-					Command: "git config --local --includes --show-origin --get-all core.hooksPath",
-				},
-				{
 					Command: "git config --global --unset-all core.hooksPath",
-				},
-				{
-					Command: "git config --global --includes --show-origin --get-all core.hooksPath",
 				},
 				{
 					Command: "git rev-parse --path-format=absolute --show-toplevel --git-path hooks --git-path info --git-dir --git-common-dir",
@@ -1166,9 +1160,6 @@ pre-commit:
 				},
 				{
 					Command: "git config --local --unset-all core.hooksPath",
-				},
-				{
-					Command: "git config --local --includes --show-origin --get-all core.hooksPath",
 				},
 				{
 					Command: "git rev-parse --path-format=absolute --show-toplevel --git-path hooks --git-path info --git-dir --git-common-dir",

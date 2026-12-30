@@ -6,10 +6,11 @@ git config --local include.path $WORK/extra.gitconfig
 stdout 'core.hooksPath is set locally to .different-path.'
 ! exists .git/hooks/pre-commit
 
-lefthook install --reset-hooks-path
-! git config core.hooksPath
-exists .git/hooks/pre-commit
-! exists different-path/pre-commit
+# Included files are never modified, so the reset fails with a hint.
+! lefthook install --reset-hooks-path
+stderr 'does not modify included files'
+! exists .git/hooks/pre-commit
+grep 'hooksPath = different-path' $WORK/extra.gitconfig
 
 -- extra.gitconfig --
 [core]
