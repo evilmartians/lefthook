@@ -443,10 +443,10 @@ validate:
 			// Append git config commands required by ensureHooksPathUnset() via installHooks().
 			// These commands are called after remote syncing, when hooks are about to be created.
 			gitCmds := tt.git
-			if len(gitCmds) == 0 || gitCmds[0].Command != "git config --local core.hooksPath" {
+			if len(gitCmds) == 0 || gitCmds[0].Command != "git config --local --includes core.hooksPath" {
 				gitCmds = append(gitCmds,
-					cmdtest.Out{Command: "git config --local core.hooksPath"},
-					cmdtest.Out{Command: "git config --global core.hooksPath"},
+					cmdtest.Out{Command: "git config --local --includes core.hooksPath"},
+					cmdtest.Out{Command: "git config --global --includes core.hooksPath"},
 				)
 			}
 
@@ -763,8 +763,8 @@ pre-commit:
 `,
 			checksum: "00000000f706df65f379a9ff5ce0119b 1555894311\n",
 			git: []cmdtest.Out{
-				{Command: "git config --local core.hooksPath"},
-				{Command: "git config --global core.hooksPath", Output: "/home/user/.config/git/hooks"},
+				{Command: "git config --local --includes core.hooksPath"},
+				{Command: "git config --global --includes core.hooksPath", Output: "/home/user/.config/git/hooks"},
 			},
 			wantExist: []string{
 				configPath,
@@ -784,8 +784,8 @@ pre-commit:
 `,
 			checksum: "00000000f706df65f379a9ff5ce0119b 1555894311\n",
 			git: []cmdtest.Out{
-				{Command: "git config --local core.hooksPath", Output: ".custom-hooks"},
-				{Command: "git config --global core.hooksPath"},
+				{Command: "git config --local --includes core.hooksPath", Output: ".custom-hooks"},
+				{Command: "git config --global --includes core.hooksPath"},
 			},
 			wantExist: []string{
 				configPath,
@@ -859,10 +859,10 @@ remotes:
 			// These commands are called when syncHooks needs to create/update hooks,
 			// which happens after any remote fetching.
 			gitCmds := tt.git
-			if len(gitCmds) == 0 || gitCmds[0].Command != "git config --local core.hooksPath" {
+			if len(gitCmds) == 0 || gitCmds[0].Command != "git config --local --includes core.hooksPath" {
 				gitCmds = append(gitCmds,
-					cmdtest.Out{Command: "git config --local core.hooksPath"},
-					cmdtest.Out{Command: "git config --global core.hooksPath"},
+					cmdtest.Out{Command: "git config --local --includes core.hooksPath"},
+					cmdtest.Out{Command: "git config --global --includes core.hooksPath"},
 				)
 			}
 
@@ -1057,11 +1057,11 @@ pre-commit:
 			resetHooksPath: false,
 			git: []cmdtest.Out{
 				{
-					Command: "git config --local core.hooksPath",
+					Command: "git config --local --includes core.hooksPath",
 					Output:  ".custom-hooks",
 				},
 				{
-					Command: "git config --global core.hooksPath",
+					Command: "git config --global --includes core.hooksPath",
 					Output:  "/usr/local/hooks",
 				},
 			},
@@ -1074,11 +1074,11 @@ pre-commit:
 			resetHooksPath: false,
 			git: []cmdtest.Out{
 				{
-					Command: "git config --local core.hooksPath",
+					Command: "git config --local --includes core.hooksPath",
 					Output:  ".custom-hooks",
 				},
 				{
-					Command: "git config --global core.hooksPath",
+					Command: "git config --global --includes core.hooksPath",
 					Output:  "/usr/local/hooks",
 				},
 			},
@@ -1095,18 +1095,24 @@ pre-commit:
 			resetHooksPath: true,
 			git: []cmdtest.Out{
 				{
-					Command: "git config --local core.hooksPath",
+					Command: "git config --local --includes core.hooksPath",
 					Output:  ".custom-hooks",
 				},
 				{
-					Command: "git config --global core.hooksPath",
+					Command: "git config --global --includes core.hooksPath",
 					Output:  "/usr/local/hooks",
 				},
 				{
 					Command: "git config --local --unset-all core.hooksPath",
 				},
 				{
+					Command: "git config --local --includes --show-origin --get-all core.hooksPath",
+				},
+				{
 					Command: "git config --global --unset-all core.hooksPath",
+				},
+				{
+					Command: "git config --global --includes --show-origin --get-all core.hooksPath",
 				},
 				{
 					Command: "git rev-parse --path-format=absolute --show-toplevel --git-path hooks --git-path info --git-dir --git-common-dir",
@@ -1130,11 +1136,11 @@ pre-commit:
 			resetHooksPath: false,
 			git: []cmdtest.Out{
 				{
-					Command: "git config --local core.hooksPath",
+					Command: "git config --local --includes core.hooksPath",
 					Output:  "",
 				},
 				{
-					Command: "git config --global core.hooksPath",
+					Command: "git config --global --includes core.hooksPath",
 					Output:  "/usr/local/hooks",
 				},
 			},
@@ -1151,15 +1157,18 @@ pre-commit:
 			resetHooksPath: true,
 			git: []cmdtest.Out{
 				{
-					Command: "git config --local core.hooksPath",
+					Command: "git config --local --includes core.hooksPath",
 					Output:  ".custom-hooks",
 				},
 				{
-					Command: "git config --global core.hooksPath",
+					Command: "git config --global --includes core.hooksPath",
 					Output:  "",
 				},
 				{
 					Command: "git config --local --unset-all core.hooksPath",
+				},
+				{
+					Command: "git config --local --includes --show-origin --get-all core.hooksPath",
 				},
 				{
 					Command: "git rev-parse --path-format=absolute --show-toplevel --git-path hooks --git-path info --git-dir --git-common-dir",

@@ -19,11 +19,11 @@ func TestWrapper_GlobalHooksPath(t *testing.T) {
 		want string
 	}{
 		"returns-trimmed-path": {
-			out:  cmdtest.Out{Command: "git config --global core.hooksPath", Output: ".hooks\n"},
+			out:  cmdtest.Out{Command: "git config --global --includes core.hooksPath", Output: ".hooks\n"},
 			want: ".hooks",
 		},
 		"config-fails": {
-			out: cmdtest.Out{Command: "git config --global core.hooksPath", Output: "partial", Err: errors.New("config failed")},
+			out: cmdtest.Out{Command: "git config --global --includes core.hooksPath", Output: "partial", Err: errors.New("config failed")},
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

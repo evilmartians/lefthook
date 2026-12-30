@@ -19,11 +19,11 @@ func TestWrapper_LocalHooksPath(t *testing.T) {
 		want string
 	}{
 		"returns-trimmed-path": {
-			out:  cmdtest.Out{Command: "git config --local core.hooksPath", Output: ".hooks\n"},
+			out:  cmdtest.Out{Command: "git config --local --includes core.hooksPath", Output: ".hooks\n"},
 			want: ".hooks",
 		},
 		"config-fails": {
-			out: cmdtest.Out{Command: "git config --local core.hooksPath", Output: "partial", Err: errors.New("config failed")},
+			out: cmdtest.Out{Command: "git config --local --includes core.hooksPath", Output: "partial", Err: errors.New("config failed")},
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

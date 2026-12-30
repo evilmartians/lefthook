@@ -1,0 +1,20 @@
+setup_git
+
+git config --local include.path $WORK/extra.gitconfig
+
+! lefthook install
+stdout 'core.hooksPath is set locally to .different-path.'
+! exists .git/hooks/pre-commit
+
+lefthook install --reset-hooks-path
+! git config core.hooksPath
+exists .git/hooks/pre-commit
+! exists different-path/pre-commit
+
+-- extra.gitconfig --
+[core]
+	hooksPath = different-path
+-- lefthook.yml --
+pre-commit:
+  jobs:
+    - run: echo
