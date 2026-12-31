@@ -543,6 +543,9 @@ func (l *Lefthook) ensureHooksPathUnset(force, resetHooksPath bool) error {
 	return nil
 }
 
+const includedConfigHint = "\nIf core.hooksPath is set in an included git config file, " +
+	"edit that file manually: lefthook does not modify included files."
+
 // formatHooksPathError formats an error message for core.hooksPath conflicts.
 func formatHooksPathError(local, global string) string {
 	var errMsg strings.Builder
@@ -565,6 +568,8 @@ func formatHooksPathError(local, global string) string {
 	errMsg.WriteString("\n")
 	errMsg.WriteString("Remove it manually:\n")
 	errMsg.WriteString(strings.Join(hints, "\n"))
+	errMsg.WriteString("\n")
+	errMsg.WriteString("   (if the value comes from an included git config file, edit that file instead)")
 	errMsg.WriteString("\n\n")
 
 	// Determine path: use global path if only global is defined, otherwise use local path
@@ -582,17 +587,22 @@ func formatHooksPathError(local, global string) string {
 }
 
 // unsetHooksPathConfig removes core.hooksPath configuration.
+//
+// Only the repository config and the global config file are modified. A value
+// that comes from a file pulled in with [include] or [includeIf] is detected
+// but never edited: git refuses to unset it from here, and the file may be
+// shared with other repositories.
 func (l *Lefthook) unsetHooksPathConfig(local, global string) error {
 	if len(local) > 0 {
 		if err := l.repo.UnsetLocalHooksPath(); err != nil {
-			return fmt.Errorf("failed to unset local core.hooksPath: %w", err)
+			return fmt.Errorf("failed to unset local core.hooksPath: %w%s", err, includedConfigHint)
 		}
 		l.logger.Warn("local core.hooksPath has been unset.")
 	}
 
 	if len(global) > 0 {
 		if err := l.repo.UnsetGlobalHooksPath(); err != nil {
-			return fmt.Errorf("failed to unset global core.hooksPath: %w", err)
+			return fmt.Errorf("failed to unset global core.hooksPath: %w%s", err, includedConfigHint)
 		}
 		l.logger.Warn("global core.hooksPath has been unset.")
 	}
