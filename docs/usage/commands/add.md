@@ -6,7 +6,7 @@ title: "lefthook add"
 
 Installs the given hook to Git hook.
 
-With argument `--dirs` creates a directory `.git/hooks/<hook name>/` if it doesn't exist. Use it before adding a script to configuration.
+With argument `--dirs` creates the directories `.lefthook/<hook name>/` and `.lefthook-local/<hook name>/` if they don't exist. Use it before adding a script to configuration. If [`source_dir`](../../configuration/source_dir.md) or [`source_dir_local`](../../configuration/source_dir_local.md) is set, that directory is used instead of the default.
 
 #### Example
 
