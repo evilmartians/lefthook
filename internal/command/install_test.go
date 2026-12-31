@@ -1125,6 +1125,50 @@ pre-commit:
 			},
 		},
 		{
+			name:           "with local core.hooksPath from an included file with --reset-hooks-path",
+			force:          false,
+			resetHooksPath: true,
+			git: []cmdtest.Out{
+				{
+					Command: "git config --local --includes core.hooksPath",
+					Output:  ".custom-hooks",
+				},
+				{
+					Command: "git config --global --includes core.hooksPath",
+					Output:  "",
+				},
+				{
+					Command: "git config --local --unset-all core.hooksPath",
+					Err:     errors.New("exit status 5"),
+				},
+			},
+			wantError: true,
+			wantErrorMsg: "failed to unset local core.hooksPath: exit status 5" +
+				includedConfigHint,
+		},
+		{
+			name:           "with global core.hooksPath from an included file with --reset-hooks-path",
+			force:          false,
+			resetHooksPath: true,
+			git: []cmdtest.Out{
+				{
+					Command: "git config --local --includes core.hooksPath",
+					Output:  "",
+				},
+				{
+					Command: "git config --global --includes core.hooksPath",
+					Output:  "/usr/local/hooks",
+				},
+				{
+					Command: "git config --global --unset-all core.hooksPath",
+					Err:     errors.New("exit status 5"),
+				},
+			},
+			wantError: true,
+			wantErrorMsg: "failed to unset global core.hooksPath: exit status 5" +
+				includedConfigHint,
+		},
+		{
 			name:           "with only global core.hooksPath with --force",
 			force:          true,
 			resetHooksPath: false,

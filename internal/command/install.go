@@ -568,6 +568,8 @@ func formatHooksPathError(local, global string) string {
 	errMsg.WriteString("\n")
 	errMsg.WriteString("Remove it manually:\n")
 	errMsg.WriteString(strings.Join(hints, "\n"))
+	errMsg.WriteString("\n")
+	errMsg.WriteString("   (if the value comes from an included git config file, edit that file instead)")
 	errMsg.WriteString("\n\n")
 
 	// Determine path: use global path if only global is defined, otherwise use local path
