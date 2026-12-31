@@ -1,0 +1,19 @@
+[!windows] skip
+
+cd 'repo with spaces'
+setup_git
+
+lefthook run pre-commit --force
+stdout 'Hello from PowerShell'
+
+-- repo with spaces/lefthook.yml --
+output:
+  - execution_out
+
+pre-commit:
+  jobs:
+    - script: hello.ps1
+      runner: powershell
+
+-- repo with spaces/.lefthook/pre-commit/hello.ps1 --
+Write-Output 'Hello from PowerShell'
