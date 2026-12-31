@@ -1,0 +1,53 @@
+setup_git
+
+lefthook install
+git add -A
+git commit -m 'initial'
+
+# Stage a change, then add an unstaged line below it
+cp staged.txt a.txt
+git add a.txt
+cp unstaged.txt a.txt
+
+# The hook removes a line above the unstaged one
+git commit -m 'test'
+
+# The unstaged line must stay between the same lines
+cmp a.txt restored.txt
+git show HEAD:a.txt
+cmp stdout fixed.txt
+
+-- lefthook.yml --
+pre-commit:
+  jobs:
+    - run: cp fixed.txt a.txt
+      stage_fixed: true
+
+-- a.txt --
+one
+two
+three
+-- staged.txt --
+zero
+
+one
+two
+three
+-- unstaged.txt --
+zero
+
+one
+two
+unstaged
+three
+-- fixed.txt --
+zero
+one
+two
+three
+-- restored.txt --
+zero
+one
+two
+unstaged
+three
