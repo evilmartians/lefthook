@@ -17,6 +17,7 @@ type StubWrapper struct {
 	StatusShortFunc               func() ([]wrapper.FileStatus, error)
 	DiffFunc                      func([]string, bool) (string, error)
 	SaveUnstagedDiffFunc          func([]string) error
+	RealignUnstagedDiffFunc       func([]string) error
 	UnstagedDiffApplicableFunc    func() bool
 	ApplyUnstagedDiffFunc         func(bool) error
 	StoreStashFunc                func() error
@@ -53,6 +54,8 @@ func (w *StubWrapper) FilesByCommandRelative(a string, b string) ([]string, erro
 func (w *StubWrapper) StatusShort() ([]wrapper.FileStatus, error) { return w.StatusShortFunc() }
 func (w *StubWrapper) Diff(s []string, b bool) (string, error)    { return w.DiffFunc(s, b) }
 func (w *StubWrapper) SaveUnstagedDiff(s []string) error          { return w.SaveUnstagedDiffFunc(s) }
+
+func (w *StubWrapper) RealignUnstagedDiff(s []string) error { return w.RealignUnstagedDiffFunc(s) }
 
 func (w *StubWrapper) UnstagedDiffApplicable() bool { return w.UnstagedDiffApplicableFunc() }
 

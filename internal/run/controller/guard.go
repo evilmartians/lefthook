@@ -115,7 +115,7 @@ func (g *guard) withHiddenUnstagedChanges(fn func() error) error {
 	}
 
 	restoreAllUnstagedChanges := false
-	if g.git.CanRestoreUnstagedChanges() {
+	if g.git.CanRestoreUnstagedChanges(partiallyStagedFiles) {
 		if err := g.git.AddFiles(g.filesToStage.Files()); err != nil {
 			g.logger.Warn("Couldn't stage fixed files:", err)
 			wrappedErr = errors.Join(wrappedErr, fmt.Errorf("couldn't stage fixed files: %w", err))

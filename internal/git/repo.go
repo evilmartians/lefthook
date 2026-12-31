@@ -77,6 +77,9 @@ type Wrapper interface {
 	// SaveUnstagedDiff saves the currently unstaged changes diff for further restoration
 	SaveUnstagedDiff([]string) error
 
+	// RealignUnstagedDiff updates line numbers in the saved diff after a hook changed the files
+	RealignUnstagedDiff([]string) error
+
 	// UnstagedDiffApplicable checks if diff with unstaged changes can be applied
 	UnstagedDiffApplicable() bool
 
@@ -260,9 +263,15 @@ func (r *Repo) DiscardAllUnstagedChanges() error {
 	return r.wrapper.DiscardAllUnstagedChanges()
 }
 
-// CanRestoreUnstagedChanges checks is a patch with previously unstaged changes
-// can be applied to the current worktree.
-func (r *Repo) CanRestoreUnstagedChanges() bool {
+// CanRestoreUnstagedChanges adjusts the patch with previously unstaged changes of
+// given files to the changes made by the hook, and checks if it can be applied to
+// the current worktree.
+func (r *Repo) CanRestoreUnstagedChanges(files []string) bool {
+	if err := r.wrapper.RealignUnstagedDiff(files); err != nil {
+		r.logger.Debugf("[lefthook] can't realign unstaged changes: %s", err)
+		return false
+	}
+
 	return r.wrapper.UnstagedDiffApplicable()
 }
 
