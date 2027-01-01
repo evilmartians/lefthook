@@ -1,8 +1,21 @@
 package wrapper
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/spf13/afero"
+)
+
+const patchMode = 0o644
 
 func (w *Wrapper) SaveUnstagedDiff(files []string) error {
+	if len(files) == 0 {
+		// Git is not called without files, and a patch left by a killed hook must not be applied
+		if err := afero.WriteFile(w.fs, w.unstagedPatchPath(), nil, patchMode); err != nil {
+			return fmt.Errorf("failed to clean up the patch: %w", err)
+		}
+	}
+
 	_, err := w.cmd.batchedCmd(
 		[]string{
 			"git",

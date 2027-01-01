@@ -3,6 +3,7 @@ package git
 import (
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -214,14 +215,12 @@ func (r *Repo) PushFiles() ([]string, error) {
 }
 
 // PartiallyStagedFiles returns the list of files that have both staged and
-// unstaged changes.
+// unstaged changes, and the list of staged files deleted from the worktree.
 // See https://git-scm.com/docs/git-status#_short_format.
-func (r *Repo) PartiallyStagedFiles() ([]string, error) {
-	partiallyStaged := make([]string, 0)
-
+func (r *Repo) PartiallyStagedFiles() (partiallyStaged, missing []string, err error) {
 	statuses, err := r.Cache.statusShortOnce()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	for _, status := range statuses {
@@ -237,11 +236,19 @@ func (r *Repo) PartiallyStagedFiles() ([]string, error) {
 		if status.Worktree == '?' {
 			continue
 		}
+		if status.Worktree == 'D' {
+			// The status can be older than the file: `setup` may have created it again
+			stat, err := r.Fs.Stat(filepath.Join(r.Paths.Root, status.Path))
+			if err != nil || stat.IsDir() {
+				missing = append(missing, status.Path)
+				continue
+			}
+		}
 
 		partiallyStaged = append(partiallyStaged, status.Path)
 	}
 
-	return partiallyStaged, nil
+	return partiallyStaged, missing, nil
 }
 
 func (r *Repo) SaveUnstagedChanges(files []string) error {
@@ -303,6 +310,23 @@ func (r *Repo) restoreUnstagedChanges(all bool) error {
 
 func (r *Repo) AddFiles(files []string) error {
 	return r.wrapper.StageFiles(files)
+}
+
+// RemoveFromWorktree deletes the files and, as git does, the directories left empty.
+func (r *Repo) RemoveFromWorktree(files []string) {
+	for _, file := range files {
+		err := r.Fs.Remove(filepath.Join(r.Paths.Root, file))
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			r.logger.Warnf("Failed to delete a file from the worktree: %s", err)
+			continue
+		}
+
+		for dir := filepath.Dir(file); dir != "."; dir = filepath.Dir(dir) {
+			if r.Fs.Remove(filepath.Join(r.Paths.Root, dir)) != nil {
+				break
+			}
+		}
+	}
 }
 
 // Changeset returns a map of files and their hashes that are different from the index.

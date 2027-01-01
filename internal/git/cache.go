@@ -41,11 +41,16 @@ func (c *Cache) WarmUp() func() {
 	return wg.Wait
 }
 
-// Reset cleans up the cached values.
-func (c *Cache) Reset() {
+// ResetStagedFiles cleans up the cached list of staged files which exist on file system.
+func (c *Cache) ResetStagedFiles() {
 	c.stagedFilesOnce = sync.OnceValues(func() ([]string, error) {
 		return c.wrapper.StagedFiles()
 	})
+}
+
+// Reset cleans up the cached values.
+func (c *Cache) Reset() {
+	c.ResetStagedFiles()
 
 	c.stagedFilesWithDeletedOnce = sync.OnceValues(func() ([]string, error) {
 		return c.wrapper.StagedFilesWithDeleted()
