@@ -23,30 +23,78 @@ func TestRepo_PartiallyStagedFiles(t *testing.T) {
 		{Index: 'M', Worktree: ' ', Path: "M "},
 		{Index: 'M', Worktree: 'M', Path: "MM"},
 		{Index: 'A', Worktree: 'M', Path: "AM"},
+		{Index: 'A', Worktree: 'D', Path: "AD"},
+		{Index: 'A', Worktree: 'D', Path: "AD-folder"},
+		{Index: 'M', Worktree: 'D', Path: "MD-created-again"},
 		{Index: '?', Worktree: '?', Path: "??"},
 		{Index: 'M', Worktree: '?', Path: "M?"},
 		{Index: '?', Worktree: 'M', Path: "?M"},
 	}
 	w.StatusShortFunc = func() ([]wrapper.FileStatus, error) { return statuses, nil }
 
+	fs := afero.NewMemMapFs()
+	if err := afero.WriteFile(fs, "MD-created-again", nil, 0o644); err != nil {
+		t.Fatalf("unexpected error: %s", err)
+	}
+	if err := fs.Mkdir("AD-folder", 0o755); err != nil {
+		t.Fatalf("unexpected error: %s", err)
+	}
+
 	repo := git.NewRepo(
-		afero.NewMemMapFs(),
+		fs,
 		logger,
 		w,
 		&git.Paths{},
 	)
 
-	result, err := repo.PartiallyStagedFiles()
+	result, missing, err := repo.PartiallyStagedFiles()
 	want := []string{
 		"MM",
 		"AM",
+		"MD-created-again",
 	}
+	wantMissing := []string{"AD", "AD-folder"}
 	if err != nil {
 		t.Errorf("err = %v, want nil", err)
 	}
 
 	if !cmp.Equal(result, want) {
 		t.Errorf("repo.PartiallyStagedFiles() = %v, want %v", result, want)
+	}
+	if !cmp.Equal(missing, wantMissing) {
+		t.Errorf("repo.PartiallyStagedFiles() missing = %v, want %v", missing, wantMissing)
+	}
+}
+
+func TestRepo_RemoveFromWorktree(t *testing.T) {
+	root := t.TempDir()
+	fs := afero.NewOsFs()
+	for _, dir := range []string{"emptied/sub", "kept", "deleted/sub"} {
+		if err := fs.MkdirAll(filepath.Join(root, dir), 0o755); err != nil {
+			t.Fatalf("unexpected error: %s", err)
+		}
+	}
+	for _, file := range []string{"emptied/sub/1", "kept/1", "kept/2"} {
+		if err := afero.WriteFile(fs, filepath.Join(root, file), nil, 0o644); err != nil {
+			t.Fatalf("unexpected error: %s", err)
+		}
+	}
+
+	repo := git.NewRepo(fs, loggertest.New(), gittest.NewStubWrapper(), &git.Paths{Root: root})
+	repo.RemoveFromWorktree([]string{"emptied/sub/1", "kept/1", "deleted/sub/1"})
+
+	var result []string
+	for _, pattern := range []string{"*", "*/*"} {
+		paths, err := afero.Glob(fs, filepath.Join(root, pattern))
+		if err != nil {
+			t.Fatalf("unexpected error: %s", err)
+		}
+		result = append(result, paths...)
+	}
+	want := []string{filepath.Join(root, "kept"), filepath.Join(root, "kept", "2")}
+
+	if !cmp.Equal(result, want) {
+		t.Errorf("repo.RemoveFromWorktree() left %v, want %v", result, want)
 	}
 }
 

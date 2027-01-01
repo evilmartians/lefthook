@@ -1,0 +1,29 @@
+setup_git
+
+lefthook install
+git add lefthook.yml
+git commit -m 'initial'
+
+git add dir/a.txt
+rm dir
+
+# The job must get the file, and must not bring it back to the worktree
+git commit -m 'test'
+! exists dir
+
+git show HEAD:dir/a.txt
+stdout fixed
+git status --short
+stdout ' D dir/a.txt'
+git stash list
+! stdout 'lefthook auto backup'
+
+-- lefthook.yml --
+pre-commit:
+  jobs:
+    - glob: "*.txt"
+      run: echo fixed > {staged_files}
+      stage_fixed: true
+
+-- dir/a.txt --
+staged

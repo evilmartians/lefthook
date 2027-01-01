@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"slices"
 
 	"github.com/evilmartians/lefthook/v2/internal/git"
 	"github.com/evilmartians/lefthook/v2/internal/logger"
@@ -70,13 +71,13 @@ func (g *guard) withHiddenUnstagedChanges(fn func() error) error {
 		return fn()
 	}
 
-	partiallyStagedFiles, err := g.git.PartiallyStagedFiles()
+	partiallyStagedFiles, missingFiles, err := g.git.PartiallyStagedFiles()
 	if err != nil {
 		g.logger.Warnf("Failed to find partially staged files: %s\n", err)
 		return err
 	}
 
-	if len(partiallyStagedFiles) == 0 {
+	if len(partiallyStagedFiles)+len(missingFiles) == 0 {
 		resErr := fn()
 
 		if err := g.git.AddFiles(g.filesToStage.Files()); err != nil {
@@ -94,15 +95,21 @@ func (g *guard) withHiddenUnstagedChanges(fn func() error) error {
 		return err
 	}
 
+	filesToHide := slices.Concat(partiallyStagedFiles, missingFiles)
 	logger.NewBuilder(g.logger).
 		WithPrefix("[lefthook] ").
 		WithLevel(logger.LevelDebug).
-		WriteLines("hide partially staged files: ", partiallyStagedFiles).
+		WriteLines("hide partially staged files: ", filesToHide).
 		Log()
 
-	if err := g.git.DiscardUnstagedChanges(partiallyStagedFiles); err != nil {
+	if err := g.git.DiscardUnstagedChanges(filesToHide); err != nil {
 		g.logger.Warnf("Failed to hide unstaged files: %s", err)
 		return err
+	}
+
+	if len(missingFiles) > 0 {
+		// They are back on disk, so the jobs must get them
+		g.git.Cache.ResetStagedFiles()
 	}
 
 	wrappedErr := fn()
@@ -120,6 +127,7 @@ func (g *guard) withHiddenUnstagedChanges(fn func() error) error {
 			g.logger.Warn("Couldn't stage fixed files:", err)
 			wrappedErr = errors.Join(wrappedErr, fmt.Errorf("couldn't stage fixed files: %w", err))
 		}
+		g.git.RemoveFromWorktree(missingFiles)
 	} else {
 		if wrappedErr != nil {
 			g.logger.Error("Error: ", wrappedErr)
